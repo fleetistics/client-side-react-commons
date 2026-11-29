@@ -3,6 +3,6 @@
 /* tslint:disable */
 /* eslint-disable */
 export type MissionPrimaryTargetUserAssignDto = {
-    TargetUserId?: number;
+    TargetUserId: number;
 };
 

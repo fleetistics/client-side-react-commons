@@ -1,6 +1,6 @@
 // Map icons a member can pick for themselves (TeamMemberUser.IconKey). 0 / unset = Default.
 // Values are stored on the server, so never renumber - only append.
-export enum TeamMemberMapIcon {
+export enum UserOnMapIcon {
   Default = 0,
   Atv = 1,
   Bearcat = 2,
@@ -13,19 +13,21 @@ export enum TeamMemberMapIcon {
   Motorcycle = 9,
   Segway = 10,
   Swat = 11,
+  Undercover = 12,
 }
 
-export const TEAM_MEMBER_MAP_ICON_LABELS: Record<TeamMemberMapIcon, string> = {
-  [TeamMemberMapIcon.Default]: 'Default',
-  [TeamMemberMapIcon.Atv]: 'ATV',
-  [TeamMemberMapIcon.Bearcat]: 'Bearcat',
-  [TeamMemberMapIcon.Bike]: 'Bike',
-  [TeamMemberMapIcon.Boat]: 'Boat',
-  [TeamMemberMapIcon.Cruiser]: 'Cruiser',
-  [TeamMemberMapIcon.Foot]: 'Foot',
-  [TeamMemberMapIcon.Helicopter]: 'Helicopter',
-  [TeamMemberMapIcon.K9]: 'K-9',
-  [TeamMemberMapIcon.Motorcycle]: 'Motorcycle',
-  [TeamMemberMapIcon.Segway]: 'Segway',
-  [TeamMemberMapIcon.Swat]: 'SWAT',
+export const USER_ON_MAP_ICON_LABELS: Record<UserOnMapIcon, string> = {
+  [UserOnMapIcon.Default]: 'Default',
+  [UserOnMapIcon.Atv]: 'ATV',
+  [UserOnMapIcon.Bearcat]: 'Bearcat',
+  [UserOnMapIcon.Bike]: 'Bike',
+  [UserOnMapIcon.Boat]: 'Boat',
+  [UserOnMapIcon.Cruiser]: 'Cruiser',
+  [UserOnMapIcon.Foot]: 'Foot',
+  [UserOnMapIcon.Helicopter]: 'Helicopter',
+  [UserOnMapIcon.K9]: 'K-9',
+  [UserOnMapIcon.Motorcycle]: 'Motorcycle',
+  [UserOnMapIcon.Segway]: 'Segway',
+  [UserOnMapIcon.Swat]: 'SWAT',
+  [UserOnMapIcon.Undercover]: 'Undercover',
 };

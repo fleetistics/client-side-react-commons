@@ -138,6 +138,7 @@ export function usePatchMyUserLocationPrivacy() {
   const enqueue = useOfflineMutation(myUserLocationPrivacyApi.endpoints.patchUserLocationPrivacy);
   return useCallback(
     async (patch: UserLocationPrivacyPatch) => {
+      console.log(`Patching location privacy mPrivateModeChangeListener ${(mPrivateModeChangeListener != undefined)} with:`, patch);
       const result = await enqueue(patch);
       if (mPrivateModeChangeListener != undefined) mPrivateModeChangeListener.SetPrivateMode(patch.PrivacyMode > 0);
       return result;

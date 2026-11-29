@@ -1,4 +1,5 @@
 import { apiSlice } from '@/client-side.Commons/dataLayer/core/apiSlice';
+import type { JoinMissionRequestData } from '@/client-side.Commons/dataLayer/open-api/models/JoinMissionRequestData';
 import type { MissionCreatePatchDto } from '@/client-side.Commons/dataLayer/open-api/models/MissionCreatePatchDto';
 import type { CreatingMissionDto } from '@/client-side.Commons/dataLayer/open-api/models/CreatingMissionDto';
 import type { MissionPrimaryTargetUserAssignDto } from '@/client-side.Commons/dataLayer/open-api/models/MissionPrimaryTargetUserAssignDto';
@@ -84,6 +85,12 @@ export const missionApi = apiSlice.injectEndpoints({
         dispatch(missionApi.util.upsertQueryData('getCreatingMission', undefined, null));
       },
     }),
+
+    // POST /api/mission/join - joins a mission by its join key. Answers 204.
+    // Errors are ProblemDetails: 404 wrong key, 409 a rule says no (e.g. already joined).
+    joinMissionByKey: builder.mutation<void, JoinMissionRequestData>({
+      query: (body) => ({ url: `${mission}/join`, method: 'POST', body }),
+    }),
   }),
 });
 
@@ -94,4 +101,5 @@ export const {
   usePatchCreatingMissionMutation,
   useAssignPrimaryTargetUserMutation,
   useStartMissionMutation,
+  useJoinMissionByKeyMutation,
 } = missionApi;

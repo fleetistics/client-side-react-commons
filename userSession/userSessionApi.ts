@@ -146,6 +146,7 @@ export const userSessionApi = apiSlice.injectEndpoints({
           return { error: result.error, meta: result.meta };
         }
         const response = result.data as CheckSessionResponseData;
+        console.log(`Check session response:`, response);
 
         AuthToken.set(response.AccessToken);
         if (response.AppLocationTokenInfo) LocationTokenContext.AssignFirstAppLocationToken(response.AppLocationTokenInfo);
@@ -213,3 +214,29 @@ export const userSessionApi = apiSlice.injectEndpoints({
 });
 
 export const { useCheckSessionQuery, useLoginMutation, useLogoutMutation } = userSessionApi;
+
+/**
+ * Calls checkSession on demand (e.g. from an onClick/onSubmit handler) and waits for it.
+ * Resolves true when the session is valid, false on a 401 (after notifying auth-lost),
+ * and throws for any other error.
+ */
+export const checkSessionAsync = async (): Promise<boolean> => {
+  // Imported lazily: store.ts imports apiSlice, so a top-level import here could form a cycle.
+  const { store } = await import('../dataLayer/core/store');
+  const request = store.dispatch(userSessionApi.endpoints.checkSession.initiate(undefined, { forceRefetch: true }));
+  try {
+    const result = await request;
+    if (result.error) {
+      const status = (result.error as { status?: unknown }).status;
+      if (status === 401) {
+        notifyAuthLost();
+        return false;
+      }
+      throw result.error;
+    }
+    return true;
+  } finally {
+    // One-shot call: release the cache subscription.
+    request.unsubscribe();
+  }
+};

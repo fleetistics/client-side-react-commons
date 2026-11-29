@@ -16,6 +16,11 @@ export type MissionDto = {
      * Unix timestamp (seconds since epoch, UTC)
      */
     ClosedDate?: number;
+    ExpirationPeriodHours?: number;
+    /**
+     * Unix timestamp (seconds since epoch, UTC)
+     */
+    ExpirationDate?: number;
     JoinKey?: string;
     JoinQrCode?: string;
 };
