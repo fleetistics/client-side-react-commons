@@ -3,7 +3,7 @@ import { apiSlice } from '@/client-side.Commons/dataLayer/core/apiSlice';
 import { registerOfflineMutation } from '@/client-side.Commons/dataLayer/outbox/offlineMutation';
 import { useOfflineMutation, useOutboxHydrated } from '@/client-side.Commons/dataLayer/outbox/outboxHooks';
 
-import type { UserLocationPrivacyDto, UserLocationPrivacyPatch } from '../../model/user/userLocationPrivacyDto';
+import type { UserLocationPrivacyDto, UserLocationPrivacyPatchDto as UserLocationPrivacyPatch } from '../../open-api';
 import { APP_CONFIG } from '@/client-side.Impl/config/app-config';
 const LOCATION_PRIVACY_URL = APP_CONFIG.BASE_API_URL + 'users/me/location-privacy';
 
@@ -140,7 +140,7 @@ export function usePatchMyUserLocationPrivacy() {
     async (patch: UserLocationPrivacyPatch) => {
       console.log(`Patching location privacy mPrivateModeChangeListener ${(mPrivateModeChangeListener != undefined)} with:`, patch);
       const result = await enqueue(patch);
-      if (mPrivateModeChangeListener != undefined) mPrivateModeChangeListener.SetPrivateMode(patch.PrivacyMode > 0);
+      if (mPrivateModeChangeListener != undefined && patch.PrivacyMode !== undefined) mPrivateModeChangeListener.SetPrivateMode(patch.PrivacyMode > 0);
       return result;
     },
     [enqueue]
