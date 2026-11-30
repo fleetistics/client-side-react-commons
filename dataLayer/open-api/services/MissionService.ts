@@ -2,7 +2,7 @@
 /* istanbul ignore file */
 /* tslint:disable */
 /* eslint-disable */
-import type { CreatingMissionDto } from '../models/CreatingMissionDto';
+import type { FullMissionDto } from '../models/FullMissionDto';
 import type { JoinMissionRequestData } from '../models/JoinMissionRequestData';
 import type { MissionCreatePatchDto } from '../models/MissionCreatePatchDto';
 import type { MissionPrimaryTargetUserAssignDto } from '../models/MissionPrimaryTargetUserAssignDto';
@@ -12,13 +12,23 @@ import { OpenAPI } from '../core/OpenAPI';
 import { request as __request } from '../core/request';
 export class MissionService {
     /**
-     * @returns CreatingMissionDto OK
+     * @returns FullMissionDto OK
      * @throws ApiError
      */
-    public static getApiMissionCreating(): CancelablePromise<CreatingMissionDto> {
+    public static getApiMissionCreating(): CancelablePromise<FullMissionDto> {
         return __request(OpenAPI, {
             method: 'GET',
             url: '/api/mission/creating',
+        });
+    }
+    /**
+     * @returns FullMissionDto OK
+     * @throws ApiError
+     */
+    public static getApiMissionActive(): CancelablePromise<FullMissionDto> {
+        return __request(OpenAPI, {
+            method: 'GET',
+            url: '/api/mission/active',
         });
     }
     /**
@@ -65,13 +75,13 @@ export class MissionService {
     /**
      * @param missionId
      * @param requestBody
-     * @returns CreatingMissionDto OK
+     * @returns FullMissionDto OK
      * @throws ApiError
      */
     public static patchApiMission(
         missionId: number,
         requestBody: MissionCreatePatchDto,
-    ): CancelablePromise<CreatingMissionDto> {
+    ): CancelablePromise<FullMissionDto> {
         return __request(OpenAPI, {
             method: 'PATCH',
             url: '/api/mission/{missionId}',
@@ -99,6 +109,32 @@ export class MissionService {
         });
     }
     /**
+     * @returns void
+     * @throws ApiError
+     */
+    public static postApiMissionComplete(): CancelablePromise<void> {
+        return __request(OpenAPI, {
+            method: 'POST',
+            url: '/api/mission/complete',
+            errors: {
+                404: `Not Found`,
+            },
+        });
+    }
+    /**
+     * @returns void
+     * @throws ApiError
+     */
+    public static postApiMissionLeave(): CancelablePromise<void> {
+        return __request(OpenAPI, {
+            method: 'POST',
+            url: '/api/mission/leave',
+            errors: {
+                404: `Not Found`,
+            },
+        });
+    }
+    /**
      * @param requestBody
      * @returns void
      * @throws ApiError
@@ -111,6 +147,10 @@ export class MissionService {
             url: '/api/mission/join',
             body: requestBody,
             mediaType: 'application/json',
+            errors: {
+                404: `Not Found`,
+                409: `Conflict`,
+            },
         });
     }
 }

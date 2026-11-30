@@ -5,5 +5,7 @@
 export type SendContactMessageDto = {
     Subject?: string;
     Body: string;
+    CategoryId?: number;
+    PriorityId?: number;
 };
 

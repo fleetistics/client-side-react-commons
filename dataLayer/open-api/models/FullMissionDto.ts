@@ -4,7 +4,7 @@
 /* eslint-disable */
 import type { MissionDetailsDto } from './MissionDetailsDto';
 import type { MissionDto } from './MissionDto';
-export type CreatingMissionDto = {
+export type FullMissionDto = {
     Mission?: MissionDto;
     MissionDetails?: MissionDetailsDto;
 };
