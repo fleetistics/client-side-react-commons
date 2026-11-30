@@ -1,7 +1,7 @@
 import { apiSlice } from '@/client-side.Commons/dataLayer/core/apiSlice';
 import type { JoinMissionRequestData } from '@/client-side.Commons/dataLayer/open-api/models/JoinMissionRequestData';
 import type { MissionCreatePatchDto } from '@/client-side.Commons/dataLayer/open-api/models/MissionCreatePatchDto';
-import type { CreatingMissionDto } from '@/client-side.Commons/dataLayer/open-api/models/CreatingMissionDto';
+import type { FullMissionDto } from '@/client-side.Commons/dataLayer/open-api/models/FullMissionDto';
 import type { MissionPrimaryTargetUserAssignDto } from '@/client-side.Commons/dataLayer/open-api/models/MissionPrimaryTargetUserAssignDto';
 import type { MissionPrimaryTargetUserDto } from '@/client-side.Commons/dataLayer/open-api/models/MissionPrimaryTargetUserDto';
 import { APP_CONFIG } from '@/client-side.Impl/config/app-config';
@@ -11,10 +11,10 @@ import { APP_CONFIG } from '@/client-side.Impl/config/app-config';
 const mission = APP_CONFIG.BASE_API_URL + 'mission';
 
 /**
- * The mission being set up: the server's CreatingMissionDto, plus the primary target user this client puts into the cached copy
+ * The mission being set up: the server's FullMissionDto, plus the primary target user this client puts into the cached copy
  * after assigning one (the server's creating view does not carry it yet, so a refetch leaves it out).
  */
-export type MissionCreateResult = CreatingMissionDto & { PrimaryTargetUser?: MissionPrimaryTargetUserDto };
+export type MissionCreateResult = FullMissionDto & { PrimaryTargetUser?: MissionPrimaryTargetUserDto };
 
 export const missionApi = apiSlice.injectEndpoints({
   endpoints: (builder) => ({
