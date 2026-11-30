@@ -82,7 +82,7 @@ export const contactsApi = apiSlice.injectEndpoints({
       invalidatesTags: [ALL_TAG],
     }),
 
-    // Emails the person (replies go to the caller) and logs an Email activity: the activity lists refetch too.
+    // Emails the person (replies go to the caller) and logs a Message activity: the activity lists refetch too.
     sendContactMessage: builder.mutation<ContactMessageResultDto, { id: number; body: SendContactMessageDto }>({
       query: ({ id, body }) => ({ url: `${contacts}/people/${id}/message`, method: 'POST', body }),
       invalidatesTags: [{ type: 'Activities', id: 'ALL' }],
