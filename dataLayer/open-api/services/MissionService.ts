@@ -3,6 +3,7 @@
 /* tslint:disable */
 /* eslint-disable */
 import type { CreatingMissionDto } from '../models/CreatingMissionDto';
+import type { JoinMissionRequestData } from '../models/JoinMissionRequestData';
 import type { MissionCreatePatchDto } from '../models/MissionCreatePatchDto';
 import type { MissionPrimaryTargetUserAssignDto } from '../models/MissionPrimaryTargetUserAssignDto';
 import type { MissionPrimaryTargetUserDto } from '../models/MissionPrimaryTargetUserDto';
@@ -95,6 +96,21 @@ export class MissionService {
             path: {
                 'missionId': missionId,
             },
+        });
+    }
+    /**
+     * @param requestBody
+     * @returns void
+     * @throws ApiError
+     */
+    public static postApiMissionJoin(
+        requestBody: JoinMissionRequestData,
+    ): CancelablePromise<void> {
+        return __request(OpenAPI, {
+            method: 'POST',
+            url: '/api/mission/join',
+            body: requestBody,
+            mediaType: 'application/json',
         });
     }
 }

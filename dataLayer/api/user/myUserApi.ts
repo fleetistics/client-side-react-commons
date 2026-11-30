@@ -2,8 +2,7 @@ import { useState } from 'react';
 import { apiSlice } from '@/client-side.Commons/dataLayer/core/apiSlice';
 import { companyApi } from '@/client-side.Commons/dataLayer/api/company/companyApi';
 
-import type { User } from '../../model/user/userDto';
-import type { UserPatch } from '../../model/user/userPatchDto';
+import type { UserDto as User, UserPatchDto as UserPatch } from '../../open-api';
 import { APP_CONFIG } from '@/client-side.Impl/config/app-config';
 const BASE_USERS_URL = APP_CONFIG.BASE_API_URL + 'users';
 
@@ -33,7 +32,7 @@ export const userApi = apiSlice.injectEndpoints({
             const user = draft.Users?.find((x) => x.Id === userId);
             if (!user) return;
             if (patch.DisplayName !== undefined) user.DisplayName = patch.DisplayName;
-            if (patch.FirstName !== undefined) user.FirstName = patch.FirstName;
+            if (patch.FirstName !== undefined) user.FirstName = patch.FirstName ?? undefined;
             if (patch.LastName !== undefined) user.LastName = patch.LastName ?? undefined;
             if (patch.Phone !== undefined) user.Phone = patch.Phone ?? undefined;
             if (patch.Email !== undefined) user.Email = patch.Email ?? undefined;

@@ -44,6 +44,7 @@ export type { JoinAcceptedDto } from './models/JoinAcceptedDto';
 export type { JoinCodeRequestDto } from './models/JoinCodeRequestDto';
 export type { JoinInfoDto } from './models/JoinInfoDto';
 export type { JoinInvitationRowDto } from './models/JoinInvitationRowDto';
+export type { JoinMissionRequestData } from './models/JoinMissionRequestData';
 export type { JoinRequestRowDto } from './models/JoinRequestRowDto';
 export type { JsonNode } from './models/JsonNode';
 export type { JsonObject } from './models/JsonObject';
