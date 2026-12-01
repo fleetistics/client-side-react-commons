@@ -3,6 +3,7 @@
 /* tslint:disable */
 /* eslint-disable */
 export type UserLocationPrivacyDto = {
+    UserId?: number;
     PrivacyMode?: number;
     /**
      * Unix timestamp (seconds since epoch, UTC)

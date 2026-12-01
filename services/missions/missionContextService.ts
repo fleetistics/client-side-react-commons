@@ -1,0 +1,324 @@
+import { useSyncExternalStore } from 'react';
+
+import { APP_CONFIG } from '@/client-side.Impl/config/app-config';
+import { AuthToken, notifyAuthLost } from '@/client-side.Commons/dataLayer/core/apiSlice';
+import { UserSessionContext } from '@/client-side.Commons/userSession/userSessionContext';
+import { createStandaloneRefreshApi, refreshAccessToken } from '@/client-side.Commons/userSession/userSessionApi';
+import { GetIsAppActive, SubscribeIsAppActive } from '@/app.Commons/services/app-state-context';
+
+import type { MissionContextDelta } from '@/client-side.Commons/dataLayer/open-api/models/MissionContextDelta';
+import type { MissionContextDeltaRequest } from '@/client-side.Commons/dataLayer/open-api/models/MissionContextDeltaRequest';
+import type { MissionPrimaryTargetUserDto } from '@/client-side.Commons/dataLayer/open-api/models/MissionPrimaryTargetUserDto';
+import type { UserMessageWithReadStatusDto } from '@/client-side.Commons/dataLayer/open-api/models/UserMessageWithReadStatusDto';
+import type { MissionContext, MissionContextChangeFlags, MissionMapItem, MissionMemberItem } from './mission-context';
+import { applyMissionContextDelta, createEmptyMissionContext } from './mission-context-updater';
+
+type ChangeListener = () => void;
+type Group = keyof MissionContextChangeFlags;
+
+const EMPTY_MEMBERS: MissionMemberItem[] = [];
+const EMPTY_MAP_ITEMS: MissionMapItem[] = [];
+const EMPTY_MESSAGES: UserMessageWithReadStatusDto[] = [];
+const ALL_CHANGED: MissionContextChangeFlags = { members: true, mapItems: true, messages: true, primaryTarget: true };
+
+/** Assumption: PrivacyMode 0 / no record = location shared; anything else = hidden on the map. */
+function isLocationVisible(privacyMode?: number): boolean {
+  return !privacyMode;
+}
+
+/**
+ * Tracks the current mission's context: a full load (POST /api/mission/context with
+ * DbLastUpdate 0) followed by periodic delta polling while the app is foregrounded.
+ * The server infers the mission from the user, so there is no mission id.
+ * Static like TeamContextService - Create() at app start, Start() when a mission is active.
+ */
+export class MissionContextService {
+  public static Create(): void {
+    console.log('MissionContextService::Create');
+    this.getInstance();
+  }
+
+  /** Starts tracking (no-op if already started). */
+  public static Start(): void {
+    this.getInstance().start();
+  }
+
+  /** Stops polling and clears all state. Does not call the MissionGone handler. */
+  public static Stop(): void {
+    this.getInstance().stop();
+  }
+
+  /** Called once after the server answers 410 (no company, or it is closed/inactive) and the
+   * service has stopped and cleared its state. The UI uses it to show a toast and navigate away. */
+  public static SetOnMissionGone(handler: (() => void) | null): void {
+    this.getInstance().mOnMissionGone = handler;
+  }
+
+  /** Merges a message the server already accepted (e.g. the sendMessage response) so
+   * useMissionMessages updates immediately; the next delta poll dedups it by Id. */
+  public static AddMessage(message: UserMessageWithReadStatusDto): void {
+    this.getInstance().addMessage(message);
+  }
+
+  /** Applies a primary target the server already accepted (the assign response; an empty dto = removed) so the
+   * map updates immediately instead of waiting for the next delta poll. */
+  public static SetPrimaryTarget(target: MissionPrimaryTargetUserDto): void {
+    this.getInstance().setPrimaryTarget(target);
+  }
+
+  public static get MembersSnapshot(): MissionMemberItem[] { return this.getInstance().mMembers; }
+  public static get MapItemsSnapshot(): MissionMapItem[] { return this.getInstance().mMapItems; }
+  public static get MessagesSnapshot(): UserMessageWithReadStatusDto[] { return this.getInstance().mMessages; }
+  public static get UnreadMessagesCountSnapshot(): number { return this.getInstance().mUnreadCount; }
+  public static get PrimaryTargetSnapshot(): MissionPrimaryTargetUserDto | undefined { return this.getInstance().mContext.PrimaryTarget; }
+
+  public static Subscribe(group: Group, listener: ChangeListener): () => void {
+    return this.getInstance().subscribe(group, listener);
+  }
+
+  private constructor() {
+    SubscribeIsAppActive(this.handleAppStateChange.bind(this));
+  }
+
+  private start(): void {
+    if (this.mStarted) return;
+    this.mStarted = true;
+    void this.load();
+  }
+
+  private stop(): void {
+    this.stopPolling();
+    this.mStarted = false;
+    this.resetState();
+  }
+
+  private addMessage(message: UserMessageWithReadStatusDto): void {
+    if (!this.mStarted) return;
+    const changed = applyMissionContextDelta(this.mContext, { UserMessages: [message] } as MissionContextDelta);
+    this.rebuild(changed);
+  }
+
+  private setPrimaryTarget(target: MissionPrimaryTargetUserDto): void {
+    if (!this.mStarted) return;
+    const changed = applyMissionContextDelta(this.mContext, { MissionPrimaryTargetUser: target } as MissionContextDelta);
+    this.rebuild(changed);
+  }
+
+  private missionGone(): void {
+    console.warn('MissionContextService::missionGone (410)');
+    this.stop();
+    this.mOnMissionGone?.();
+  }
+
+  private resetState(): void {
+    this.mContext = createEmptyMissionContext();
+    this.rebuild(ALL_CHANGED);
+  }
+
+  private handleAppStateChange(isAppActive: boolean): void {
+    if (isAppActive) {
+      if (this.mStarted && this.mPollTimer === null) {
+        void this.poll();
+        this.startPolling();
+      }
+    } else {
+      this.stopPolling();
+    }
+  }
+
+  private startPolling(): void {
+    if (this.mPollTimer !== null || !this.mStarted) return;
+    this.mPollTimer = setInterval(() => void this.poll(), APP_CONFIG.TeamContextUpdatePeriodMs);
+  }
+
+  private stopPolling(): void {
+    if (this.mPollTimer !== null) {
+      clearInterval(this.mPollTimer);
+      this.mPollTimer = null;
+    }
+  }
+
+  private async load(): Promise<void> {
+    // No DbLastUpdate -> the server answers with a full snapshot (DoReloadAll).
+    const result = await this.request({});
+    if (!this.mStarted) return;
+    if (result.status === 200 && result.body) {
+      this.resetState();
+      this.applyDelta(result.body);
+      if (GetIsAppActive()) this.startPolling();
+    } else {
+      console.warn(`MissionContextService::load failed [${result.status}]`);
+      if (result.status === 410) this.missionGone();
+      else if (result.status === 403) this.stop();
+      else if (GetIsAppActive()) this.startPolling(); // transient failure: polling retries from the current cursor
+    }
+  }
+
+  private async poll(): Promise<void> {
+    if (!this.mStarted || this.mPollInFlight) return;
+    this.mPollInFlight = true;
+    try {
+      // DbLastUpdate is an opaque server cursor - send back exactly as received.
+      // Before the first successful load there is no cursor yet: omit it to get a full snapshot.
+      const since = this.mContext.DbLastUpdate;
+      const result = await this.request(since ? { DbLastUpdate: since } : {});
+      if (!this.mStarted) return;
+      if (result.status === 410) {
+        this.missionGone();
+      } else if (result.status === 403) {
+        this.stop();
+      } else if (result.status === 200 && result.body) {
+        this.applyDelta(result.body);
+      }
+      // 204 = nothing changed
+    } finally {
+      this.mPollInFlight = false;
+    }
+  }
+
+  private applyDelta(delta: MissionContextDelta): void {
+    if (delta.DoReloadAll) this.mContext = createEmptyMissionContext();
+    const changed = applyMissionContextDelta(this.mContext, delta);
+    this.rebuild(delta.DoReloadAll ? ALL_CHANGED : changed);
+  }
+
+  private rebuild(changed: MissionContextChangeFlags): void {
+    const c = this.mContext;
+    if (changed.members) {
+      const items: MissionMemberItem[] = [];
+      c.UserGpsDeviceIds.forEach((_deviceId, userId) => {
+        const user = c.Users.get(userId);
+        if (!user) return;
+        items.push({
+          User: user,
+          Alert: c.Alerts.get(userId),
+          PrimaryTarget: c.PrimaryTarget?.TargetUserId === userId ? c.PrimaryTarget : undefined,
+          LocationPrivacy: c.Privacies.get(userId),
+        });
+      });
+      this.mMembers = items.length ? items : EMPTY_MEMBERS;
+      this.notify('members');
+    }
+    if (changed.mapItems) {
+      const items: MissionMapItem[] = [];
+      c.GpsStates.forEach((s, deviceId) => {
+        const userId = c.GpsDeviceUserIds.get(deviceId);
+        if (userId === undefined || s.Latitude === undefined || s.Longitude === undefined) return;
+        if (!isLocationVisible(c.Privacies.get(userId)?.PrivacyMode)) return;
+        items.push({
+          UserId: userId,
+          Latitude: s.Latitude,
+          Longitude: s.Longitude,
+          LatestOnMapUpdate: s.LatestUpdate ?? 0,
+          HasAlert: c.Alerts.has(userId),
+          HasFocus: c.PrimaryTarget?.TargetUserId === userId,
+          Label: c.Users.get(userId)?.DisplayName ?? 'Unknown',
+        });
+      });
+      this.mMapItems = items.length ? items : EMPTY_MAP_ITEMS;
+      this.notify('mapItems');
+    }
+    if (changed.messages) {
+      this.mMessages = c.Messages.length ? [...c.Messages] : EMPTY_MESSAGES;
+      this.mUnreadCount = c.Messages.filter(
+        (m) => !m.UserReadStatusId && m.UserId !== UserSessionContext.UserId,
+      ).length;
+      this.notify('messages');
+    }
+    if (changed.primaryTarget) this.notify('primaryTarget');
+  }
+
+  private async request(body: MissionContextDeltaRequest): Promise<{ status: number; body?: MissionContextDelta }> {
+    const controller = new AbortController();
+    const timeoutId = setTimeout(() => controller.abort(), APP_CONFIG.TeamContextUpdatePeriodMs * 2);
+    const attempt = () => fetch(`${APP_CONFIG.BASE_API_URL}mission/context`, {
+      method: 'POST',
+      headers: { Authorization: `Bearer ${AuthToken.get() ?? ''}`, 'Content-Type': 'application/json' },
+      body: JSON.stringify(body),
+      signal: controller.signal,
+    });
+    try {
+      let response = await attempt();
+      if (response.status === 401) {
+        const refreshed = await refreshAccessToken(createStandaloneRefreshApi('missionContext'), {});
+        if (!refreshed) {
+          notifyAuthLost();
+          return { status: 401 };
+        }
+        response = await attempt();
+        if (response.status === 401) notifyAuthLost();
+      }
+      if (response.status === 204 || !response.ok) return { status: response.status };
+      return { status: response.status, body: (await response.json()) as MissionContextDelta };
+    } catch (err) {
+      console.error(`MissionContextService::request ${controller.signal.aborted ? 'timed out' : 'failed'}`, err);
+      return { status: 0 };
+    } finally {
+      clearTimeout(timeoutId);
+    }
+  }
+
+  private subscribe(group: Group, listener: ChangeListener): () => void {
+    this.mListeners[group].add(listener);
+    return () => { this.mListeners[group].delete(listener); };
+  }
+
+  private notify(group: Group): void {
+    this.mListeners[group].forEach((l) => l());
+  }
+
+  private mOnMissionGone: (() => void) | null = null;
+  private mStarted = false;
+  private mPollInFlight = false;
+  private mPollTimer: ReturnType<typeof setInterval> | null = null;
+  private mContext: MissionContext = createEmptyMissionContext();
+  private mMembers: MissionMemberItem[] = EMPTY_MEMBERS;
+  private mMapItems: MissionMapItem[] = EMPTY_MAP_ITEMS;
+  private mMessages: UserMessageWithReadStatusDto[] = EMPTY_MESSAGES;
+  private mUnreadCount = 0;
+  private mListeners: Record<Group, Set<ChangeListener>> = {
+    members: new Set(), mapItems: new Set(), messages: new Set(), primaryTarget: new Set(),
+  };
+
+  private static getInstance(): MissionContextService {
+    if (!this._instance) this._instance = new MissionContextService();
+    return this._instance;
+  }
+  private static _instance?: MissionContextService;
+}
+
+export function useMissionMembers(): MissionMemberItem[] {
+  return useSyncExternalStore(
+    (onChange) => MissionContextService.Subscribe('members', onChange),
+    () => MissionContextService.MembersSnapshot,
+  );
+}
+
+export function useMissionMapItems(): MissionMapItem[] {
+  return useSyncExternalStore(
+    (onChange) => MissionContextService.Subscribe('mapItems', onChange),
+    () => MissionContextService.MapItemsSnapshot,
+  );
+}
+
+export function useMissionMessages(): UserMessageWithReadStatusDto[] {
+  return useSyncExternalStore(
+    (onChange) => MissionContextService.Subscribe('messages', onChange),
+    () => MissionContextService.MessagesSnapshot,
+  );
+}
+
+/** Zero when there are no messages or none are unread. */
+export function useMissionUnreadMessagesCount(): number {
+  return useSyncExternalStore(
+    (onChange) => MissionContextService.Subscribe('messages', onChange),
+    () => MissionContextService.UnreadMessagesCountSnapshot,
+  );
+}
+
+export function useMissionPrimartTarget(): MissionPrimaryTargetUserDto | undefined {
+  return useSyncExternalStore(
+    (onChange) => MissionContextService.Subscribe('primaryTarget', onChange),
+    () => MissionContextService.PrimaryTargetSnapshot,
+  );
+}
