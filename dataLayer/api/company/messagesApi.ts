@@ -9,7 +9,7 @@ import { APP_CONFIG } from '@/client-side.Impl/config/app-config';
 // api-server's MessagesController (/api/messages): the messages the caller received and sent, and their own star / read / archive state of each.
 // Types are generated from the OpenAPI. Errors are ProblemDetails { title, detail }: 400 bad input (for example an address nobody has), 404 not found.
 // Dates are Unix seconds.
-const messages = APP_CONFIG.BASE_API_URL + 'mission/messages';
+const messages = APP_CONFIG.BASE_API_URL + 'messages';
 
 const ALL_TAG = { type: 'Messages', id: 'ALL' } as const;
 const LOOKUPS_TAG = { type: 'Messages', id: 'LOOKUPS' } as const;

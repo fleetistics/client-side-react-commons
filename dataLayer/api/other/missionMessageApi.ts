@@ -8,10 +8,12 @@ import type { UserMessageWithReadStatusDto } from '@/client-side.Commons/dataLay
 
 const BASE_MESSAGES_URL = APP_CONFIG.BASE_API_URL + 'messages';
 
-export const messageApi = apiSlice.injectEndpoints({
+export const missionMessageApi = apiSlice.injectEndpoints({
   endpoints: (builder) => ({
     /** POST /api/messages - ToUserId omitted broadcasts to the whole company. */
-    sendMessage: builder.mutation<UserMessageWithReadStatusDto, SendMessageRequestData>({
+    // Named sendMissionMessage: company/messagesApi also injects a `sendMessage` endpoint into the same apiSlice,
+    // and RTK silently keeps whichever is registered first, so this one could be replaced by the wrong URL/body.
+    sendMissionMessage: builder.mutation<UserMessageWithReadStatusDto, SendMessageRequestData>({
       query: (body) => ({
         url: BASE_MESSAGES_URL,
         method: 'POST',
@@ -39,10 +41,10 @@ export const messageApi = apiSlice.injectEndpoints({
   }),
 });
 
-export const { useSendMessageMutation, useSetMessageReadStatusMutation } = messageApi;
+export const { useSendMissionMessageMutation, useSetMessageReadStatusMutation } = missionMessageApi;
 
-/** Alias for the RTK-generated `useSendMessageMutation`. */
-export const useSendMessage = useSendMessageMutation;
+/** Alias for the RTK-generated `useSendMissionMessageMutation`. */
+export const useSendMessage = useSendMissionMessageMutation;
 
 /** Alias for the RTK-generated `useSetMessageReadStatusMutation`. */
 export const useSetMessageReadStatus = useSetMessageReadStatusMutation;
