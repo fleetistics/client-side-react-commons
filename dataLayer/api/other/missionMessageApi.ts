@@ -6,7 +6,7 @@ import { MissionContextService } from '@/client-side.Commons/services/missions/m
 import type { SendMessageRequestData } from '@/client-side.Commons/dataLayer/open-api/models/SendMessageRequestData';
 import type { UserMessageWithReadStatusDto } from '@/client-side.Commons/dataLayer/open-api/models/UserMessageWithReadStatusDto';
 
-const BASE_MESSAGES_URL = APP_CONFIG.BASE_API_URL + 'messages';
+const BASE_MESSAGES_URL = APP_CONFIG.BASE_API_URL + 'mission/messages';
 
 export const missionMessageApi = apiSlice.injectEndpoints({
   endpoints: (builder) => ({
