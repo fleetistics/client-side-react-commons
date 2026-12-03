@@ -9,6 +9,7 @@ import { GetIsAppActive, SubscribeIsAppActive } from '@/app.Commons/services/app
 import type { MissionContextDelta } from '@/client-side.Commons/dataLayer/open-api/models/MissionContextDelta';
 import type { MissionContextDeltaRequest } from '@/client-side.Commons/dataLayer/open-api/models/MissionContextDeltaRequest';
 import type { MissionPrimaryTargetUserDto } from '@/client-side.Commons/dataLayer/open-api/models/MissionPrimaryTargetUserDto';
+import type { UserEmergencyAlertDto } from '@/client-side.Commons/dataLayer/open-api/models/UserEmergencyAlertDto';
 import type { UserMessageWithReadStatusDto } from '@/client-side.Commons/dataLayer/open-api/models/UserMessageWithReadStatusDto';
 import type { MissionContext, MissionContextChangeFlags, MissionMapItem, MissionMemberItem } from './mission-context';
 import { applyMissionContextDelta, createEmptyMissionContext } from './mission-context-updater';
@@ -66,6 +67,12 @@ export class MissionContextService {
     this.getInstance().setPrimaryTarget(target);
   }
 
+  /** Applies an emergency alert the server already accepted (the create/complete response; a non-Active status removes it)
+   * so the team list and map update immediately instead of waiting for the next delta poll. */
+  public static SetEmergencyAlert(alert: UserEmergencyAlertDto): void {
+    this.getInstance().setEmergencyAlert(alert);
+  }
+
   public static get MembersSnapshot(): MissionMemberItem[] { return this.getInstance().mMembers; }
   public static get MapItemsSnapshot(): MissionMapItem[] { return this.getInstance().mMapItems; }
   public static get MessagesSnapshot(): UserMessageWithReadStatusDto[] { return this.getInstance().mMessages; }
@@ -101,6 +108,12 @@ export class MissionContextService {
   private setPrimaryTarget(target: MissionPrimaryTargetUserDto): void {
     if (!this.mStarted) return;
     const changed = applyMissionContextDelta(this.mContext, { MissionPrimaryTargetUser: target } as MissionContextDelta);
+    this.rebuild(changed);
+  }
+
+  private setEmergencyAlert(alert: UserEmergencyAlertDto): void {
+    if (!this.mStarted) return;
+    const changed = applyMissionContextDelta(this.mContext, { UserEmergencyAlerts: [alert] } as MissionContextDelta);
     this.rebuild(changed);
   }
 
