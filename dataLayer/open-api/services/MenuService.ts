@@ -17,4 +17,14 @@ export class MenuService {
             url: '/api/menu',
         });
     }
+    /**
+     * @returns string OK
+     * @throws ApiError
+     */
+    public static getApiMenuRestrictedPaths(): CancelablePromise<Array<string>> {
+        return __request(OpenAPI, {
+            method: 'GET',
+            url: '/api/menu/restricted-paths',
+        });
+    }
 }

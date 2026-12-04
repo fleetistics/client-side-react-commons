@@ -11,8 +11,16 @@ export const menuApi = apiSlice.injectEndpoints({
       query: () => BASE_MENU_URL,
       // Belongs to one user: never keep it around for the next one to find after a logout.
       keepUnusedDataFor: 0,
+      providesTags: [{ type: 'Menu' }],
+    }),
+
+    // Routes of the company's menu items this user's role may not use (GET /api/menu/restricted-paths). The router does not open those pages.
+    getMyRestrictedPaths: builder.query<string[], void>({
+      query: () => BASE_MENU_URL + '/restricted-paths',
+      keepUnusedDataFor: 0,
+      providesTags: [{ type: 'Menu' }],
     }),
   }),
 });
 
-export const { useGetMyMenuQuery } = menuApi;
+export const { useGetMyMenuQuery, useGetMyRestrictedPathsQuery } = menuApi;
