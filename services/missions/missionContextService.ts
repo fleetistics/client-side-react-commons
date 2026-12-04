@@ -6,6 +6,8 @@ import { UserSessionContext } from '@/client-side.Commons/userSession/userSessio
 import { createStandaloneRefreshApi, refreshAccessToken } from '@/client-side.Commons/userSession/userSessionApi';
 import { GetIsAppActive, SubscribeIsAppActive } from '@/app.Commons/services/app-state-context';
 
+import { GlobalToast } from '@/client-side.Commons/lib/global-toast';
+import { UserEmergencyAlertStatus } from '@/client-side.Commons/dataLayer/model/user/user-emergency-alert-status';
 import type { MissionContextDelta } from '@/client-side.Commons/dataLayer/open-api/models/MissionContextDelta';
 import type { MissionContextDeltaRequest } from '@/client-side.Commons/dataLayer/open-api/models/MissionContextDeltaRequest';
 import type { MissionPrimaryTargetUserDto } from '@/client-side.Commons/dataLayer/open-api/models/MissionPrimaryTargetUserDto';
@@ -125,6 +127,7 @@ export class MissionContextService {
 
   private resetState(): void {
     this.mContext = createEmptyMissionContext();
+    this.mMaxMessageId = 0;
     this.rebuild(ALL_CHANGED);
   }
 
@@ -190,9 +193,34 @@ export class MissionContextService {
   }
 
   private applyDelta(delta: MissionContextDelta): void {
+    // Alerts already present (or arriving in a full load) are not "new" - only toast for fresh ones from others.
+    const isFullLoad = !!delta.DoReloadAll || !this.mContext.DbLastUpdate;
+    const newAlerts = isFullLoad ? [] : (delta.UserEmergencyAlerts ?? []).filter((a) =>
+      a.UserId !== undefined
+      && a.UserId !== UserSessionContext.UserId
+      && a.StatusId === UserEmergencyAlertStatus.Active
+      && this.mContext.Alerts.get(a.UserId)?.Id !== a.Id);
+    // Messages: remember the max Id seen; anything above it from others is new (a full load only sets the baseline).
+    const prevMaxMessageId = this.mMaxMessageId;
+    const deltaMessages = delta.UserMessages ?? [];
+    deltaMessages.forEach((m) => { if (m.Id !== undefined && m.Id > this.mMaxMessageId) this.mMaxMessageId = m.Id; });
+    const newMessages = isFullLoad ? [] : deltaMessages.filter((m) =>
+      m.Id !== undefined && m.Id > prevMaxMessageId && m.UserId !== UserSessionContext.UserId);
     if (delta.DoReloadAll) this.mContext = createEmptyMissionContext();
     const changed = applyMissionContextDelta(this.mContext, delta);
     this.rebuild(delta.DoReloadAll ? ALL_CHANGED : changed);
+    newAlerts.forEach((a) => {
+      const name = this.mContext.Users.get(a.UserId!)?.DisplayName ?? 'A team member';
+      GlobalToast.ShowError(`Emergency alert: ${name}`);
+    });
+    if (newMessages.length > 2) {
+      GlobalToast.ShowSuccess(`${newMessages.length} new messages`);
+    } else {
+      newMessages.forEach((m) => {
+        const name = (m.UserId !== undefined ? this.mContext.Users.get(m.UserId)?.DisplayName : undefined) ?? 'New message';
+        GlobalToast.ShowSuccess(m.Message ? `${name}: ${m.Message}` : name);
+      });
+    }
   }
 
   private rebuild(changed: MissionContextChangeFlags): void {
@@ -289,6 +317,7 @@ export class MissionContextService {
   private mMapItems: MissionMapItem[] = EMPTY_MAP_ITEMS;
   private mMessages: UserMessageWithReadStatusDto[] = EMPTY_MESSAGES;
   private mUnreadCount = 0;
+  private mMaxMessageId = 0;
   private mListeners: Record<Group, Set<ChangeListener>> = {
     members: new Set(), mapItems: new Set(), messages: new Set(), primaryTarget: new Set(),
   };
