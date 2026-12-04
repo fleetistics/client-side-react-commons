@@ -5,7 +5,7 @@ import type { MissionPrimaryTargetUserAssignDto } from '@/client-side.Commons/da
 import type { MissionPrimaryTargetUserDto } from '@/client-side.Commons/dataLayer/open-api/models/MissionPrimaryTargetUserDto';
 import { MissionContextService } from '@/client-side.Commons/services/missions/missionContextService';
 import { APP_CONFIG } from '@/client-side.Impl/config/app-config';
-import { FullMissionDto } from '../../open-api';
+import type { FullMissionDto } from '../../open-api';
 
 // Mirrors api-server's MissionController (/api/mission). Types are generated from the OpenAPI.
 // The mission being set up ("creating") is cached under getCreatingMission; the mutations keep that cache in sync.
