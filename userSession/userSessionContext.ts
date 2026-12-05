@@ -1,4 +1,5 @@
 import type { UserSessionInfoDto } from "../dataLayer/open-api";
+import { CompanyConsts } from "../dataLayer/model/company/company-consts";
 
 export class UserSessionContext {
     public static AssignUserId( userId: number) {
@@ -9,6 +10,10 @@ export class UserSessionContext {
     }
     public static get CompanyId(): number|undefined {
         return this.mUserSessionInfo?.CompanyId;
+    }
+    /** True when the user belongs to a real (non-public) company: CompanyId > PublicCompanyId. */
+    public static get HasCompany(): boolean {
+        return (this.CompanyId ?? 0) > CompanyConsts.PublicCompanyId;
     }
     public static get UserId(): number {
         return this.mUserSessionInfo?.UserId??this.mUserId;

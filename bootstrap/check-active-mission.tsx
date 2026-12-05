@@ -9,7 +9,7 @@ import { MissionContextService } from '@/client-side.Commons/services/missions/m
  */
 export function CheckActiveMission(props: { children: React.ReactNode }) {
     useEffect(() => {
-        if (UserSessionContext.CompanyId != undefined) MissionContextService.Start();
+        if (UserSessionContext.HasCompany) MissionContextService.Start();
     }, []);
 
     return <>{props.children}</>;
