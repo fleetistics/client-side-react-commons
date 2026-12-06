@@ -1,16 +1,32 @@
-import type { FieldValues, UseFormSetError } from "react-hook-form";
-import { getErrorMessage } from "../dataLayer/core/apiError";
+import type { FieldValues, Path, UseFormSetError } from "react-hook-form";
+import { getErrorDisplayMessage, getFieldErrors } from "../dataLayer/core/apiError";
 import type { EditorUploadedMedia } from "../dataLayer/model/uploaded-media";
 import type { InboundUploadedMediaDto } from "../dataLayer/open-api";
 
-// Shows a failed submit as one form-level message (read it with <FormError>); react-hook-form clears it on the next submit.
-// The server's own message wins; the title is the fallback when the error carries none.
+/**
+ * Shows a failed submit on the form; react-hook-form clears it on the next submit.
+ * With `fields` (a list of form fields named like the server DTO properties, or a server-name -> form-field map),
+ * each server field error (`errors` of the ProblemDetails) goes next to its field. When none could be placed, the
+ * whole error is one form-level message (read it with <FormError>): the server's own text, else `title`.
+ */
 export function ParseFormException<TFieldValues extends FieldValues>(
     setError: UseFormSetError<TFieldValues>,
     error: unknown,
-    title: string
+    title: string,
+    fields?: Partial<Record<string, Path<TFieldValues>>> | readonly Path<TFieldValues>[]
 ): void {
-    setError("root.server", { type: "server", message: getErrorMessage(error, title) });
+    const map: Partial<Record<string, Path<TFieldValues>>> = Array.isArray(fields)
+        ? Object.fromEntries(fields.map((f) => [f, f]))
+        : ((fields as Partial<Record<string, Path<TFieldValues>>> | undefined) ?? {});
+    let placed = false;
+    for (const [serverField, messages] of Object.entries(getFieldErrors(error))) {
+        const formField = map[serverField];
+        if (formField && messages[0]) {
+            setError(formField, { type: "server", message: messages[0] });
+            placed = true;
+        }
+    }
+    if (!placed) setError("root.server" as Path<TFieldValues>, { type: "server", message: getErrorDisplayMessage(error, title) });
 }
 
 export function BuildFormPatchValue<TPatch extends Record<string, unknown>>(

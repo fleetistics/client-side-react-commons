@@ -4,7 +4,7 @@ import { APP_CONFIG } from '@/client-side.Impl/config/app-config';
 import { AuthToken, notifyAuthLost } from '@/client-side.Commons/dataLayer/core/apiSlice';
 import { UserSessionContext } from '@/client-side.Commons/userSession/userSessionContext';
 import { createStandaloneRefreshApi, refreshAccessToken } from '@/client-side.Commons/userSession/userSessionApi';
-import { GetIsAppActive, SubscribeIsAppActive } from '@/app.Commons/services/app-state-context';
+import { AppStateContext } from '@/client-side.Commons/services/missions/app-state-context';
 
 import { GlobalToast } from '@/client-side.Commons/lib/global-toast';
 import { UserEmergencyAlertStatus } from '@/client-side.Commons/dataLayer/model/user/user-emergency-alert-status';
@@ -86,7 +86,7 @@ export class MissionContextService {
   }
 
   private constructor() {
-    SubscribeIsAppActive(this.handleAppStateChange.bind(this));
+    AppStateContext.SubscribeIsAppActive(this.handleAppStateChange.bind(this));
   }
 
   private start(): void {
@@ -161,12 +161,12 @@ export class MissionContextService {
     if (result.status === 200 && result.body) {
       this.resetState();
       this.applyDelta(result.body);
-      if (GetIsAppActive()) this.startPolling();
+      if (AppStateContext.GetIsAppActive()) this.startPolling();
     } else {
       console.warn(`MissionContextService::load failed [${result.status}]`);
       if (result.status === 410) this.missionGone();
       else if (result.status === 403) this.stop();
-      else if (GetIsAppActive()) this.startPolling(); // transient failure: polling retries from the current cursor
+      else if (AppStateContext.GetIsAppActive()) this.startPolling(); // transient failure: polling retries from the current cursor
     }
   }
 

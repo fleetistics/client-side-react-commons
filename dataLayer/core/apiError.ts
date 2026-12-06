@@ -1,9 +1,9 @@
 /**
- * Turns an RTK Query error (FetchBaseQueryError | SerializedError | unknown) into
- * something a user can read. The server answers errors in two shapes — plain
- * `{ message }` from explicit controller responses (400/404/401), and RFC 7807
- * ProblemDetails from the global exception handler and model validation — this
- * covers both, plus RTK's own network/timeout/parsing failure shapes.
+ * The only place that looks inside an API error (RTK Query FetchBaseQueryError | SerializedError | unknown).
+ * The server answers every error with RFC 7807 ProblemDetails: status, title, detail (the sentence for the
+ * user), code (stable reason key - branch on it, never on the text), errors (per field) and traceId.
+ * The old `{ message }` shape is still read, for servers and builds that send it. RTK's own network /
+ * timeout / parsing failures are described too. Rules: ai-rules/client-side-rules.md.
  */
 
 interface HttpErrorLike {
@@ -19,6 +19,13 @@ const isHttpErrorLike = (error: unknown): error is HttpErrorLike =>
 export const getErrorStatus = (error: unknown): number | undefined => {
   const status = isHttpErrorLike(error) ? error.status : undefined;
   return typeof status === 'number' ? status : undefined;
+};
+
+/** The stable reason key a ProblemDetails response carries (`code`), e.g. "NameTaken". Branch on this, never on the text. */
+export const getErrorCode = (error: unknown): string | undefined => {
+  const data = isHttpErrorLike(error) ? error.data : undefined;
+  const code = (data as { code?: unknown } | undefined)?.code;
+  return typeof code === 'string' && code ? code : undefined;
 };
 
 /** The traceId a ProblemDetails response carries, for a "support code" display. */
@@ -43,7 +50,7 @@ export const getErrorCategory = (error: unknown): ErrorCategory => {
   if (status === 'FETCH_ERROR' || status === 'TIMEOUT_ERROR') {
     return 'FETCH_ERROR';
   }
-  if (status === 500) {
+  if (typeof status === 'number' && status >= 500) {
     return 'SERVER_ERROR';
   }
   return 'OTHER_ERROR';
@@ -107,7 +114,7 @@ const describeNoResponse = (status: unknown, original: string | undefined): stri
   return 'Cannot reach the server. Check your connection and try again.';
 };
 
-export const getErrorMessage = (error: unknown, fallback = 'Unknown error'): string => {
+export const getErrorMessage = (error: unknown, fallback = 'Something went wrong. Please try again.'): string => {
   if (!isHttpErrorLike(error)) {
     // SerializedError (e.g. from a rejected mutation thunk) or a plain Error.
     const message = (error as { message?: unknown })?.message;
@@ -150,4 +157,14 @@ export const getErrorMessage = (error: unknown, fallback = 'Unknown error'): str
   }
 
   return fallback;
+};
+
+/**
+ * The text to show for a failed request: [[getErrorMessage]], plus "Support code: <traceId>" when the server
+ * failed (5xx), so a user can quote it to support. Use this for every error shown to the user.
+ */
+export const getErrorDisplayMessage = (error: unknown, fallback: string): string => {
+  const message = getErrorMessage(error, fallback);
+  const traceId = getErrorCategory(error) === 'SERVER_ERROR' ? getErrorTraceId(error) : undefined;
+  return traceId ? `${message} Support code: ${traceId}` : message;
 };

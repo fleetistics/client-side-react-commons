@@ -214,7 +214,7 @@ export const baseQueryWithReauth: BaseQueryFn<
 // reaching a decision quickly over exponential backoff's server-friendliness — the
 // user is watching a spinner, not a background sync, and can hit the UI's own retry
 // button. 1 initial request + 2 retries (attempt <= 2), each still bounded by the
-// base query's own 30s timeout — a fully unreachable server is ~90s worst case, not
+// base query's own 10s timeout (REQUEST_TIMEOUT_MS) — a fully unreachable server is ~30s worst case, not
 // unbounded, but instant retries at least remove the old 1s-per-retry backoff on top.
 // Definitive errors (4xx, including a 401 that survives baseQueryWithReauth's own refresh
 // attempt) are never transient, so retrying them would just delay the same failure.
