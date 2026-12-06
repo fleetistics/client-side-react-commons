@@ -1,7 +1,7 @@
 import { apiSlice } from '@/client-side.Commons/dataLayer/core/apiSlice';
 import { APP_URLS } from '@/client-side.Impl/config/app-urls';
 
-import type { MyUserEmergencyAlertDto } from '@/client-side.Commons/dataLayer/model/user/myUserEmergencyAlertDto';
+import type { MyUserEmergencyAlertDto } from '@/client-side.Commons/dataLayer/open-api';
 
 type EmergencyAlertLocation = {
   latitude?: number;

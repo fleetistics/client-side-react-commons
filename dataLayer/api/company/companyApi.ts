@@ -5,13 +5,16 @@ import type {
   CompanyUserManagementContextDto,
   PermissionRoleDto,
   User2CompanyDto,
+  User2CompanyPatchDto,
   User2GroupDto,
+  User2GroupPatchDto,
   UserDto,
   UserGroupDto,
+  UserGroupPatchDto,
   UserJoinInvitationDto,
   UserJoinRequestDto,
 } from '@/client-side.Commons/dataLayer/open-api';
-import type { User2CompanyPatch, User2GroupPatch, UserGroupCreate, UserGroupPatch } from '@/client-side.Commons/dataLayer/model/company/companyPatchDto';
+import type { UserGroupCreate } from '@/client-side.Commons/dataLayer/model/company/companyPatchDto';
 import { User2CompanyStatus } from '@/client-side.Commons/dataLayer/refs/User2CompanyStatus';
 
 // Mirrors api-server's CompanyAdminController. Every endpoint is scoped to the caller's current
@@ -35,7 +38,7 @@ export const companyApi = apiSlice.injectEndpoints({
     // the status (Suspended / Active / Deleted) and/or the permission role. Answers 204.
     // On success the cached user-management context is patched in place (Deleted removes the row), so
     // the page isn't reloaded from the server on each change.
-    patchUser2Company: builder.mutation<void, { userId: number; patch: User2CompanyPatch }>({
+    patchUser2Company: builder.mutation<void, { userId: number; patch: User2CompanyPatchDto }>({
       query: ({ userId, patch }) => ({
         url: APP_URLS.BASE_COMPANY_ADMIN_URL + `/user2company/${userId}`,
         method: 'PATCH',
@@ -66,7 +69,7 @@ export const companyApi = apiSlice.injectEndpoints({
 
     // PATCH /api/company-admin/user2group/{userId} - adds the user to / removes the user from groups of the
     // current company. Answers 204. On success the cached context's User2Groups is updated in place.
-    patchUser2Groups: builder.mutation<void, { userId: number; patch: User2GroupPatch }>({
+    patchUser2Groups: builder.mutation<void, { userId: number; patch: User2GroupPatchDto }>({
       query: ({ userId, patch }) => ({
         url: APP_URLS.BASE_COMPANY_ADMIN_URL + `/user2group/${userId}`,
         method: 'PATCH',
@@ -122,7 +125,7 @@ export const companyApi = apiSlice.injectEndpoints({
 
     // PATCH /api/company-admin/user-groups/{groupId} - changes the group's name / description / colour and/or adds
     // and removes members. Answers 204 (409 when the name is taken). On success the cached context is updated in place.
-    patchUserGroup: builder.mutation<void, { groupId: number; patch: UserGroupPatch }>({
+    patchUserGroup: builder.mutation<void, { groupId: number; patch: UserGroupPatchDto }>({
       query: ({ groupId, patch }) => ({
         url: APP_URLS.BASE_COMPANY_ADMIN_URL + `/user-groups/${groupId}`,
         method: 'PATCH',

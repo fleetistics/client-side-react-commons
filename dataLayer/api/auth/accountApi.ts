@@ -4,7 +4,7 @@ import { apiSlice } from '@/client-side.Commons/dataLayer/core/apiSlice';
 import { USER_ACCOUNT_CONSTS } from '@/client-side.Impl/config/userSession-consts';
 import { ClientSideInfoProvider } from '@/client-side.Commons/userSession/ClientSideInfoProvider';
 
-import type { RegisterUser, RequestPasswordReset, ResetPassword } from '@/client-side.Commons/dataLayer/model/auth/accountDto';
+import type { RegisterUserData, RequestPasswordResetData, ResetPasswordData } from '@/client-side.Commons/dataLayer/open-api';
 
 /**
  * Registration and the password-reset flow. All three are anonymous and answer 204 with no
@@ -14,19 +14,19 @@ import type { RegisterUser, RequestPasswordReset, ResetPassword } from '@/client
 export const accountApi = apiSlice.injectEndpoints({
   endpoints: (builder) => ({
     // Callers pass only the form values; the client info is gathered here at request time.
-    registerUser: builder.mutation<void, Omit<RegisterUser, 'ClientSideInfo'>>({
+    registerUser: builder.mutation<void, Omit<RegisterUserData, 'ClientSideInfo'>>({
       queryFn: async (user, _api, _extraOptions, baseQuery) => {
         // Same as login (userSessionApi.ts): the info is the static snapshot of the registered provider.
         await ClientSideInfoProvider.CheckInfoCollected();
-        const body: RegisterUser = { ...user, ClientSideInfo: ClientSideInfoProvider.Info };
+        const body: RegisterUserData = { ...user, ClientSideInfo: ClientSideInfoProvider.Info };
         const result = await baseQuery({ url: USER_ACCOUNT_CONSTS.REGISTER_URL, method: 'POST', body });
         return result as QueryReturnValue<void, FetchBaseQueryError, FetchBaseQueryMeta>;
       },
     }),
-    requestPasswordReset: builder.mutation<void, RequestPasswordReset>({
+    requestPasswordReset: builder.mutation<void, RequestPasswordResetData>({
       query: (body) => ({ url: USER_ACCOUNT_CONSTS.REQUEST_PASSWORD_RESET_URL, method: 'POST', body }),
     }),
-    resetPassword: builder.mutation<void, ResetPassword>({
+    resetPassword: builder.mutation<void, ResetPasswordData>({
       query: (body) => ({ url: USER_ACCOUNT_CONSTS.RESET_PASSWORD_URL, method: 'POST', body }),
     }),
   }),
