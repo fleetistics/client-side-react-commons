@@ -1,4 +1,4 @@
-import { getErrorDisplayMessage } from '../dataLayer/core/apiError';
+import { getErrorDisplayMessage } from '@/client-side.Commons/dataLayer/core/apiError';
 import { GlobalAlert } from './global-alert';
 import { GlobalToast } from './global-toast';
 

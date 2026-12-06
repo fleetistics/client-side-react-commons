@@ -2,13 +2,13 @@
 /* istanbul ignore file */
 /* tslint:disable */
 /* eslint-disable */
-import type { ApplicationPageDto } from '../models/ApplicationPageDto';
-import type { SyncPagesDto } from '../models/SyncPagesDto';
-import type { SyncPagesResultDto } from '../models/SyncPagesResultDto';
-import type { UpdatePageDto } from '../models/UpdatePageDto';
-import type { CancelablePromise } from '../core/CancelablePromise';
-import { OpenAPI } from '../core/OpenAPI';
-import { request as __request } from '../core/request';
+import type { ApplicationPageDto } from '@/client-side.Commons/dataLayer/open-api/models/ApplicationPageDto';
+import type { SyncPagesDto } from '@/client-side.Commons/dataLayer/open-api/models/SyncPagesDto';
+import type { SyncPagesResultDto } from '@/client-side.Commons/dataLayer/open-api/models/SyncPagesResultDto';
+import type { UpdatePageDto } from '@/client-side.Commons/dataLayer/open-api/models/UpdatePageDto';
+import type { CancelablePromise } from '@/client-side.Commons/dataLayer/open-api/core/CancelablePromise';
+import { OpenAPI } from '@/client-side.Commons/dataLayer/open-api/core/OpenAPI';
+import { request as __request } from '@/client-side.Commons/dataLayer/open-api/core/request';
 export class PagesAdminService {
     /**
      * @param clientApplicationId

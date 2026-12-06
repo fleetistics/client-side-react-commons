@@ -2,11 +2,11 @@
 /* istanbul ignore file */
 /* tslint:disable */
 /* eslint-disable */
-import type { MenuEditorDto } from '../models/MenuEditorDto';
-import type { SaveMenuDto } from '../models/SaveMenuDto';
-import type { CancelablePromise } from '../core/CancelablePromise';
-import { OpenAPI } from '../core/OpenAPI';
-import { request as __request } from '../core/request';
+import type { MenuEditorDto } from '@/client-side.Commons/dataLayer/open-api/models/MenuEditorDto';
+import type { SaveMenuDto } from '@/client-side.Commons/dataLayer/open-api/models/SaveMenuDto';
+import type { CancelablePromise } from '@/client-side.Commons/dataLayer/open-api/core/CancelablePromise';
+import { OpenAPI } from '@/client-side.Commons/dataLayer/open-api/core/OpenAPI';
+import { request as __request } from '@/client-side.Commons/dataLayer/open-api/core/request';
 export class CompanyMenuService {
     /**
      * @returns MenuEditorDto OK

@@ -2,12 +2,12 @@
 /* istanbul ignore file */
 /* tslint:disable */
 /* eslint-disable */
-import type { RoleMenuPermissionsDto } from '../models/RoleMenuPermissionsDto';
-import type { RoleSummaryDto } from '../models/RoleSummaryDto';
-import type { SetRoleMenuPermissionsDto } from '../models/SetRoleMenuPermissionsDto';
-import type { CancelablePromise } from '../core/CancelablePromise';
-import { OpenAPI } from '../core/OpenAPI';
-import { request as __request } from '../core/request';
+import type { RoleMenuPermissionsDto } from '@/client-side.Commons/dataLayer/open-api/models/RoleMenuPermissionsDto';
+import type { RoleSummaryDto } from '@/client-side.Commons/dataLayer/open-api/models/RoleSummaryDto';
+import type { SetRoleMenuPermissionsDto } from '@/client-side.Commons/dataLayer/open-api/models/SetRoleMenuPermissionsDto';
+import type { CancelablePromise } from '@/client-side.Commons/dataLayer/open-api/core/CancelablePromise';
+import { OpenAPI } from '@/client-side.Commons/dataLayer/open-api/core/OpenAPI';
+import { request as __request } from '@/client-side.Commons/dataLayer/open-api/core/request';
 export class RolesAdminService {
     /**
      * @returns RoleSummaryDto OK

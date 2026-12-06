@@ -2,8 +2,8 @@ import { configureStore } from '@reduxjs/toolkit';
 import { setupListeners } from '@reduxjs/toolkit/query';
 import { apiSlice } from './apiSlice';
 import { ExtraStoreProvider } from '@/client-side.Impl/bootstrap/extra-store-provider';
-import outboxReducer from '../outbox/outboxSlice';
-import { Outbox, registerOutboxForStore } from '../outbox/outbox';
+import outboxReducer from '@/client-side.Commons/dataLayer/outbox/outboxSlice';
+import { Outbox, registerOutboxForStore } from '@/client-side.Commons/dataLayer/outbox/outbox';
 
 // Factory rather than a bare singleton: tests create a fresh store per render so the
 // RTK Query cache never leaks between test cases. The app still uses the one below.

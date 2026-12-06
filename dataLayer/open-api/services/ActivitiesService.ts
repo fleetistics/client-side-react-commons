@@ -2,14 +2,14 @@
 /* istanbul ignore file */
 /* tslint:disable */
 /* eslint-disable */
-import type { ActivityDto } from '../models/ActivityDto';
-import type { ActivityLookupsDto } from '../models/ActivityLookupsDto';
-import type { ActivityRowDto } from '../models/ActivityRowDto';
-import type { ActivityScope } from '../models/ActivityScope';
-import type { SaveActivityDto } from '../models/SaveActivityDto';
-import type { CancelablePromise } from '../core/CancelablePromise';
-import { OpenAPI } from '../core/OpenAPI';
-import { request as __request } from '../core/request';
+import type { ActivityDto } from '@/client-side.Commons/dataLayer/open-api/models/ActivityDto';
+import type { ActivityLookupsDto } from '@/client-side.Commons/dataLayer/open-api/models/ActivityLookupsDto';
+import type { ActivityRowDto } from '@/client-side.Commons/dataLayer/open-api/models/ActivityRowDto';
+import type { ActivityScope } from '@/client-side.Commons/dataLayer/open-api/models/ActivityScope';
+import type { SaveActivityDto } from '@/client-side.Commons/dataLayer/open-api/models/SaveActivityDto';
+import type { CancelablePromise } from '@/client-side.Commons/dataLayer/open-api/core/CancelablePromise';
+import { OpenAPI } from '@/client-side.Commons/dataLayer/open-api/core/OpenAPI';
+import { request as __request } from '@/client-side.Commons/dataLayer/open-api/core/request';
 export class ActivitiesService {
     /**
      * @returns ActivityLookupsDto OK

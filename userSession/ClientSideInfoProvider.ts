@@ -1,4 +1,4 @@
-import type { ClientSideInfo } from "../dataLayer/open-api";
+import type { ClientSideInfo } from "@/client-side.Commons/dataLayer/open-api";
 
 export class ClientSideInfoProvider {
     public static GetInstance(): ClientSideInfoProvider {

@@ -2,12 +2,12 @@
 /* istanbul ignore file */
 /* tslint:disable */
 /* eslint-disable */
-import type { LanguageDto } from '../models/LanguageDto';
-import type { ReportUnknownTranslationsDto } from '../models/ReportUnknownTranslationsDto';
-import type { TranslationTableDto } from '../models/TranslationTableDto';
-import type { CancelablePromise } from '../core/CancelablePromise';
-import { OpenAPI } from '../core/OpenAPI';
-import { request as __request } from '../core/request';
+import type { LanguageDto } from '@/client-side.Commons/dataLayer/open-api/models/LanguageDto';
+import type { ReportUnknownTranslationsDto } from '@/client-side.Commons/dataLayer/open-api/models/ReportUnknownTranslationsDto';
+import type { TranslationTableDto } from '@/client-side.Commons/dataLayer/open-api/models/TranslationTableDto';
+import type { CancelablePromise } from '@/client-side.Commons/dataLayer/open-api/core/CancelablePromise';
+import { OpenAPI } from '@/client-side.Commons/dataLayer/open-api/core/OpenAPI';
+import { request as __request } from '@/client-side.Commons/dataLayer/open-api/core/request';
 export class TranslationsService {
     /**
      * @returns LanguageDto OK

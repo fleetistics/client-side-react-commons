@@ -2,11 +2,11 @@
 /* istanbul ignore file */
 /* tslint:disable */
 /* eslint-disable */
-import type { UserLocationPrivacyDto } from '../models/UserLocationPrivacyDto';
-import type { UserLocationPrivacyPatchDto } from '../models/UserLocationPrivacyPatchDto';
-import type { CancelablePromise } from '../core/CancelablePromise';
-import { OpenAPI } from '../core/OpenAPI';
-import { request as __request } from '../core/request';
+import type { UserLocationPrivacyDto } from '@/client-side.Commons/dataLayer/open-api/models/UserLocationPrivacyDto';
+import type { UserLocationPrivacyPatchDto } from '@/client-side.Commons/dataLayer/open-api/models/UserLocationPrivacyPatchDto';
+import type { CancelablePromise } from '@/client-side.Commons/dataLayer/open-api/core/CancelablePromise';
+import { OpenAPI } from '@/client-side.Commons/dataLayer/open-api/core/OpenAPI';
+import { request as __request } from '@/client-side.Commons/dataLayer/open-api/core/request';
 export class UserLocationPrivacyService {
     /**
      * @returns UserLocationPrivacyDto OK

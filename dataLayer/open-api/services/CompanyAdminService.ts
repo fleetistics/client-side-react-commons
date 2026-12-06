@@ -2,22 +2,22 @@
 /* istanbul ignore file */
 /* tslint:disable */
 /* eslint-disable */
-import type { CompanyDto } from '../models/CompanyDto';
-import type { CompanyUserManagementContextDto } from '../models/CompanyUserManagementContextDto';
-import type { PermissionRoleDto } from '../models/PermissionRoleDto';
-import type { User2CompanyDto } from '../models/User2CompanyDto';
-import type { User2CompanyPatchDto } from '../models/User2CompanyPatchDto';
-import type { User2GroupDto } from '../models/User2GroupDto';
-import type { User2GroupPatchDto } from '../models/User2GroupPatchDto';
-import type { UserDto } from '../models/UserDto';
-import type { UserGroupCreateDto } from '../models/UserGroupCreateDto';
-import type { UserGroupDto } from '../models/UserGroupDto';
-import type { UserGroupPatchDto } from '../models/UserGroupPatchDto';
-import type { UserJoinInvitationDto } from '../models/UserJoinInvitationDto';
-import type { UserJoinRequestDto } from '../models/UserJoinRequestDto';
-import type { CancelablePromise } from '../core/CancelablePromise';
-import { OpenAPI } from '../core/OpenAPI';
-import { request as __request } from '../core/request';
+import type { CompanyDto } from '@/client-side.Commons/dataLayer/open-api/models/CompanyDto';
+import type { CompanyUserManagementContextDto } from '@/client-side.Commons/dataLayer/open-api/models/CompanyUserManagementContextDto';
+import type { PermissionRoleDto } from '@/client-side.Commons/dataLayer/open-api/models/PermissionRoleDto';
+import type { User2CompanyDto } from '@/client-side.Commons/dataLayer/open-api/models/User2CompanyDto';
+import type { User2CompanyPatchDto } from '@/client-side.Commons/dataLayer/open-api/models/User2CompanyPatchDto';
+import type { User2GroupDto } from '@/client-side.Commons/dataLayer/open-api/models/User2GroupDto';
+import type { User2GroupPatchDto } from '@/client-side.Commons/dataLayer/open-api/models/User2GroupPatchDto';
+import type { UserDto } from '@/client-side.Commons/dataLayer/open-api/models/UserDto';
+import type { UserGroupCreateDto } from '@/client-side.Commons/dataLayer/open-api/models/UserGroupCreateDto';
+import type { UserGroupDto } from '@/client-side.Commons/dataLayer/open-api/models/UserGroupDto';
+import type { UserGroupPatchDto } from '@/client-side.Commons/dataLayer/open-api/models/UserGroupPatchDto';
+import type { UserJoinInvitationDto } from '@/client-side.Commons/dataLayer/open-api/models/UserJoinInvitationDto';
+import type { UserJoinRequestDto } from '@/client-side.Commons/dataLayer/open-api/models/UserJoinRequestDto';
+import type { CancelablePromise } from '@/client-side.Commons/dataLayer/open-api/core/CancelablePromise';
+import { OpenAPI } from '@/client-side.Commons/dataLayer/open-api/core/OpenAPI';
+import { request as __request } from '@/client-side.Commons/dataLayer/open-api/core/request';
 export class CompanyAdminService {
     /**
      * @returns CompanyDto OK

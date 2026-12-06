@@ -2,15 +2,15 @@
 /* istanbul ignore file */
 /* tslint:disable */
 /* eslint-disable */
-import type { CreateMessageTemplateVersionRequestDto } from '../models/CreateMessageTemplateVersionRequestDto';
-import type { MessageTemplatePreviewDto } from '../models/MessageTemplatePreviewDto';
-import type { MessageTemplateVersionDto } from '../models/MessageTemplateVersionDto';
-import type { PreviewMessageTemplateRequestDto } from '../models/PreviewMessageTemplateRequestDto';
-import type { TemplateKeySummary } from '../models/TemplateKeySummary';
-import type { TemplateModelDescription } from '../models/TemplateModelDescription';
-import type { CancelablePromise } from '../core/CancelablePromise';
-import { OpenAPI } from '../core/OpenAPI';
-import { request as __request } from '../core/request';
+import type { CreateMessageTemplateVersionRequestDto } from '@/client-side.Commons/dataLayer/open-api/models/CreateMessageTemplateVersionRequestDto';
+import type { MessageTemplatePreviewDto } from '@/client-side.Commons/dataLayer/open-api/models/MessageTemplatePreviewDto';
+import type { MessageTemplateVersionDto } from '@/client-side.Commons/dataLayer/open-api/models/MessageTemplateVersionDto';
+import type { PreviewMessageTemplateRequestDto } from '@/client-side.Commons/dataLayer/open-api/models/PreviewMessageTemplateRequestDto';
+import type { TemplateKeySummary } from '@/client-side.Commons/dataLayer/open-api/models/TemplateKeySummary';
+import type { TemplateModelDescription } from '@/client-side.Commons/dataLayer/open-api/models/TemplateModelDescription';
+import type { CancelablePromise } from '@/client-side.Commons/dataLayer/open-api/core/CancelablePromise';
+import { OpenAPI } from '@/client-side.Commons/dataLayer/open-api/core/OpenAPI';
+import { request as __request } from '@/client-side.Commons/dataLayer/open-api/core/request';
 export class MessageTemplatesAdminService {
     /**
      * @returns TemplateModelDescription OK

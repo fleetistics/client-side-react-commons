@@ -1,5 +1,5 @@
-import type { UserSessionInfoDto } from "../dataLayer/open-api";
-import { CompanyConsts } from "../dataLayer/model/company/company-consts";
+import type { UserSessionInfoDto } from "@/client-side.Commons/dataLayer/open-api";
+import { CompanyConsts } from "@/client-side.Commons/dataLayer/model/company/company-consts";
 
 export class UserSessionContext {
     public static AssignUserId( userId: number) {

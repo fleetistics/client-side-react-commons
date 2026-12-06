@@ -2,7 +2,7 @@ import { useState } from 'react';
 import { apiSlice } from '@/client-side.Commons/dataLayer/core/apiSlice';
 import { companyApi } from '@/client-side.Commons/dataLayer/api/company/companyApi';
 
-import type { UserDto as User, UserPatchDto as UserPatch } from '../../open-api';
+import type { UserDto as User, UserPatchDto as UserPatch } from '@/client-side.Commons/dataLayer/open-api';
 import { APP_CONFIG } from '@/client-side.Impl/config/app-config';
 const BASE_USERS_URL = APP_CONFIG.BASE_API_URL + 'users';
 

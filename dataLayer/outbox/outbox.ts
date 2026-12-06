@@ -1,6 +1,6 @@
 import type { Middleware, MiddlewareAPI, UnknownAction } from '@reduxjs/toolkit';
 import { v4 as uuidv4 } from 'uuid';
-import { apiSlice, notifyAuthLost } from '../core/apiSlice';
+import { apiSlice, notifyAuthLost } from '@/client-side.Commons/dataLayer/core/apiSlice';
 import {
   getOfflineMutation,
   type ArgsOf,

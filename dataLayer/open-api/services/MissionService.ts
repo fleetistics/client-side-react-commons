@@ -2,14 +2,14 @@
 /* istanbul ignore file */
 /* tslint:disable */
 /* eslint-disable */
-import type { FullMissionDto } from '../models/FullMissionDto';
-import type { JoinMissionRequestData } from '../models/JoinMissionRequestData';
-import type { MissionCreatePatchDto } from '../models/MissionCreatePatchDto';
-import type { MissionPrimaryTargetUserAssignDto } from '../models/MissionPrimaryTargetUserAssignDto';
-import type { MissionPrimaryTargetUserDto } from '../models/MissionPrimaryTargetUserDto';
-import type { CancelablePromise } from '../core/CancelablePromise';
-import { OpenAPI } from '../core/OpenAPI';
-import { request as __request } from '../core/request';
+import type { FullMissionDto } from '@/client-side.Commons/dataLayer/open-api/models/FullMissionDto';
+import type { JoinMissionRequestData } from '@/client-side.Commons/dataLayer/open-api/models/JoinMissionRequestData';
+import type { MissionCreatePatchDto } from '@/client-side.Commons/dataLayer/open-api/models/MissionCreatePatchDto';
+import type { MissionPrimaryTargetUserAssignDto } from '@/client-side.Commons/dataLayer/open-api/models/MissionPrimaryTargetUserAssignDto';
+import type { MissionPrimaryTargetUserDto } from '@/client-side.Commons/dataLayer/open-api/models/MissionPrimaryTargetUserDto';
+import type { CancelablePromise } from '@/client-side.Commons/dataLayer/open-api/core/CancelablePromise';
+import { OpenAPI } from '@/client-side.Commons/dataLayer/open-api/core/OpenAPI';
+import { request as __request } from '@/client-side.Commons/dataLayer/open-api/core/request';
 export class MissionService {
     /**
      * @returns FullMissionDto OK

@@ -2,14 +2,14 @@
 /* istanbul ignore file */
 /* tslint:disable */
 /* eslint-disable */
-import type { CreateLanguageDto } from '../models/CreateLanguageDto';
-import type { LanguageDto } from '../models/LanguageDto';
-import type { TranslationEntryDto } from '../models/TranslationEntryDto';
-import type { TranslationTokenAdminDto } from '../models/TranslationTokenAdminDto';
-import type { UpdateTranslationDto } from '../models/UpdateTranslationDto';
-import type { CancelablePromise } from '../core/CancelablePromise';
-import { OpenAPI } from '../core/OpenAPI';
-import { request as __request } from '../core/request';
+import type { CreateLanguageDto } from '@/client-side.Commons/dataLayer/open-api/models/CreateLanguageDto';
+import type { LanguageDto } from '@/client-side.Commons/dataLayer/open-api/models/LanguageDto';
+import type { TranslationEntryDto } from '@/client-side.Commons/dataLayer/open-api/models/TranslationEntryDto';
+import type { TranslationTokenAdminDto } from '@/client-side.Commons/dataLayer/open-api/models/TranslationTokenAdminDto';
+import type { UpdateTranslationDto } from '@/client-side.Commons/dataLayer/open-api/models/UpdateTranslationDto';
+import type { CancelablePromise } from '@/client-side.Commons/dataLayer/open-api/core/CancelablePromise';
+import { OpenAPI } from '@/client-side.Commons/dataLayer/open-api/core/OpenAPI';
+import { request as __request } from '@/client-side.Commons/dataLayer/open-api/core/request';
 export class TranslationsAdminService {
     /**
      * @returns LanguageDto OK

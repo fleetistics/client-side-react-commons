@@ -1,5 +1,5 @@
 import type { EditorUploadedMedia } from "@/client-side.Commons/dataLayer/model/uploaded-media";
-import type { UserDto } from "../../open-api";
+import type { UserDto } from "@/client-side.Commons/dataLayer/open-api";
 
 
 

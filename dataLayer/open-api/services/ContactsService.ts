@@ -2,19 +2,19 @@
 /* istanbul ignore file */
 /* tslint:disable */
 /* eslint-disable */
-import type { ContactCompanyDto } from '../models/ContactCompanyDto';
-import type { ContactCompanyRowDto } from '../models/ContactCompanyRowDto';
-import type { ContactLookupsDto } from '../models/ContactLookupsDto';
-import type { ContactMessageResultDto } from '../models/ContactMessageResultDto';
-import type { ContactPersonDto } from '../models/ContactPersonDto';
-import type { ContactPersonRowDto } from '../models/ContactPersonRowDto';
-import type { PatchContactPersonDto } from '../models/PatchContactPersonDto';
-import type { SaveContactCompanyDto } from '../models/SaveContactCompanyDto';
-import type { SaveContactPersonDto } from '../models/SaveContactPersonDto';
-import type { SendContactMessageDto } from '../models/SendContactMessageDto';
-import type { CancelablePromise } from '../core/CancelablePromise';
-import { OpenAPI } from '../core/OpenAPI';
-import { request as __request } from '../core/request';
+import type { ContactCompanyDto } from '@/client-side.Commons/dataLayer/open-api/models/ContactCompanyDto';
+import type { ContactCompanyRowDto } from '@/client-side.Commons/dataLayer/open-api/models/ContactCompanyRowDto';
+import type { ContactLookupsDto } from '@/client-side.Commons/dataLayer/open-api/models/ContactLookupsDto';
+import type { ContactMessageResultDto } from '@/client-side.Commons/dataLayer/open-api/models/ContactMessageResultDto';
+import type { ContactPersonDto } from '@/client-side.Commons/dataLayer/open-api/models/ContactPersonDto';
+import type { ContactPersonRowDto } from '@/client-side.Commons/dataLayer/open-api/models/ContactPersonRowDto';
+import type { PatchContactPersonDto } from '@/client-side.Commons/dataLayer/open-api/models/PatchContactPersonDto';
+import type { SaveContactCompanyDto } from '@/client-side.Commons/dataLayer/open-api/models/SaveContactCompanyDto';
+import type { SaveContactPersonDto } from '@/client-side.Commons/dataLayer/open-api/models/SaveContactPersonDto';
+import type { SendContactMessageDto } from '@/client-side.Commons/dataLayer/open-api/models/SendContactMessageDto';
+import type { CancelablePromise } from '@/client-side.Commons/dataLayer/open-api/core/CancelablePromise';
+import { OpenAPI } from '@/client-side.Commons/dataLayer/open-api/core/OpenAPI';
+import { request as __request } from '@/client-side.Commons/dataLayer/open-api/core/request';
 export class ContactsService {
     /**
      * @returns ContactLookupsDto OK

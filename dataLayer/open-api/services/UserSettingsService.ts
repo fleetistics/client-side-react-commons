@@ -2,11 +2,11 @@
 /* istanbul ignore file */
 /* tslint:disable */
 /* eslint-disable */
-import type { UserSettingsDto } from '../models/UserSettingsDto';
-import type { UserSettingsPutDto } from '../models/UserSettingsPutDto';
-import type { CancelablePromise } from '../core/CancelablePromise';
-import { OpenAPI } from '../core/OpenAPI';
-import { request as __request } from '../core/request';
+import type { UserSettingsDto } from '@/client-side.Commons/dataLayer/open-api/models/UserSettingsDto';
+import type { UserSettingsPutDto } from '@/client-side.Commons/dataLayer/open-api/models/UserSettingsPutDto';
+import type { CancelablePromise } from '@/client-side.Commons/dataLayer/open-api/core/CancelablePromise';
+import { OpenAPI } from '@/client-side.Commons/dataLayer/open-api/core/OpenAPI';
+import { request as __request } from '@/client-side.Commons/dataLayer/open-api/core/request';
 export class UserSettingsService {
     /**
      * @param clientApplicationId

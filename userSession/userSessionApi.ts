@@ -12,7 +12,7 @@ import { clearOutbox } from '@/client-side.Commons/dataLayer/outbox/outbox';
 import { ClientSideInfoProvider } from './ClientSideInfoProvider';
 
 import { USER_SESSION_CONSTS } from '@/client-side.Impl/config/userSession-consts';
-import type { CheckSessionRequestData, CheckSessionResponseData, LoginRequestData, LoginResponseData, RefreshKeyRequestData, RefreshKeyResponseData, UserSessionInfoDto } from '../dataLayer/open-api';
+import type { CheckSessionRequestData, CheckSessionResponseData, LoginRequestData, LoginResponseData, RefreshKeyRequestData, RefreshKeyResponseData, UserSessionInfoDto } from '@/client-side.Commons/dataLayer/open-api';
 import type { Concrete } from '@/client-side.Commons/dataLayer/core/apiTypes';
 import { UserSessionContext } from './userSessionContext';
 import type { SessionKeyStorage } from './sessionKeyStore';
@@ -222,7 +222,7 @@ export const { useCheckSessionQuery, useLoginMutation, useLogoutMutation } = use
  */
 export const checkSessionAsync = async (): Promise<boolean> => {
   // Imported lazily: store.ts imports apiSlice, so a top-level import here could form a cycle.
-  const { store } = await import('../dataLayer/core/store');
+  const { store } = await import('@/client-side.Commons/dataLayer/core/store');
   const request = store.dispatch(userSessionApi.endpoints.checkSession.initiate(undefined, { forceRefetch: true }));
   try {
     const result = await request;

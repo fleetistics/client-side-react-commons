@@ -1,7 +1,7 @@
 import type { FieldValues, Path, UseFormSetError } from "react-hook-form";
-import { getErrorDisplayMessage, getFieldErrors } from "../dataLayer/core/apiError";
-import type { EditorUploadedMedia } from "../dataLayer/model/uploaded-media";
-import type { InboundUploadedMediaDto } from "../dataLayer/open-api";
+import { getErrorDisplayMessage, getFieldErrors } from "@/client-side.Commons/dataLayer/core/apiError";
+import type { EditorUploadedMedia } from "@/client-side.Commons/dataLayer/model/uploaded-media";
+import type { InboundUploadedMediaDto } from "@/client-side.Commons/dataLayer/open-api";
 
 /**
  * Shows a failed submit on the form; react-hook-form clears it on the next submit.

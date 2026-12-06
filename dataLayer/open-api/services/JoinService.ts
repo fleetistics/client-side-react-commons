@@ -2,12 +2,12 @@
 /* istanbul ignore file */
 /* tslint:disable */
 /* eslint-disable */
-import type { JoinAcceptedDto } from '../models/JoinAcceptedDto';
-import type { JoinCodeRequestDto } from '../models/JoinCodeRequestDto';
-import type { JoinInfoDto } from '../models/JoinInfoDto';
-import type { CancelablePromise } from '../core/CancelablePromise';
-import { OpenAPI } from '../core/OpenAPI';
-import { request as __request } from '../core/request';
+import type { JoinAcceptedDto } from '@/client-side.Commons/dataLayer/open-api/models/JoinAcceptedDto';
+import type { JoinCodeRequestDto } from '@/client-side.Commons/dataLayer/open-api/models/JoinCodeRequestDto';
+import type { JoinInfoDto } from '@/client-side.Commons/dataLayer/open-api/models/JoinInfoDto';
+import type { CancelablePromise } from '@/client-side.Commons/dataLayer/open-api/core/CancelablePromise';
+import { OpenAPI } from '@/client-side.Commons/dataLayer/open-api/core/OpenAPI';
+import { request as __request } from '@/client-side.Commons/dataLayer/open-api/core/request';
 export class JoinService {
     /**
      * @param requestBody

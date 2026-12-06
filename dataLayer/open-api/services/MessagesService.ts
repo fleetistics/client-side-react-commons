@@ -2,14 +2,14 @@
 /* istanbul ignore file */
 /* tslint:disable */
 /* eslint-disable */
-import type { MessageRecipientDto } from '../models/MessageRecipientDto';
-import type { PatchUserMessageDto } from '../models/PatchUserMessageDto';
-import type { SendUserMessageDto } from '../models/SendUserMessageDto';
-import type { UserMessageLookupsDto } from '../models/UserMessageLookupsDto';
-import type { UserMessageRowDto } from '../models/UserMessageRowDto';
-import type { CancelablePromise } from '../core/CancelablePromise';
-import { OpenAPI } from '../core/OpenAPI';
-import { request as __request } from '../core/request';
+import type { MessageRecipientDto } from '@/client-side.Commons/dataLayer/open-api/models/MessageRecipientDto';
+import type { PatchUserMessageDto } from '@/client-side.Commons/dataLayer/open-api/models/PatchUserMessageDto';
+import type { SendUserMessageDto } from '@/client-side.Commons/dataLayer/open-api/models/SendUserMessageDto';
+import type { UserMessageLookupsDto } from '@/client-side.Commons/dataLayer/open-api/models/UserMessageLookupsDto';
+import type { UserMessageRowDto } from '@/client-side.Commons/dataLayer/open-api/models/UserMessageRowDto';
+import type { CancelablePromise } from '@/client-side.Commons/dataLayer/open-api/core/CancelablePromise';
+import { OpenAPI } from '@/client-side.Commons/dataLayer/open-api/core/OpenAPI';
+import { request as __request } from '@/client-side.Commons/dataLayer/open-api/core/request';
 export class MessagesService {
     /**
      * @returns UserMessageLookupsDto OK

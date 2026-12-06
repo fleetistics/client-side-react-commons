@@ -2,13 +2,13 @@
 /* istanbul ignore file */
 /* tslint:disable */
 /* eslint-disable */
-import type { CompleteUserEmergencyAlertDto } from '../models/CompleteUserEmergencyAlertDto';
-import type { CreateUserEmergencyAlertDto } from '../models/CreateUserEmergencyAlertDto';
-import type { MyUserEmergencyAlertDto } from '../models/MyUserEmergencyAlertDto';
-import type { UserEmergencyAlertDto } from '../models/UserEmergencyAlertDto';
-import type { CancelablePromise } from '../core/CancelablePromise';
-import { OpenAPI } from '../core/OpenAPI';
-import { request as __request } from '../core/request';
+import type { CompleteUserEmergencyAlertDto } from '@/client-side.Commons/dataLayer/open-api/models/CompleteUserEmergencyAlertDto';
+import type { CreateUserEmergencyAlertDto } from '@/client-side.Commons/dataLayer/open-api/models/CreateUserEmergencyAlertDto';
+import type { MyUserEmergencyAlertDto } from '@/client-side.Commons/dataLayer/open-api/models/MyUserEmergencyAlertDto';
+import type { UserEmergencyAlertDto } from '@/client-side.Commons/dataLayer/open-api/models/UserEmergencyAlertDto';
+import type { CancelablePromise } from '@/client-side.Commons/dataLayer/open-api/core/CancelablePromise';
+import { OpenAPI } from '@/client-side.Commons/dataLayer/open-api/core/OpenAPI';
+import { request as __request } from '@/client-side.Commons/dataLayer/open-api/core/request';
 export class UserEmergencyService {
     /**
      * @param requestBody

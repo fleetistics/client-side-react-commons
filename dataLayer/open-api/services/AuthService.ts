@@ -2,20 +2,20 @@
 /* istanbul ignore file */
 /* tslint:disable */
 /* eslint-disable */
-import type { CheckSessionRequestData } from '../models/CheckSessionRequestData';
-import type { CheckSessionResponseData } from '../models/CheckSessionResponseData';
-import type { LoginRequestData } from '../models/LoginRequestData';
-import type { LoginResponseData } from '../models/LoginResponseData';
-import type { LogOutRequestData } from '../models/LogOutRequestData';
-import type { RefreshAppLocationTokenResponseData } from '../models/RefreshAppLocationTokenResponseData';
-import type { RefreshKeyRequestData } from '../models/RefreshKeyRequestData';
-import type { RefreshKeyResponseData } from '../models/RefreshKeyResponseData';
-import type { RegisterUserData } from '../models/RegisterUserData';
-import type { RequestPasswordResetData } from '../models/RequestPasswordResetData';
-import type { ResetPasswordData } from '../models/ResetPasswordData';
-import type { CancelablePromise } from '../core/CancelablePromise';
-import { OpenAPI } from '../core/OpenAPI';
-import { request as __request } from '../core/request';
+import type { CheckSessionRequestData } from '@/client-side.Commons/dataLayer/open-api/models/CheckSessionRequestData';
+import type { CheckSessionResponseData } from '@/client-side.Commons/dataLayer/open-api/models/CheckSessionResponseData';
+import type { LoginRequestData } from '@/client-side.Commons/dataLayer/open-api/models/LoginRequestData';
+import type { LoginResponseData } from '@/client-side.Commons/dataLayer/open-api/models/LoginResponseData';
+import type { LogOutRequestData } from '@/client-side.Commons/dataLayer/open-api/models/LogOutRequestData';
+import type { RefreshAppLocationTokenResponseData } from '@/client-side.Commons/dataLayer/open-api/models/RefreshAppLocationTokenResponseData';
+import type { RefreshKeyRequestData } from '@/client-side.Commons/dataLayer/open-api/models/RefreshKeyRequestData';
+import type { RefreshKeyResponseData } from '@/client-side.Commons/dataLayer/open-api/models/RefreshKeyResponseData';
+import type { RegisterUserData } from '@/client-side.Commons/dataLayer/open-api/models/RegisterUserData';
+import type { RequestPasswordResetData } from '@/client-side.Commons/dataLayer/open-api/models/RequestPasswordResetData';
+import type { ResetPasswordData } from '@/client-side.Commons/dataLayer/open-api/models/ResetPasswordData';
+import type { CancelablePromise } from '@/client-side.Commons/dataLayer/open-api/core/CancelablePromise';
+import { OpenAPI } from '@/client-side.Commons/dataLayer/open-api/core/OpenAPI';
+import { request as __request } from '@/client-side.Commons/dataLayer/open-api/core/request';
 export class AuthService {
     /**
      * @param requestBody

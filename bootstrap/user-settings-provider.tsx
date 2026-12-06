@@ -1,7 +1,7 @@
 import { InitError } from "@/client-side.Impl/bootstrap/init-error";
 import { InitWaiter } from "@/client-side.Impl/bootstrap/init-waiter";
 import { useGetRawAppUserSettings } from "@/client-side.Commons/dataLayer/api/appSettingsApi";
-import { getErrorMessage } from "@/client-side.Commons/dataLayer/core/apiError";
+import { getErrorDisplayMessage } from "@/client-side.Commons/dataLayer/core/apiError";
 
 export function UserSettingsProvider(props: {
     children: React.ReactNode;
@@ -14,7 +14,7 @@ export function UserSettingsProvider(props: {
     if ( userAppSettings.isLoading ) return <InitWaiter loadingLabel="Loading settings..." />;
     else if ( userAppSettings.isError ) return <InitError
             title="Session check failed"
-            errorMsg={getErrorMessage(userAppSettings.error)}
+            errorMsg={getErrorDisplayMessage(userAppSettings.error, "Couldn't load your settings. Please try again.")}
             
           />;
     return props.children;

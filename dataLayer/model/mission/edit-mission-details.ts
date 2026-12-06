@@ -1,4 +1,4 @@
-import type { MissionDetailsDto } from '../../open-api';
+import type { MissionDetailsDto } from '@/client-side.Commons/dataLayer/open-api';
 import type { EditorUploadedMedia } from '@/client-side.Commons/dataLayer/model/uploaded-media';
 import { MissionMediaGroupKey } from './mission-const';
 

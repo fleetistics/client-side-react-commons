@@ -2,13 +2,13 @@
 /* istanbul ignore file */
 /* tslint:disable */
 /* eslint-disable */
-import type { EmailTestAcceptedDto } from '../models/EmailTestAcceptedDto';
-import type { EmailTestRequestDto } from '../models/EmailTestRequestDto';
-import type { EmailTestStatusDto } from '../models/EmailTestStatusDto';
-import type { ResetPasswordEmailTestRequestDto } from '../models/ResetPasswordEmailTestRequestDto';
-import type { CancelablePromise } from '../core/CancelablePromise';
-import { OpenAPI } from '../core/OpenAPI';
-import { request as __request } from '../core/request';
+import type { EmailTestAcceptedDto } from '@/client-side.Commons/dataLayer/open-api/models/EmailTestAcceptedDto';
+import type { EmailTestRequestDto } from '@/client-side.Commons/dataLayer/open-api/models/EmailTestRequestDto';
+import type { EmailTestStatusDto } from '@/client-side.Commons/dataLayer/open-api/models/EmailTestStatusDto';
+import type { ResetPasswordEmailTestRequestDto } from '@/client-side.Commons/dataLayer/open-api/models/ResetPasswordEmailTestRequestDto';
+import type { CancelablePromise } from '@/client-side.Commons/dataLayer/open-api/core/CancelablePromise';
+import { OpenAPI } from '@/client-side.Commons/dataLayer/open-api/core/OpenAPI';
+import { request as __request } from '@/client-side.Commons/dataLayer/open-api/core/request';
 export class EmailTestService {
     /**
      * @param requestBody

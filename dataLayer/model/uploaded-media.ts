@@ -1,4 +1,4 @@
-import type { InboundUploadedMediaDto, UploadedMediaDto } from "../open-api"
+import type { InboundUploadedMediaDto, UploadedMediaDto } from "@/client-side.Commons/dataLayer/open-api"
 
 // export type ServerInboundUploadedMedia = {
 //     GroupKey?: number,

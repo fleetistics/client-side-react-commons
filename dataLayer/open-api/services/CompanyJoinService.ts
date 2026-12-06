@@ -2,16 +2,16 @@
 /* istanbul ignore file */
 /* tslint:disable */
 /* eslint-disable */
-import type { CompanyJoinCodeDto } from '../models/CompanyJoinCodeDto';
-import type { InvitationResultDto } from '../models/InvitationResultDto';
-import type { InviteUserDto } from '../models/InviteUserDto';
-import type { JoinInvitationRowDto } from '../models/JoinInvitationRowDto';
-import type { JoinRequestRowDto } from '../models/JoinRequestRowDto';
-import type { RegenerateCompanyJoinCodeDto } from '../models/RegenerateCompanyJoinCodeDto';
-import type { SetCompanyJoinCodeEnabledDto } from '../models/SetCompanyJoinCodeEnabledDto';
-import type { CancelablePromise } from '../core/CancelablePromise';
-import { OpenAPI } from '../core/OpenAPI';
-import { request as __request } from '../core/request';
+import type { CompanyJoinCodeDto } from '@/client-side.Commons/dataLayer/open-api/models/CompanyJoinCodeDto';
+import type { InvitationResultDto } from '@/client-side.Commons/dataLayer/open-api/models/InvitationResultDto';
+import type { InviteUserDto } from '@/client-side.Commons/dataLayer/open-api/models/InviteUserDto';
+import type { JoinInvitationRowDto } from '@/client-side.Commons/dataLayer/open-api/models/JoinInvitationRowDto';
+import type { JoinRequestRowDto } from '@/client-side.Commons/dataLayer/open-api/models/JoinRequestRowDto';
+import type { RegenerateCompanyJoinCodeDto } from '@/client-side.Commons/dataLayer/open-api/models/RegenerateCompanyJoinCodeDto';
+import type { SetCompanyJoinCodeEnabledDto } from '@/client-side.Commons/dataLayer/open-api/models/SetCompanyJoinCodeEnabledDto';
+import type { CancelablePromise } from '@/client-side.Commons/dataLayer/open-api/core/CancelablePromise';
+import { OpenAPI } from '@/client-side.Commons/dataLayer/open-api/core/OpenAPI';
+import { request as __request } from '@/client-side.Commons/dataLayer/open-api/core/request';
 export class CompanyJoinService {
     /**
      * @returns JoinInvitationRowDto OK

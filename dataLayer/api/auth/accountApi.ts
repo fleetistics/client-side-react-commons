@@ -4,7 +4,7 @@ import { apiSlice } from '@/client-side.Commons/dataLayer/core/apiSlice';
 import { USER_ACCOUNT_CONSTS } from '@/client-side.Impl/config/userSession-consts';
 import { ClientSideInfoProvider } from '@/client-side.Commons/userSession/ClientSideInfoProvider';
 
-import type { RegisterUser, RequestPasswordReset, ResetPassword } from '../../model/auth/accountDto';
+import type { RegisterUser, RequestPasswordReset, ResetPassword } from '@/client-side.Commons/dataLayer/model/auth/accountDto';
 
 /**
  * Registration and the password-reset flow. All three are anonymous and answer 204 with no
