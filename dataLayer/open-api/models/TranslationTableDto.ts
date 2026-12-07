@@ -7,7 +7,7 @@ export type TranslationTableDto = {
     /**
      * Unix timestamp (seconds since epoch, UTC)
      */
-    AsOf?: number;
+    AsOf: number;
     Tokens?: Array<TranslationEntryDto>;
 };
 

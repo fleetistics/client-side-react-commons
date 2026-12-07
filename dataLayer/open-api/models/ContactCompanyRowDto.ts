@@ -3,12 +3,12 @@
 /* tslint:disable */
 /* eslint-disable */
 export type ContactCompanyRowDto = {
-    Id?: number;
-    Name?: string;
-    TypeId?: number;
+    Id: number;
+    Name: string;
+    TypeId: number;
     Industry?: string;
     AccountNumber?: string;
-    StatusId?: number;
+    StatusId: number;
     City?: string;
     State?: string;
     FleetVehicles?: number;
@@ -16,7 +16,7 @@ export type ContactCompanyRowDto = {
     PrimaryContactUserId?: number;
     PrimaryContactName?: string;
     PrimaryContactTitle?: string;
-    IsOwnCompany?: boolean;
-    IsPrivate?: boolean;
+    IsOwnCompany: boolean;
+    IsPrivate: boolean;
 };
 

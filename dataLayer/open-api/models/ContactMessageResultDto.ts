@@ -3,6 +3,6 @@
 /* tslint:disable */
 /* eslint-disable */
 export type ContactMessageResultDto = {
-    ActivityId?: number;
+    ActivityId: number;
 };
 

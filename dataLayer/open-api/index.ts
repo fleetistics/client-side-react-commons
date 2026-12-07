@@ -2,10 +2,10 @@
 /* istanbul ignore file */
 /* tslint:disable */
 /* eslint-disable */
+
 export type { ActivityDto } from './models/ActivityDto';
 export type { ActivityLookupsDto } from './models/ActivityLookupsDto';
 export type { ActivityRecurrenceDto } from './models/ActivityRecurrenceDto';
-export type { ActivityRowDto } from './models/ActivityRowDto';
 export type { ActivityScope } from './models/ActivityScope';
 export type { ApplicationPageDto } from './models/ApplicationPageDto';
 export type { AssignRoleUsersDto } from './models/AssignRoleUsersDto';
@@ -103,10 +103,11 @@ export type { SaveMenuDto } from './models/SaveMenuDto';
 export type { SecuritySettings } from './models/SecuritySettings';
 export type { SecuritySettingsDto } from './models/SecuritySettingsDto';
 export type { SendContactMessageDto } from './models/SendContactMessageDto';
-export type { SendUserMessageDto } from './models/SendUserMessageDto';
 export type { SendMessageRequestData } from './models/SendMessageRequestData';
+export type { SendUserMessageDto } from './models/SendUserMessageDto';
 export type { SessionSettings } from './models/SessionSettings';
 export type { SetCompanyJoinCodeEnabledDto } from './models/SetCompanyJoinCodeEnabledDto';
+export type { SetFavoriteUserRequestData } from './models/SetFavoriteUserRequestData';
 export type { SetRoleMenuPermissionsDto } from './models/SetRoleMenuPermissionsDto';
 export type { SyncPagesDto } from './models/SyncPagesDto';
 export type { SyncPagesResultDto } from './models/SyncPagesResultDto';
@@ -150,4 +151,3 @@ export type { UserSessionInfoDto } from './models/UserSessionInfoDto';
 export type { UserSettingsDto } from './models/UserSettingsDto';
 export type { UserSettingsPutDto } from './models/UserSettingsPutDto';
 export type { ValidationProblemDetails } from './models/ValidationProblemDetails';
-

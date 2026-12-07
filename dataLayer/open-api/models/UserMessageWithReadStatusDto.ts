@@ -3,15 +3,19 @@
 /* tslint:disable */
 /* eslint-disable */
 export type UserMessageWithReadStatusDto = {
-    Id?: number;
+    Id: number;
     CompanyId?: number;
-    UserId?: number;
+    UserId: number;
     /**
      * Unix timestamp (seconds since epoch, UTC)
      */
-    Date?: number;
+    Date: number;
     ToUserId?: number;
-    Message?: string;
-    UserReadStatusId?: number;
+    Message: string;
+    Subject?: string;
+    CategoryId?: number;
+    PriorityId?: number;
+    UserReadStatusId: number;
+    IsStarred: boolean;
 };
 

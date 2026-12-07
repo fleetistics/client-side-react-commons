@@ -3,11 +3,11 @@
 /* tslint:disable */
 /* eslint-disable */
 export type RoleUserDto = {
-    UserId?: number;
-    DisplayName?: string;
+    UserId: number;
+    DisplayName: string;
     Email?: string;
-    StatusId?: number;
-    RoleId?: number;
-    IsCurrentUser?: boolean;
+    StatusId: number;
+    RoleId: number;
+    IsCurrentUser: boolean;
 };
 

@@ -3,25 +3,25 @@
 /* tslint:disable */
 /* eslint-disable */
 export type JoinInvitationRowDto = {
-    Id?: number;
+    Id: number;
     Email?: string;
     Name?: string;
     Message?: string;
     PermissionRoleId?: number;
     GroupId?: number;
-    RequireAdminApproval?: boolean;
-    TypeId?: number;
-    StatusId?: number;
-    IsExpired?: boolean;
+    RequireAdminApproval: boolean;
+    TypeId: number;
+    StatusId: number;
+    IsExpired: boolean;
     /**
      * Unix timestamp (seconds since epoch, UTC)
      */
-    CreationDate?: number;
+    CreationDate: number;
     /**
      * Unix timestamp (seconds since epoch, UTC)
      */
-    ExpirationDate?: number;
-    CreatedByUserId?: number;
+    ExpirationDate: number;
+    CreatedByUserId: number;
     CreatedByName?: string;
 };
 

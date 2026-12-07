@@ -4,10 +4,10 @@
 /* eslint-disable */
 import type { RoleMenuItemPermissionDto } from './RoleMenuItemPermissionDto';
 export type RoleMenuPermissionsDto = {
-    RoleId?: number;
-    RoleName?: string;
-    IsSystem?: boolean;
-    IsOverridden?: boolean;
+    RoleId: number;
+    RoleName: string;
+    IsSystem: boolean;
+    IsOverridden: boolean;
     Items?: Array<RoleMenuItemPermissionDto>;
 };
 

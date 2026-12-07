@@ -4,14 +4,14 @@
 /* eslint-disable */
 export type MissionDto = {
     Id?: number;
-    CreatorUserId?: number;
+    CreatorUserId: number;
     CompanyId?: number;
-    Name?: string;
+    Name: string;
     StatusId?: number;
     /**
      * Unix timestamp (seconds since epoch, UTC)
      */
-    CreatedDate?: number;
+    CreatedDate: number;
     /**
      * Unix timestamp (seconds since epoch, UTC)
      */

@@ -4,18 +4,18 @@
 /* eslint-disable */
 export type EmailTestStatusDto = {
     reference?: string;
-    messageId?: string;
+    messageId: string;
     state?: string;
     resultStatus?: string;
     errorKind?: string;
     errorCode?: string;
     errorMessage?: string;
     providerMessageId?: string;
-    destinationInvalid?: boolean;
+    destinationInvalid: boolean;
     attempts?: number;
     submitError?: string;
     account?: string;
-    createdAt?: string;
+    createdAt: string;
     completedAt?: string;
 };
 

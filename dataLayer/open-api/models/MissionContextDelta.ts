@@ -10,7 +10,7 @@ import type { UserEmergencyAlertDto } from './UserEmergencyAlertDto';
 import type { UserLocationPrivacyDto } from './UserLocationPrivacyDto';
 import type { UserMessageWithReadStatusDto } from './UserMessageWithReadStatusDto';
 export type MissionContextDelta = {
-    DbLastUpdate?: number;
+    DbLastUpdate: number;
     DoReloadAll?: boolean;
     MemberUsers?: Array<MissionMemberDto>;
     MissionPrimaryTargetUser?: MissionPrimaryTargetUserDto;

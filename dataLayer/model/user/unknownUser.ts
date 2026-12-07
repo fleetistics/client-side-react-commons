@@ -8,4 +8,5 @@ export const UnknownUser: Readonly<UserDto> = Object.freeze({
   FirstName: 'Unknown user',
   Phone: '',
   Email: '',
+  KindId: 1, // UserKind.User on the server
 });

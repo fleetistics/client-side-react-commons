@@ -7,7 +7,7 @@ import type { UserSessionInfoDto } from './UserSessionInfoDto';
 export type CheckSessionResponseData = {
     SessionSign?: string;
     RotationCounter?: number;
-    AccessToken?: string;
+    AccessToken: string;
     UserSessionInfo?: UserSessionInfoDto;
     AppLocationTokenInfo?: RefreshAppLocationTokenResponseData;
 };

@@ -3,8 +3,8 @@
 /* tslint:disable */
 /* eslint-disable */
 export type UploadedMediaDto = {
-    Id?: number;
-    Url?: string;
+    Id: number;
+    Url: string;
     GroupKey?: number;
     PreviewUrl?: string;
     MediaType?: number;

@@ -4,13 +4,13 @@
 /* eslint-disable */
 import type { UploadedMediaDto } from './UploadedMediaDto';
 export type UserDto = {
-    Id?: number;
+    Id: number;
     CompanyId?: number;
-    DisplayName?: string;
-    UserName?: string;
-    FirstName?: string;
+    DisplayName: string;
+    UserName: string;
+    FirstName: string;
     LastName?: string;
-    KindId?: number;
+    KindId: number;
     IconKeyOnMap?: number;
     Phone?: string;
     Email?: string;

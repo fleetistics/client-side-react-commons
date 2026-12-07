@@ -4,13 +4,13 @@
 /* eslint-disable */
 export type TeamDto = {
     Id?: number;
-    CreatorUserId?: number;
-    TeamName?: string;
+    CreatorUserId: number;
+    TeamName: string;
     StatusId?: number;
     /**
      * Unix timestamp (seconds since epoch, UTC)
      */
-    CreatedDate?: number;
+    CreatedDate: number;
     /**
      * Unix timestamp (seconds since epoch, UTC)
      */

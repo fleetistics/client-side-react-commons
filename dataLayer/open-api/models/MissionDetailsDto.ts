@@ -27,7 +27,7 @@ export type MissionDetailsDto = {
     TeamLeadPhone?: string;
     TeamLeadEmail?: string;
     TeamLeadNotes?: string;
-    RequirePhotoId?: boolean;
+    RequirePhotoId: boolean;
     Medias?: Array<MissionMediaDto>;
 };
 

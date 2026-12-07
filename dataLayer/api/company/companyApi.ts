@@ -86,7 +86,8 @@ export const companyApi = apiSlice.injectEndpoints({
             const companyId = draft.User2Companies?.find((x) => x.UserId === userId)?.CompanyId;
             const remove = new Set(patch.RemoveGroupIds ?? []);
             const rest = (draft.User2Groups ?? []).filter((x) => !(x.UserId === userId && remove.has(x.GroupId!)));
-            for (const groupId of patch.AddGroupIds ?? []) {
+            // Without the user's company row there is no CompanyId for the new rows; the refetch after the PATCH adds them.
+            if (companyId != null) for (const groupId of patch.AddGroupIds ?? []) {
               if (!rest.some((x) => x.UserId === userId && x.GroupId === groupId)) rest.push({ CompanyId: companyId, UserId: userId, GroupId: groupId });
             }
             draft.User2Groups = rest;

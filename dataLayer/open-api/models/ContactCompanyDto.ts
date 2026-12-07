@@ -4,12 +4,12 @@
 /* eslint-disable */
 import type { ContactLocationDto } from './ContactLocationDto';
 export type ContactCompanyDto = {
-    Id?: number;
-    Name?: string;
-    StatusId?: number;
-    TypeId?: number;
-    IsOwnCompany?: boolean;
-    IsPrivate?: boolean;
+    Id: number;
+    Name: string;
+    StatusId: number;
+    TypeId: number;
+    IsOwnCompany: boolean;
+    IsPrivate: boolean;
     LegalName?: string;
     Industry?: string;
     Website?: string;
@@ -26,7 +26,7 @@ export type ContactCompanyDto = {
     Territory?: string;
     LeadSourceId?: number;
     PrimaryContactUserId?: number;
-    ContactCount?: number;
+    ContactCount: number;
     Locations?: Array<ContactLocationDto>;
 };
 

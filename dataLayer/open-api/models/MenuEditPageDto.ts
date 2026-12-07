@@ -3,11 +3,11 @@
 /* tslint:disable */
 /* eslint-disable */
 export type MenuEditPageDto = {
-    Id?: number;
-    Path?: string;
+    Id: number;
+    Path: string;
     Title?: string;
-    IsMissing?: boolean;
-    IsNotForMenu?: boolean;
+    IsMissing: boolean;
+    IsNotForMenu: boolean;
     CompanyPermissionLevelId?: number;
 };
 

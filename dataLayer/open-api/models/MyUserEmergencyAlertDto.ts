@@ -6,7 +6,7 @@ export type MyUserEmergencyAlertDto = {
     /**
      * Unix timestamp (seconds since epoch, UTC)
      */
-    CreatedDate?: number;
+    CreatedDate: number;
     GpsDeviceId?: number;
     Latitude?: number;
     Longitude?: number;

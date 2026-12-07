@@ -3,8 +3,8 @@
 /* tslint:disable */
 /* eslint-disable */
 export type User2GroupDto = {
-    CompanyId?: number;
-    UserId?: number;
-    GroupId?: number;
+    CompanyId: number;
+    UserId: number;
+    GroupId: number;
 };
 

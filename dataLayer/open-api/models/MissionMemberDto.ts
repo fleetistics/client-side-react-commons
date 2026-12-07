@@ -3,9 +3,9 @@
 /* tslint:disable */
 /* eslint-disable */
 export type MissionMemberDto = {
-    UserId?: number;
+    UserId: number;
     GpsDeviceId?: number;
-    MemberChangedSince?: number;
-    IsMember?: boolean;
+    MemberChangedSince: number;
+    IsMember: boolean;
 };
 

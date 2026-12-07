@@ -11,7 +11,7 @@ import type { UserGroupDto } from './UserGroupDto';
 import type { UserJoinInvitationDto } from './UserJoinInvitationDto';
 import type { UserJoinRequestDto } from './UserJoinRequestDto';
 export type CompanyUserManagementContextDto = {
-    LatestUpdate?: number;
+    LatestUpdate: number;
     Users?: Array<UserDto>;
     PermissionRoles?: Array<PermissionRoleDto>;
     UserGroups?: Array<UserGroupDto>;
