@@ -97,7 +97,8 @@ export const missionApi = apiSlice.injectEndpoints({
       async onQueryStarted(_arg, { queryFulfilled }) {
         try {
           const { data } = await queryFulfilled;
-          MissionContextService.SetPrimaryTarget(data ?? {});
+          if (data) MissionContextService.SetPrimaryTarget(data);
+          else MissionContextService.SetFullRefreshIsNeeded(); // no dto to apply - reload the context to be safe
         } catch {
           // the caller sees the error via the mutation result
         }

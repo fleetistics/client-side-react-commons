@@ -2,11 +2,6 @@
 /* istanbul ignore file */
 /* tslint:disable */
 /* eslint-disable */
-export { ApiError } from './core/ApiError';
-export { CancelablePromise, CancelError } from './core/CancelablePromise';
-export { OpenAPI } from './core/OpenAPI';
-export type { OpenAPIConfig } from './core/OpenAPI';
-
 export type { ActivityDto } from './models/ActivityDto';
 export type { ActivityLookupsDto } from './models/ActivityLookupsDto';
 export type { ActivityRecurrenceDto } from './models/ActivityRecurrenceDto';
@@ -156,34 +151,3 @@ export type { UserSettingsDto } from './models/UserSettingsDto';
 export type { UserSettingsPutDto } from './models/UserSettingsPutDto';
 export type { ValidationProblemDetails } from './models/ValidationProblemDetails';
 
-export { ActivitiesService } from './services/ActivitiesService';
-export { AuthService } from './services/AuthService';
-export { AuthTestService } from './services/AuthTestService';
-export { ClientLogService } from './services/ClientLogService';
-export { CompanyAdminService } from './services/CompanyAdminService';
-export { CompanyJoinService } from './services/CompanyJoinService';
-export { CompanyMenuService } from './services/CompanyMenuService';
-export { CompanyRolesService } from './services/CompanyRolesService';
-export { ContactsService } from './services/ContactsService';
-export { EmailTestService } from './services/EmailTestService';
-export { JoinService } from './services/JoinService';
-export { MediaService } from './services/MediaService';
-export { MenuService } from './services/MenuService';
-export { MenuAdminService } from './services/MenuAdminService';
-export { MessagesService } from './services/MessagesService';
-export { MessageService } from './services/MessageService';
-export { MessageTemplatesAdminService } from './services/MessageTemplatesAdminService';
-export { MissionService } from './services/MissionService';
-export { MissionContextService } from './services/MissionContextService';
-export { MobileGpsService } from './services/MobileGpsService';
-export { PagesAdminService } from './services/PagesAdminService';
-export { RolesAdminService } from './services/RolesAdminService';
-export { SecuritySettingsService } from './services/SecuritySettingsService';
-export { TeamService } from './services/TeamService';
-export { TranslationsService } from './services/TranslationsService';
-export { TranslationsAdminService } from './services/TranslationsAdminService';
-export { UserService } from './services/UserService';
-export { UserCurrentContextService } from './services/UserCurrentContextService';
-export { UserEmergencyService } from './services/UserEmergencyService';
-export { UserLocationPrivacyService } from './services/UserLocationPrivacyService';
-export { UserSettingsService } from './services/UserSettingsService';

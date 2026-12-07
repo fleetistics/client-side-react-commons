@@ -48,7 +48,7 @@ export function BuildFormPatchValue<TPatch extends Record<string, unknown>>(
     if (Array.isArray(values['Medias']) && values['Medias'].length > 0) {
         values['Medias'].forEach((media: EditorUploadedMedia) => {
             if (media.PreviewUrl == '**Deleted**') {
-                if (media.Id) {
+                if (media.Id > 0) {
                     if (!patchRecord['RemoveMediaIds']) {
                         patchRecord['RemoveMediaIds'] = [];
                     }
@@ -56,7 +56,7 @@ export function BuildFormPatchValue<TPatch extends Record<string, unknown>>(
                     wasPatched = true;
                 }
             }
-            else if (media.Id == null) {
+            else if (media.Id == -1) {
                 if (!patchRecord['InsertMedias']) {
                     patchRecord['InsertMedias'] = [];
                 }

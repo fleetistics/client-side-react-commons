@@ -24,6 +24,9 @@ async function main() {
     input: spec,
     output: 'src/client-side.Commons/dataLayer/open-api',
     httpClient: 'fetch',
+    // Only model types are used; API calls go through RTK Query (dataLayer/api).
+    exportServices: false,
+    exportCore: false,
   });
 }
 
