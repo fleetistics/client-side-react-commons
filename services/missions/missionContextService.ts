@@ -1,4 +1,6 @@
 import { useSyncExternalStore } from 'react';
+import { UserMessage2UserStatus } from '@/client-side.Commons/dataLayer/model/messages/UserMessage2UserStatus';
+/** Mirrors db_model.Messages.UserMessage2UserStatus on the server. Keep in sync with the C# constants. */
 
 import { APP_CONFIG } from '@/client-side.Impl/config/app-config';
 import { AuthToken, notifyAuthLost } from '@/client-side.Commons/dataLayer/core/apiSlice';
@@ -300,7 +302,7 @@ export class MissionContextService {
     if (changed.messages) {
       this.mMessages = c.Messages.length ? [...c.Messages] : EMPTY_MESSAGES;
       this.mUnreadCount = c.Messages.filter(
-        (m) => !m.UserReadStatusId && m.UserId !== UserSessionContext.UserId,
+        (m) => m.UserReadStatusId == UserMessage2UserStatus.Unread && m.UserId !== UserSessionContext.UserId,
       ).length;
       this.notify('messages');
     }
