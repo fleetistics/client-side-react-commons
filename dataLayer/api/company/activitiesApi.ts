@@ -1,7 +1,6 @@
 import { apiSlice } from '@/client-side.Commons/dataLayer/core/apiSlice';
 import type { ActivityDto } from '@/client-side.Commons/dataLayer/open-api/models/ActivityDto';
 import type { ActivityLookupsDto } from '@/client-side.Commons/dataLayer/open-api/models/ActivityLookupsDto';
-import type { ActivityRowDto } from '@/client-side.Commons/dataLayer/open-api/models/ActivityRowDto';
 import type { SaveActivityDto } from '@/client-side.Commons/dataLayer/open-api/models/SaveActivityDto';
 import { APP_CONFIG } from '@/client-side.Impl/config/app-config';
 
@@ -42,7 +41,7 @@ export const activitiesApi = apiSlice.injectEndpoints({
     }),
 
     // Newest first.
-    getActivities: builder.query<ActivityRowDto[], ActivityFilter | void>({
+    getActivities: builder.query<ActivityDto[], ActivityFilter | void>({
       query: (filter) => ({ url: activities, params: filter ?? {} }),
       providesTags: [ALL_TAG],
     }),

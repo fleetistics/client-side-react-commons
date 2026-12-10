@@ -56,4 +56,50 @@ export class UserEmergencyService {
             },
         });
     }
+    /**
+     * @param userId
+     * @param requestBody
+     * @returns UserEmergencyAlertDto Created
+     * @throws ApiError
+     */
+    public static postApiUsersEmergencyAlert(
+        userId: number,
+        requestBody: CreateUserEmergencyAlertDto,
+    ): CancelablePromise<UserEmergencyAlertDto> {
+        return __request(OpenAPI, {
+            method: 'POST',
+            url: '/api/users/{userId}/emergency-alert',
+            path: {
+                'userId': userId,
+            },
+            body: requestBody,
+            mediaType: 'application/json',
+            errors: {
+                404: `Not Found`,
+            },
+        });
+    }
+    /**
+     * @param userId
+     * @param requestBody
+     * @returns UserEmergencyAlertDto OK
+     * @throws ApiError
+     */
+    public static postApiUsersEmergencyAlertComplete(
+        userId: number,
+        requestBody: CompleteUserEmergencyAlertDto,
+    ): CancelablePromise<UserEmergencyAlertDto> {
+        return __request(OpenAPI, {
+            method: 'POST',
+            url: '/api/users/{userId}/emergency-alert/complete',
+            path: {
+                'userId': userId,
+            },
+            body: requestBody,
+            mediaType: 'application/json',
+            errors: {
+                404: `Not Found`,
+            },
+        });
+    }
 }

@@ -12,6 +12,10 @@ export type UserMessageWithReadStatusDto = {
     Date?: number;
     ToUserId?: number;
     Message?: string;
+    Subject?: string;
+    CategoryId?: number;
+    PriorityId?: number;
     UserReadStatusId?: number;
+    IsStarred?: boolean;
 };
 

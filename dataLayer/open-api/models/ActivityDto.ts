@@ -4,7 +4,6 @@
 /* eslint-disable */
 import type { ActivityRecurrenceDto } from './ActivityRecurrenceDto';
 export type ActivityDto = {
-    Recurrence?: ActivityRecurrenceDto;
     Id?: number;
     TypeId?: number;
     Subject?: string;
@@ -32,5 +31,6 @@ export type ActivityDto = {
     OccurrenceNumber?: number;
     OccurrenceCount?: number;
     IsPrivate?: boolean;
+    Recurrence?: ActivityRecurrenceDto;
 };
 

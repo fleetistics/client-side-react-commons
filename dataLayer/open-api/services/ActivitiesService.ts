@@ -4,7 +4,6 @@
 /* eslint-disable */
 import type { ActivityDto } from '@/client-side.Commons/dataLayer/open-api/models/ActivityDto';
 import type { ActivityLookupsDto } from '@/client-side.Commons/dataLayer/open-api/models/ActivityLookupsDto';
-import type { ActivityRowDto } from '@/client-side.Commons/dataLayer/open-api/models/ActivityRowDto';
 import type { ActivityScope } from '@/client-side.Commons/dataLayer/open-api/models/ActivityScope';
 import type { SaveActivityDto } from '@/client-side.Commons/dataLayer/open-api/models/SaveActivityDto';
 import type { CancelablePromise } from '@/client-side.Commons/dataLayer/open-api/core/CancelablePromise';
@@ -35,7 +34,7 @@ export class ActivitiesService {
      * @param statusId
      * @param creatorUserId
      * @param limit
-     * @returns ActivityRowDto OK
+     * @returns ActivityDto OK
      * @throws ApiError
      */
     public static getApiContactsActivities(
@@ -49,7 +48,7 @@ export class ActivitiesService {
         statusId?: number,
         creatorUserId?: number,
         limit?: number,
-    ): CancelablePromise<Array<ActivityRowDto>> {
+    ): CancelablePromise<Array<ActivityDto>> {
         return __request(OpenAPI, {
             method: 'GET',
             url: '/api/contacts/activities',
