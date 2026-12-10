@@ -5,7 +5,7 @@
 export type MenuEditItemDto = {
     Id?: number;
     ParentId?: number;
-    Title?: string;
+    Title: string;
     Description?: string;
     Icon?: string;
     DividerBefore?: boolean;

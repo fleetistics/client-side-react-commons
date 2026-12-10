@@ -3,7 +3,7 @@
 /* tslint:disable */
 /* eslint-disable */
 export type UserSettingsPutDto = {
-    Name?: string;
+    Name: string;
     Value?: string | null;
     ClientApplicationId?: number | null;
     ClientDevicePlatformId?: number | null;

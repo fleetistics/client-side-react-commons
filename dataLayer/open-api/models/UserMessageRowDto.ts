@@ -3,21 +3,21 @@
 /* tslint:disable */
 /* eslint-disable */
 export type UserMessageRowDto = {
-    Id?: number;
-    SenderUserId?: number;
-    SenderName?: string;
+    Id: number;
+    SenderUserId: number;
+    SenderName: string;
     SenderEmail?: string;
     ToName?: string;
     Subject?: string;
-    Message?: string;
+    Message: string;
     CategoryId?: number;
     PriorityId?: number;
     /**
      * Unix timestamp (seconds since epoch, UTC)
      */
-    Date?: number;
-    StatusId?: number;
-    IsStarred?: boolean;
-    IsSent?: boolean;
+    Date: number;
+    StatusId: number;
+    IsStarred: boolean;
+    IsSent: boolean;
 };
 

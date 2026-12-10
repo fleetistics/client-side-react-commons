@@ -3,9 +3,9 @@
 /* tslint:disable */
 /* eslint-disable */
 export type ContactPersonRowDto = {
-    Id?: number;
-    Name?: string;
-    IsEmployee?: boolean;
+    Id: number;
+    Name: string;
+    IsEmployee: boolean;
     ContactTypeId?: number;
     EmployeeStatusId?: number;
     CompanyId?: number;
@@ -13,9 +13,9 @@ export type ContactPersonRowDto = {
     Title?: string;
     Email?: string;
     Phone?: string;
-    IsPrimary?: boolean;
-    StatusId?: number;
-    KindId?: number;
-    IsPrivate?: boolean;
+    IsPrimary: boolean;
+    StatusId: number;
+    KindId: number;
+    IsPrivate: boolean;
 };
 

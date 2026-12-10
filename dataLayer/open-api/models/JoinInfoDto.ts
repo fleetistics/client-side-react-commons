@@ -3,11 +3,11 @@
 /* tslint:disable */
 /* eslint-disable */
 export type JoinInfoDto = {
-    CompanyName?: string;
+    CompanyName: string;
     InviterName?: string;
     InviteeName?: string;
     Message?: string;
-    RequiresApproval?: boolean;
+    RequiresApproval: boolean;
     /**
      * Unix timestamp (seconds since epoch, UTC)
      */

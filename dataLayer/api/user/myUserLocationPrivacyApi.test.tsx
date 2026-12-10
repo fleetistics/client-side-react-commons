@@ -67,7 +67,7 @@ describe('useGetOnceMyUserPrivacyMode', () => {
 
     await act(async () => {
       store.dispatch(
-        myUserLocationPrivacyApi.util.upsertQueryData('getMyUserLocationPrivacy', undefined, { PrivacyMode: 1, LatestUpdate: 2 })
+        myUserLocationPrivacyApi.util.upsertQueryData('getMyUserLocationPrivacy', undefined, { UserId: 7, PrivacyMode: 1, LatestUpdate: 2 })
       );
     });
     expect(myUserLocationPrivacyApi.endpoints.getMyUserLocationPrivacy.select()(store.getState()).data?.PrivacyMode).toBe(1);

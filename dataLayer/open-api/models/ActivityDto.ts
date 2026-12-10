@@ -4,12 +4,12 @@
 /* eslint-disable */
 import type { ActivityRecurrenceDto } from './ActivityRecurrenceDto';
 export type ActivityDto = {
-    Id?: number;
-    TypeId?: number;
-    Subject?: string;
+    Id: number;
+    TypeId: number;
+    Subject: string;
     Notes?: string;
-    PriorityId?: number;
-    StatusId?: number;
+    PriorityId: number;
+    StatusId: number;
     CompanyId?: number;
     CompanyName?: string;
     ContactUserId?: number;
@@ -21,8 +21,8 @@ export type ActivityDto = {
     /**
      * Unix timestamp (seconds since epoch, UTC)
      */
-    StartAt?: number;
-    DurationMinutes?: number;
+    StartAt: number;
+    DurationMinutes: number;
     /**
      * Unix timestamp (seconds since epoch, UTC)
      */
@@ -30,7 +30,7 @@ export type ActivityDto = {
     SeriesId?: number;
     OccurrenceNumber?: number;
     OccurrenceCount?: number;
-    IsPrivate?: boolean;
+    IsPrivate: boolean;
     Recurrence?: ActivityRecurrenceDto;
 };
 

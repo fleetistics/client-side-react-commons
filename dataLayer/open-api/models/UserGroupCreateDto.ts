@@ -3,7 +3,7 @@
 /* tslint:disable */
 /* eslint-disable */
 export type UserGroupCreateDto = {
-    Name?: string;
+    Name: string;
     Description?: string;
     GroupColor?: number;
     AddUserIds?: Array<number>;

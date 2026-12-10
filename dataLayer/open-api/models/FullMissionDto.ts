@@ -5,7 +5,7 @@
 import type { MissionDetailsDto } from './MissionDetailsDto';
 import type { MissionDto } from './MissionDto';
 export type FullMissionDto = {
-    Mission?: MissionDto;
+    Mission: MissionDto;
     MissionDetails?: MissionDetailsDto;
 };
 

@@ -3,15 +3,15 @@
 /* tslint:disable */
 /* eslint-disable */
 export type ApplicationPageDto = {
-    Id?: number;
-    Path?: string;
-    ClientApplicationId?: number;
-    CodeClassName?: string;
-    SyncState?: number;
+    Id: number;
+    Path: string;
+    ClientApplicationId: number;
+    CodeClassName: string;
+    SyncState: number;
     Title?: string;
     Description?: string;
-    IsNotForMenu?: boolean;
-    UsedByMenuItems?: number;
+    IsNotForMenu: boolean;
+    UsedByMenuItems: number;
     CompanyPermissionLevelId?: number;
 };
 

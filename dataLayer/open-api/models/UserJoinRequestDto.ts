@@ -3,15 +3,15 @@
 /* tslint:disable */
 /* eslint-disable */
 export type UserJoinRequestDto = {
-    Id?: number;
-    CompanyId?: number;
-    UserJoinInvitationId?: number;
-    UserId?: number;
-    StatusId?: number;
+    Id: number;
+    CompanyId: number;
+    UserJoinInvitationId: number;
+    UserId: number;
+    StatusId: number;
     /**
      * Unix timestamp (seconds since epoch, UTC)
      */
-    CreationDate?: number;
-    HandledByCompanyUserId?: number;
+    CreationDate: number;
+    HandledByCompanyUserId: number;
 };
 

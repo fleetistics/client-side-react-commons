@@ -3,7 +3,7 @@
 /* tslint:disable */
 /* eslint-disable */
 export type TranslationEntryDto = {
-    Text?: string;
+    Text: string;
     Translation?: string;
 };
 

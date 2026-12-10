@@ -4,7 +4,7 @@
 /* eslint-disable */
 import type { UploadedMediaDto } from './UploadedMediaDto';
 export type MissionMediaDto = {
-    UploadedMediaId?: number;
+    UploadedMediaId: number;
     GroupKey?: number;
     Media?: UploadedMediaDto;
 };

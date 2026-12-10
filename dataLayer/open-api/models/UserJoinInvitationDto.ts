@@ -3,28 +3,28 @@
 /* tslint:disable */
 /* eslint-disable */
 export type UserJoinInvitationDto = {
-    Id?: number;
-    CompanyId?: number;
-    CreatedByUserId?: number;
+    Id: number;
+    CompanyId: number;
+    CreatedByUserId: number;
     JoinCode?: string;
-    JoinQrCodeImageName?: string;
+    JoinQrCodeImageName: string;
     PermissionRoleId?: number;
     GroupId?: number;
-    TypeId?: number;
+    TypeId: number;
     IsAutoAppRegistrationAllowed?: boolean;
     DoesNotRequireAdminApproval?: boolean;
     UserId?: number;
     Email?: string;
     Name?: string;
     Message?: string;
-    StatusId?: number;
+    StatusId: number;
     /**
      * Unix timestamp (seconds since epoch, UTC)
      */
-    CreationDate?: number;
+    CreationDate: number;
     /**
      * Unix timestamp (seconds since epoch, UTC)
      */
-    ExpirationDate?: number;
+    ExpirationDate: number;
 };
 

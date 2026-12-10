@@ -3,17 +3,17 @@
 /* tslint:disable */
 /* eslint-disable */
 export type MessageTemplateVersionDto = {
-    Id?: number;
+    Id: number;
     Language?: string;
-    Version?: number;
-    IsActive?: boolean;
+    Version: number;
+    IsActive: boolean;
     Subject?: string;
     Text?: string;
     Html?: string;
     /**
      * Unix timestamp (seconds since epoch, UTC)
      */
-    CreatedAt?: number;
+    CreatedAt: number;
     CreatedBy?: string;
 };
 

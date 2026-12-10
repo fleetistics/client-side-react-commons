@@ -3,14 +3,14 @@
 /* tslint:disable */
 /* eslint-disable */
 export type TranslationTokenAdminDto = {
-    TokenId?: number;
-    Text?: string;
+    TokenId: number;
+    Text: string;
     Context?: string;
     Translation?: string;
-    ReportCount?: number;
+    ReportCount: number;
     /**
      * Unix timestamp (seconds since epoch, UTC)
      */
-    LastSeenAt?: number;
+    LastSeenAt: number;
 };
 

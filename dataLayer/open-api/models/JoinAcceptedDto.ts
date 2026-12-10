@@ -3,7 +3,7 @@
 /* tslint:disable */
 /* eslint-disable */
 export type JoinAcceptedDto = {
-    Result?: string;
-    CompanyName?: string;
+    Result: string;
+    CompanyName: string;
 };
 

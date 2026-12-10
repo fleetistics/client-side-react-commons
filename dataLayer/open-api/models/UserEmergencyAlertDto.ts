@@ -3,23 +3,23 @@
 /* tslint:disable */
 /* eslint-disable */
 export type UserEmergencyAlertDto = {
-    Id?: number;
-    UserId?: number;
+    Id: number;
+    UserId: number;
     GpsDeviceId?: number;
     /**
      * Unix timestamp (seconds since epoch, UTC)
      */
-    CreatedDate?: number;
+    CreatedDate: number;
     /**
      * Unix timestamp (seconds since epoch, UTC)
      */
     CompletedDate?: number;
     Latitude?: number;
     Longitude?: number;
-    StatusId?: number;
+    StatusId: number;
     /**
      * Unix timestamp (seconds since epoch, UTC)
      */
-    LatestUpdate?: number;
+    LatestUpdate: number;
 };
 

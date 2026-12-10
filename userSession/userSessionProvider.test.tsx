@@ -64,7 +64,7 @@ describe('UserSessionProvider', () => {
     );
 
     expect(await screen.findByText('app content')).toBeTruthy();
-    expect(AuthToken.jwtToken).toBe(session.AccessToken);
+    expect((AuthToken as any).jwtToken).toBe(session.AccessToken);
   });
 
   it('shows the no-auth screen on 401 without attempting a token refresh', async () => {
@@ -140,6 +140,6 @@ describe('UserSessionProvider', () => {
     fireEvent.press(screen.getByTestId('noauth-retry'));
 
     expect(await screen.findByText('app content')).toBeTruthy();
-    expect(AuthToken.jwtToken).toBe(session.AccessToken);
+    expect((AuthToken as any).jwtToken).toBe(session.AccessToken);
   });
 });

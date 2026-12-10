@@ -3,12 +3,12 @@
 /* tslint:disable */
 /* eslint-disable */
 export type CompanyJoinCodeDto = {
-    Id?: number;
-    JoinCode?: string;
-    Enabled?: boolean;
+    Id: number;
+    JoinCode: string;
+    Enabled: boolean;
     PermissionRoleId?: number;
     GroupId?: number;
-    RequireAdminApproval?: boolean;
-    OpenInvitations?: number;
+    RequireAdminApproval: boolean;
+    OpenInvitations: number;
 };
 

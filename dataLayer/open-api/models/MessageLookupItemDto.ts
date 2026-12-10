@@ -3,7 +3,7 @@
 /* tslint:disable */
 /* eslint-disable */
 export type MessageLookupItemDto = {
-    Id?: number;
-    Name?: string;
+    Id: number;
+    Name: string;
 };
 

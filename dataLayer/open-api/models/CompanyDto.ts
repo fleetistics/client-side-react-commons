@@ -3,8 +3,8 @@
 /* tslint:disable */
 /* eslint-disable */
 export type CompanyDto = {
-    Id?: number;
-    Name?: string;
-    StatusId?: number;
+    Id: number;
+    Name: string;
+    StatusId: number;
 };
 

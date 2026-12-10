@@ -3,9 +3,9 @@
 /* tslint:disable */
 /* eslint-disable */
 export type SyncPagesResultDto = {
-    Added?: number;
-    Restored?: number;
-    NewlyMissing?: number;
-    Total?: number;
+    Added: number;
+    Restored: number;
+    NewlyMissing: number;
+    Total: number;
 };
 

@@ -3,9 +3,9 @@
 /* tslint:disable */
 /* eslint-disable */
 export type MessageRecipientDto = {
-    Type?: string;
-    Id?: number;
-    Name?: string;
+    Type: string;
+    Id: number;
+    Name: string;
     Email?: string;
     Detail?: string;
 };

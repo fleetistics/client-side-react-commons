@@ -3,14 +3,14 @@
 /* tslint:disable */
 /* eslint-disable */
 export type RoleMenuItemPermissionDto = {
-    Id?: number;
-    Title?: string;
+    Id: number;
+    Title: string;
     Icon?: string;
     Path?: string;
-    CanView?: boolean;
-    CanCreate?: boolean;
-    CanEdit?: boolean;
-    CanDelete?: boolean;
+    CanView: boolean;
+    CanCreate: boolean;
+    CanEdit: boolean;
+    CanDelete: boolean;
     Children?: Array<RoleMenuItemPermissionDto>;
 };
 

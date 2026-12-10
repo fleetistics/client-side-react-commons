@@ -48,7 +48,7 @@ export function BuildFormPatchValue<TPatch extends Record<string, unknown>>(
     if (Array.isArray(values['Medias']) && values['Medias'].length > 0) {
         values['Medias'].forEach((media: EditorUploadedMedia) => {
             if (media.PreviewUrl == '**Deleted**') {
-                if (media.Id) {
+                if (media.Id != null && media.Id > 0) {
                     if (!patchRecord['RemoveMediaIds']) {
                         patchRecord['RemoveMediaIds'] = [];
                     }
@@ -56,7 +56,7 @@ export function BuildFormPatchValue<TPatch extends Record<string, unknown>>(
                     wasPatched = true;
                 }
             }
-            else if (media.Id == null) {
+            else if (media.Id == -1) {
                 if (!patchRecord['InsertMedias']) {
                     patchRecord['InsertMedias'] = [];
                 }
@@ -74,13 +74,13 @@ export function BuildFormPatchValue<TPatch extends Record<string, unknown>>(
     else return patch;
 }
 
-// The medias picked from local disk that still have to be uploaded: new (no Id), not removed again, holding their file.
+// The medias picked from local disk that still have to be uploaded: new (Id -1), not removed again, holding their file.
 // Once uploaded, set Url on the media with the matching Guid so BuildFormPatchValue sends it as InsertMedias.
 export function BuildMediasToUpload(values: Record<string, unknown> | null | undefined): EditorUploadedMedia[] {
     const medias = values?.['Medias'];
     if (!Array.isArray(medias)) return [];
     return (medias as EditorUploadedMedia[]).filter(media =>
-        media.Id == null && media.PreviewUrl != '**Deleted**' && media.FileObject != null && media.UploadedStatusId !== 1);
+        media.Id == -1 && media.PreviewUrl != '**Deleted**' && media.FileObject != null && media.UploadedStatusId !== 1);
 }
 
 export function ResetForm(values: any | null | undefined, getValues: () => Record<string, unknown>, reset: (values: Record<string, unknown>, options?: { keepErrors?: boolean, keepDirty?: boolean, keepDirtyValues?: boolean }) => void): void {

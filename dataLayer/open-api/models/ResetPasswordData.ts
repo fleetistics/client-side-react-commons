@@ -3,7 +3,7 @@
 /* tslint:disable */
 /* eslint-disable */
 export type ResetPasswordData = {
-    ResetKey?: string;
-    NewPassword?: string;
+    ResetKey: string;
+    NewPassword: string;
 };
 

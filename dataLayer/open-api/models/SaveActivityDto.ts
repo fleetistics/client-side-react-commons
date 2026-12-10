@@ -5,7 +5,7 @@
 import type { ActivityRecurrenceDto } from './ActivityRecurrenceDto';
 export type SaveActivityDto = {
     TypeId?: number;
-    Subject?: string;
+    Subject: string;
     Notes?: string;
     PriorityId?: number;
     CompanyId?: number;

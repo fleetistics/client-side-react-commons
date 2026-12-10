@@ -3,9 +3,9 @@
 /* tslint:disable */
 /* eslint-disable */
 export type CreateLanguageDto = {
-    Code?: string;
-    EnglishName?: string;
-    NativeName?: string;
+    Code: string;
+    EnglishName: string;
+    NativeName: string;
     IsEnabled?: boolean;
 };
 

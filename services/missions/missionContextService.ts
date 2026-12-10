@@ -1,4 +1,6 @@
 import { useSyncExternalStore } from 'react';
+import { UserMessage2UserStatus } from '@/client-side.Commons/dataLayer/model/messages/UserMessage2UserStatus';
+/** Mirrors db_model.Messages.UserMessage2UserStatus on the server. Keep in sync with the C# constants. */
 
 import { APP_CONFIG } from '@/client-side.Impl/config/app-config';
 import { AuthToken, notifyAuthLost } from '@/client-side.Commons/dataLayer/core/apiSlice';
@@ -22,6 +24,7 @@ type Group = keyof MissionContextChangeFlags;
 const EMPTY_MEMBERS: MissionMemberItem[] = [];
 const EMPTY_MAP_ITEMS: MissionMapItem[] = [];
 const EMPTY_MESSAGES: UserMessageWithReadStatusDto[] = [];
+const FULL_REFRESH_DELAY_MS = 100;
 const ALL_CHANGED: MissionContextChangeFlags = { members: true, mapItems: true, messages: true, primaryTarget: true };
 
 /** Assumption: PrivacyMode 0 / no record = location shared; anything else = hidden on the map. */
@@ -75,6 +78,13 @@ export class MissionContextService {
     this.getInstance().setEmergencyAlert(alert);
   }
 
+  /** Call when an incremental update could not be applied reliably (e.g. an api response without the expected dto).
+   * Queues a request without DbLastUpdate ~100ms later (repeated calls coalesce) so the server answers with the fresh
+   * full context, clearing any error left by incremental updates. */
+  public static SetFullRefreshIsNeeded(): void {
+    this.getInstance().setFullRefreshIsNeeded();
+  }
+
   public static get MembersSnapshot(): MissionMemberItem[] { return this.getInstance().mMembers; }
   public static get MapItemsSnapshot(): MissionMapItem[] { return this.getInstance().mMapItems; }
   public static get MessagesSnapshot(): UserMessageWithReadStatusDto[] { return this.getInstance().mMessages; }
@@ -95,7 +105,37 @@ export class MissionContextService {
     void this.load();
   }
 
+  private setFullRefreshIsNeeded(): void {
+    if (!this.mStarted || this.mFullRefreshTimer !== null) return;
+    this.mFullRefreshTimer = setTimeout(() => {
+      this.mFullRefreshTimer = null;
+      void this.fullRefresh();
+    }, FULL_REFRESH_DELAY_MS);
+  }
+
+  private async fullRefresh(): Promise<void> {
+    if (!this.mStarted) return;
+    if (this.mPollInFlight) { // a poll is running - go again right after it
+      this.setFullRefreshIsNeeded();
+      return;
+    }
+    this.mPollInFlight = true;
+    try {
+      const result = await this.request({}); // no DbLastUpdate -> full snapshot
+      if (!this.mStarted) return;
+      if (result.status === 410) this.missionGone();
+      else if (result.status === 403) this.stop();
+      else if (result.status === 200 && result.body) this.applyDelta({ ...result.body, DoReloadAll: true });
+    } finally {
+      this.mPollInFlight = false;
+    }
+  }
+
   private stop(): void {
+    if (this.mFullRefreshTimer !== null) {
+      clearTimeout(this.mFullRefreshTimer);
+      this.mFullRefreshTimer = null;
+    }
     this.stopPolling();
     this.mStarted = false;
     this.resetState();
@@ -262,7 +302,7 @@ export class MissionContextService {
     if (changed.messages) {
       this.mMessages = c.Messages.length ? [...c.Messages] : EMPTY_MESSAGES;
       this.mUnreadCount = c.Messages.filter(
-        (m) => !m.UserReadStatusId && m.UserId !== UserSessionContext.UserId,
+        (m) => m.UserReadStatusId == UserMessage2UserStatus.Unread && m.UserId !== UserSessionContext.UserId,
       ).length;
       this.notify('messages');
     }
@@ -311,6 +351,7 @@ export class MissionContextService {
   private mOnMissionGone: (() => void) | null = null;
   private mStarted = false;
   private mPollInFlight = false;
+  private mFullRefreshTimer: ReturnType<typeof setTimeout> | null = null;
   private mPollTimer: ReturnType<typeof setInterval> | null = null;
   private mContext: MissionContext = createEmptyMissionContext();
   private mMembers: MissionMemberItem[] = EMPTY_MEMBERS;

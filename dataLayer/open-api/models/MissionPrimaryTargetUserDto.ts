@@ -5,10 +5,10 @@
 export type MissionPrimaryTargetUserDto = {
     TargetUserId?: number;
     UpdatedByUserId?: number;
-    StatusId?: number;
+    StatusId: number;
     /**
      * Unix timestamp (seconds since epoch, UTC)
      */
-    LatestUpdate?: number;
+    LatestUpdate: number;
 };
 

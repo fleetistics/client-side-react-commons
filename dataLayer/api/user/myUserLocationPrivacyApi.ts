@@ -5,6 +5,7 @@ import { useOfflineMutation, useOutboxHydrated } from '@/client-side.Commons/dat
 
 import type { UserLocationPrivacyDto, UserLocationPrivacyPatchDto as UserLocationPrivacyPatch } from '@/client-side.Commons/dataLayer/open-api';
 import { APP_CONFIG } from '@/client-side.Impl/config/app-config';
+import { UserSessionContext } from '@/client-side.Commons/userSession/userSessionContext';
 const LOCATION_PRIVACY_URL = APP_CONFIG.BASE_API_URL + 'users/me/location-privacy';
 
 export interface IPrivateModeChangeListener {
@@ -111,7 +112,8 @@ registerOfflineMutation(myUserLocationPrivacyApi.endpoints.patchUserLocationPriv
       endpointName: 'getMyUserLocationPrivacy',
       queryArgs: undefined,
       apply: (draft: UserLocationPrivacyDto | null) => {
-        if (!draft) return { PrivacyMode, LatestUpdate: Math.floor(Date.now() / 1000) };
+        if (PrivacyMode === undefined) return; // a patch without PrivacyMode changes nothing on the server either
+        if (!draft) return { UserId: UserSessionContext.UserId, PrivacyMode, LatestUpdate: Math.floor(Date.now() / 1000) };
         draft.PrivacyMode = PrivacyMode;
       },
     },

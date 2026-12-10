@@ -3,10 +3,10 @@
 /* tslint:disable */
 /* eslint-disable */
 export type UserGroupDto = {
-    Id?: number;
-    Name?: string;
-    CompanyId?: number;
-    GroupColor?: number;
+    Id: number;
+    Name: string;
+    CompanyId: number;
+    GroupColor: number;
     Description?: string;
 };
 

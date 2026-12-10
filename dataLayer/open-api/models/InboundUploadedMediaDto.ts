@@ -3,8 +3,8 @@
 /* tslint:disable */
 /* eslint-disable */
 export type InboundUploadedMediaDto = {
-    Url?: string;
-    Guid?: string;
+    Url: string;
+    Guid: string;
     GroupKey?: number;
     MediaType?: number;
 };

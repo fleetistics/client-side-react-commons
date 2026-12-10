@@ -3,7 +3,7 @@
 /* tslint:disable */
 /* eslint-disable */
 export type UserSettingsDto = {
-    Name?: string;
+    Name: string;
     Value?: string;
 };
 

@@ -4,8 +4,8 @@
 /* eslint-disable */
 import type { JoinInvitationRowDto } from './JoinInvitationRowDto';
 export type InvitationResultDto = {
-    Invitation?: JoinInvitationRowDto;
-    JoinCode?: string;
-    EmailState?: string;
+    Invitation: JoinInvitationRowDto;
+    JoinCode: string;
+    EmailState: string;
 };
 

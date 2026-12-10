@@ -5,8 +5,8 @@
 import type { MenuEditItemDto } from './MenuEditItemDto';
 import type { MenuEditPageDto } from './MenuEditPageDto';
 export type MenuEditorDto = {
-    IsCustomized?: boolean;
-    Version?: string;
+    IsCustomized: boolean;
+    Version: string;
     Items?: Array<MenuEditItemDto>;
     Pages?: Array<MenuEditPageDto>;
 };

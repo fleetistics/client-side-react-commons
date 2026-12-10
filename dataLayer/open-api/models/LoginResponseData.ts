@@ -7,7 +7,7 @@ export type LoginResponseData = {
     SessionSign?: string;
     RotationCounter?: number;
     SessionKey?: string;
-    AccessToken?: string;
+    AccessToken: string;
     UserSessionInfo?: UserSessionInfoDto;
 };
 

@@ -9,13 +9,13 @@ import type {
   User2GroupDto,
   User2GroupPatchDto,
   UserDto,
+  UserGroupCreateDto,
   UserGroupDto,
   UserGroupPatchDto,
   UserJoinInvitationDto,
   UserJoinRequestDto,
 } from '@/client-side.Commons/dataLayer/open-api';
-import type { UserGroupCreate } from '@/client-side.Commons/dataLayer/model/company/companyPatchDto';
-import { User2CompanyStatus } from '@/client-side.Commons/dataLayer/refs/User2CompanyStatus';
+import { User2CompanyStatus } from '@/client-side.Commons/dataLayer/model/company/User2CompanyStatus';
 
 // Mirrors api-server's CompanyAdminController. Every endpoint is scoped to the caller's current
 // company (the CompanyId claim) and answers 403 when the caller has none. All of them are reads
@@ -86,7 +86,8 @@ export const companyApi = apiSlice.injectEndpoints({
             const companyId = draft.User2Companies?.find((x) => x.UserId === userId)?.CompanyId;
             const remove = new Set(patch.RemoveGroupIds ?? []);
             const rest = (draft.User2Groups ?? []).filter((x) => !(x.UserId === userId && remove.has(x.GroupId!)));
-            for (const groupId of patch.AddGroupIds ?? []) {
+            // Without the user's company row there is no CompanyId for the new rows; the refetch after the PATCH adds them.
+            if (companyId != null) for (const groupId of patch.AddGroupIds ?? []) {
               if (!rest.some((x) => x.UserId === userId && x.GroupId === groupId)) rest.push({ CompanyId: companyId, UserId: userId, GroupId: groupId });
             }
             draft.User2Groups = rest;
@@ -98,7 +99,7 @@ export const companyApi = apiSlice.injectEndpoints({
     // POST /api/company-admin/user-groups - creates a group, optionally with its first members. Answers 201 with the
     // group (400 when a member isn't in the company, 409 when the name is taken). On success the group and its
     // memberships are added to the cached user-management context.
-    createUserGroup: builder.mutation<UserGroupDto, UserGroupCreate>({
+    createUserGroup: builder.mutation<UserGroupDto, UserGroupCreateDto>({
       query: (body) => ({
         url: APP_URLS.BASE_COMPANY_ADMIN_URL + '/user-groups',
         method: 'POST',

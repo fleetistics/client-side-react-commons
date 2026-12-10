@@ -9,7 +9,7 @@ export type EditMissionDetails = Omit<MissionDetailsDto, 'Medias'> & {
 
 export class EditMissionDetailsHelper {
     public static PrepareToEdit(details?: MissionDetailsDto | null): EditMissionDetails {
-        const { Medias, ...rest } = details ?? {};
+        const { Medias, ...rest } = details ?? { RequirePhotoId: false };
         const medias: EditorUploadedMedia[] = [];
         for (const missionMedia of Medias ?? []) {
             const media = missionMedia.Media;
