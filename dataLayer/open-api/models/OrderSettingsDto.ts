@@ -1,0 +1,14 @@
+/* generated using openapi-typescript-codegen -- do not edit */
+/* istanbul ignore file */
+/* tslint:disable */
+/* eslint-disable */
+import type { OrderLookupItemDto } from './OrderLookupItemDto';
+export type OrderSettingsDto = {
+    TaxRate: number;
+    TaxRateIsSet: boolean;
+    Today: string;
+    TimeZoneId: string;
+    ShippingMethods: Array<OrderLookupItemDto>;
+    PaymentTerms: Array<OrderLookupItemDto>;
+};
+
