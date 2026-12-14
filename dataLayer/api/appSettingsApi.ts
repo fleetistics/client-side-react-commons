@@ -1,3 +1,4 @@
+import type { QueryCacheKey } from "@reduxjs/toolkit/query";
 import ObjectUtils from "@/client-side.Commons/helpers/ObjectUtils";
 import { LocalSettings } from "@/client-side.Impl/services/LocalSettings";
 import { store } from "@/client-side.Commons/dataLayer/core/store";
@@ -411,6 +412,38 @@ export function setAppSettings_onLocalEnqueue(name: string, value?: any) {
 
 export function setAppSettings_onInstanceEnqueue(name: string, value?: any) {
     enqueueTask({target: SettingsTarget.Instance, name, value});
+}
+
+/**
+ * Forgets what the last person on this browser left behind: the local and session settings stores (one key per browser, they win
+ * over the server values), the cached result of getRawClientAppUserSettings and the static mirror. Called on login and on logout
+ * (userSessionApi.ts); the next read loads the signed-in user's settings. Only the existing LocalSettings methods are used:
+ * "{}" reads back as empty (see getRawClientAppUserSettings). Instance settings are memory only and go with the page.
+ */
+export async function clearBrowserSettingsAsync(): Promise<void> {
+    await LocalSettings.SaveSettings("{}");
+    await LocalSettings.SaveSessionSettings("{}");
+    // The query has no tags, so it is removed by its cache key (found by endpoint name, not built by hand). With the entry gone the next
+    // hook that needs the settings runs queryFn again.
+    const queries = store.getState()[apiSlice.reducerPath].queries;
+    for (const key of Object.keys(queries)) {
+        if (queries[key]?.endpointName === "getRawClientAppUserSettings") {
+            store.dispatch(apiSlice.internalActions.removeQueryResult({ queryCacheKey: key as QueryCacheKey }));
+        }
+    }
+    StaticAppSettings.setAppUserSettings({});
+    StaticAppSettings.notifyAll();
+}
+
+/**
+ * Loads the merged settings again (server rows only; the local and session stores are not touched, unlike clearBrowserSettingsAsync).
+ * Called after a company default is saved, so the caller sees the new default at once. No cache entry yet (nobody loaded it): nothing to do.
+ */
+export async function reloadAppSettingsAsync(): Promise<void> {
+    const queries = store.getState()[apiSlice.reducerPath].queries;
+    const loaded = Object.values(queries).some(q => q?.endpointName === "getRawClientAppUserSettings");
+    if (!loaded) return;
+    await store.dispatch(appSettingsApi.endpoints.getRawClientAppUserSettings.initiate(undefined, { forceRefetch: true })).unwrap();
 }
 
 export function useGetRawAppUserSettings(): QueryState<ClientAppUserSettings> {

@@ -25,6 +25,19 @@ export const SetSessionKeyStore = (store: SessionKeyStorage | null): void => {
   mSessionKeyStore = store;
 };
 
+/**
+ * The next person on this browser must not inherit the last one's local and session settings: cleared on login and on logout.
+ * Imported lazily like the store in checkSessionAsync (appSettingsApi imports the store). A storage failure must not block signing in or out.
+ */
+const clearSettings = async (): Promise<void> => {
+  try {
+    const { clearBrowserSettingsAsync } = await import('@/client-side.Commons/dataLayer/api/appSettingsApi');
+    await clearBrowserSettingsAsync();
+  } catch (error) {
+    console.warn('[userSessionApi] clearing the saved settings failed', error);
+  }
+};
+
 /** What checkSession returns: the server's user session info, with the user id guaranteed present. */
 export type CheckedUserSessionInfo = UserSessionInfoDto & Concrete<UserSessionInfoDto, 'UserId'>;
 
@@ -180,6 +193,8 @@ export const userSessionApi = apiSlice.injectEndpoints({
           body,
           credentials: USER_SESSION_CONSTS.SESSION_CREDENTIALS_MODE,
         });
+        // Signed in: whatever the last user left in this browser's local / session settings must not reach this one.
+        if (!result.error) await clearSettings();
         return result as QueryReturnValue<LoginResponseData, FetchBaseQueryError, FetchBaseQueryMeta>;
       },
     }),
@@ -207,6 +222,7 @@ export const userSessionApi = apiSlice.injectEndpoints({
           }
         }
         await clearOutbox();
+        await clearSettings();
         notifyAuthLost();
       },
     }),
