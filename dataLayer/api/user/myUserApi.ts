@@ -10,7 +10,8 @@ export const userApi = apiSlice.injectEndpoints({
   endpoints: (builder) => ({
     getMyUser: builder.query<User, void>({
       query: () => BASE_USERS_URL + '/me',
-      providesTags: (result) => [{ type: 'User', id: result?.Id ?? 'ME' }],
+      // 'ME' is always provided so that endpoints that change the current user without knowing its id can invalidate it.
+      providesTags: (result) => [{ type: 'User', id: 'ME' }, ...(result?.Id !== undefined ? [{ type: 'User' as const, id: result.Id }] : [])],
     }),
     patchUser: builder.mutation<User, { userId: number; patch: UserPatch }>({
       query: ({ userId, patch }) => ({
@@ -18,7 +19,7 @@ export const userApi = apiSlice.injectEndpoints({
         method: 'PATCH',
         body: patch,
       }),
-      invalidatesTags: (_result, _error, { userId }) => [{ type: 'User', id: userId }],
+      invalidatesTags: (_result, _error, { userId }) => [{ type: 'User', id: userId }, { type: 'User', id: 'ME' }],
       // The user-management page keeps its own copy of the company's users: bring it up to date without a reload.
       // No-op when that page's data isn't cached. Images aren't copied (they need the reload that follows an upload).
       async onQueryStarted({ userId, patch }, { dispatch, queryFulfilled }) {
