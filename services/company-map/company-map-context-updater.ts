@@ -125,6 +125,7 @@ export function buildCompanyMapItems(context: CompanyMapContext, previous: Compa
       AssetTypeId: device.AssetTypeId,
       TypeId: device.TypeId,
       IconKey: user?.IconKeyOnMap,
+      WarningFlags: state.WarningFlags || undefined, // absent or 0: none
       LatestUpdate: state.LatestUpdate,
     };
     const old = previousById.get(deviceId);

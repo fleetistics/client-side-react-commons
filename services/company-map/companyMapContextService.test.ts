@@ -1,6 +1,8 @@
 import { MapDeviceStatus, MapStateStatus, MapUserStatus } from '@/client-side.Commons/dataLayer/model/company-map/company-map-const';
 import type { CompanyMapContextDelta, CompanyMapContextRequest } from '@/client-side.Commons/dataLayer/model/company-map/company-map-context';
 import { AppStateContext, type AppStateListener, type IAppStateContext } from '@/client-side.Commons/services/missions/app-state-context';
+import type { MapIconConfig } from '@/client-side.Commons/dataLayer/model/map-icons/map-icon-config';
+import { MapIconConfigService, type MapIconConfigTransport } from '@/client-side.Commons/services/map-icons/mapIconConfigService';
 import { CompanyMapContextService, type CompanyMapTransportResult } from './companyMapContextService';
 
 // A fake app: visible or hidden at will. It must be installed before the service is first used, because the service
@@ -44,10 +46,13 @@ beforeEach(() => {
     const answer = answers.shift();
     return answer ? answer() : { status: 204 };
   });
+  // The icon configuration is started with the map; by default its load never finishes, so these tests see requests without a version.
+  MapIconConfigService.SetTransport(() => new Promise(() => {}));
 });
 afterEach(() => {
   CompanyMapContextService.Stop();
   CompanyMapContextService.SetTransport(undefined);
+  MapIconConfigService.SetTransport(undefined);
   jest.useRealTimers();
 });
 
@@ -217,5 +222,70 @@ describe('CompanyMapContextService', () => {
     expect(CompanyMapContextService.ItemsSnapshot[0]).not.toBe(first[0]);
     expect(CompanyMapContextService.ItemById(10)?.Latitude).toBe(9);
     unsubscribe.forEach((u) => u());
+  });
+
+  describe('icon configuration', () => {
+    const iconConfig = (ConfigVersion: string): MapIconConfig => ({ ConfigVersion, Categories: [], Rows: [] });
+    let iconLoads: number;
+    let iconVersions: string[];
+    const iconTransport: MapIconConfigTransport = async () => {
+      iconLoads++;
+      return { status: 200, body: iconConfig(iconVersions.shift() ?? '9.9') };
+    };
+
+    beforeEach(() => {
+      iconLoads = 0;
+      iconVersions = [];
+      MapIconConfigService.SetTransport(iconTransport);
+    });
+
+    it('is started and stopped with the map', async () => {
+      iconVersions = ['1.0'];
+      next(full(1000));
+      CompanyMapContextService.Start();
+      await tick(0);
+      expect(iconLoads).toBe(1);
+      expect(MapIconConfigService.VersionSnapshot).toBe('1.0');
+
+      CompanyMapContextService.Stop();
+      expect(MapIconConfigService.StatusSnapshot).toBe('idle');
+      expect(MapIconConfigService.ConfigSnapshot).toBeUndefined();
+    });
+
+    it('sends the version it holds with incremental requests only', async () => {
+      iconVersions = ['1.0'];
+      next(full(1000, { IconConfigVersion: '1.0' }));
+      CompanyMapContextService.Start();
+      await tick(0);
+      expect(calls[0]).toEqual({});   // a full request has no cursor and no version
+
+      await tick(PERIOD);
+      expect(calls[1]).toEqual({ DbLastUpdate: 1000, MemberSetHash: 'h1', IconConfigVersion: '1.0' });
+      expect(iconLoads).toBe(1);      // the answer announced the version already held: no second load
+    });
+
+    it('loads the configuration again when an answer announces another version, and sends the new one next', async () => {
+      iconVersions = ['1.0', '2.0'];
+      next(full(1000, { IconConfigVersion: '1.0' }));
+      next({ status: 200, body: { DbLastUpdate: 2000, IconConfigVersion: '2.0' } });   // only the icons changed
+      CompanyMapContextService.Start();
+      await tick(PERIOD);
+      await tick(0);
+
+      expect(iconLoads).toBe(2);
+      expect(MapIconConfigService.VersionSnapshot).toBe('2.0');
+      await tick(PERIOD);
+      expect(calls[calls.length - 1]).toEqual({ DbLastUpdate: 2000, MemberSetHash: 'h1', IconConfigVersion: '2.0' });
+    });
+
+    it('stops the configuration when the server says the map is not available', async () => {
+      iconVersions = ['1.0'];
+      next({ status: 403 });
+      CompanyMapContextService.Start();
+      await tick(0);
+      expect(CompanyMapContextService.StatusSnapshot).toBe('unavailable');
+      expect(MapIconConfigService.StatusSnapshot).toBe('idle');
+      expect(MapIconConfigService.ConfigSnapshot).toBeUndefined();
+    });
   });
 });

@@ -13,5 +13,6 @@ export type CompanyMapContextDelta = {
     DeviceMapStates?: Array<CompanyMapDeviceStateDto>;
     MemberIds?: Array<number>;
     MemberSetHash?: string;
+    IconConfigVersion?: string;
 };
 

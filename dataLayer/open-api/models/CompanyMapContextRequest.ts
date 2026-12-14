@@ -5,5 +5,6 @@
 export type CompanyMapContextRequest = {
     DbLastUpdate?: number;
     MemberSetHash?: string;
+    IconConfigVersion?: string;
 };
 

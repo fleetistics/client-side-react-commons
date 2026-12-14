@@ -1,5 +1,6 @@
 import { useSyncExternalStore } from 'react';
 import { AppStateContext } from '@/client-side.Commons/services/missions/app-state-context';
+import { MapIconConfigService } from '@/client-side.Commons/services/map-icons/mapIconConfigService';
 import type {
   CompanyMapContextDelta,
   CompanyMapContextRequest,
@@ -37,7 +38,10 @@ const FULL_REFRESH_DELAY_MS = 100;
  * lists read it through the hooks below. Independent of the mission context.
  *
  * Start() when the map page opens, Stop() when it closes. Polls are chained (the next is scheduled when the previous
- * has finished), so they never overlap even when the API layer retries. While the app is hidden nothing is scheduled; it
+ * has finished), so they never overlap even when the API layer retries.
+ *
+ * It also runs the icon configuration (`MapIconConfigService`): started and stopped with it, sent the version it holds with every
+ * incremental request, and told the `IconConfigVersion` of every answer, so an icon change shows within one poll. While the app is hidden nothing is scheduled; it
  * polls at once when the app is visible again, and the cursor and member hash are kept, so that is one catch-up delta.
  */
 export class CompanyMapContextService {
@@ -84,6 +88,7 @@ export class CompanyMapContextService {
     this.mRunId++;
     this.mFailures = 0;
     this.setStatus('loading');
+    MapIconConfigService.Start();
     void this.poll(true);
   }
 
@@ -93,6 +98,7 @@ export class CompanyMapContextService {
     this.clearTimers();
     this.mFailures = 0;
     this.resetState();
+    MapIconConfigService.Stop();
     this.setStatus('idle');
   }
 
@@ -103,6 +109,7 @@ export class CompanyMapContextService {
     this.clearTimers();
     this.mFailures = 0;
     this.resetState();
+    MapIconConfigService.Stop();
     this.setStatus('unavailable');
   }
 
@@ -140,6 +147,9 @@ export class CompanyMapContextService {
       if (!full && context.DbLastUpdate) {
         request.DbLastUpdate = context.DbLastUpdate;
         if (context.MemberSetHash) request.MemberSetHash = context.MemberSetHash;
+        // The icon configuration we hold: the server answers when it differs, even if no marker changed. Omitted until the first load.
+        const iconVersion = MapIconConfigService.VersionSnapshot;
+        if (iconVersion) request.IconConfigVersion = iconVersion;
       }
       let result: CompanyMapTransportResult;
       try {
@@ -158,6 +168,7 @@ export class CompanyMapContextService {
         this.mFailures = 0;
         this.setStatus('ready');
         this.applyDelta(result.body, full || !context.DbLastUpdate);
+        MapIconConfigService.NoteServerVersion(result.body.IconConfigVersion);
       } else if (result.status === 204) {
         this.mFailures = 0;
         this.setStatus('ready');

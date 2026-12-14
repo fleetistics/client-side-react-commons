@@ -9,6 +9,7 @@ export type CompanyMapDeviceStateDto = {
     ActivityStatusId?: number;
     Speed?: number;
     Dir?: number;
+    WarningFlags?: number;
     /**
      * Unix timestamp (seconds since epoch, UTC)
      */

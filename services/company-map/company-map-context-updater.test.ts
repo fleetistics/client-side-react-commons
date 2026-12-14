@@ -111,6 +111,28 @@ describe('applyCompanyMapDelta + buildCompanyMapItems', () => {
     expect(items.map((i) => i.Heading)).toEqual([90, undefined, undefined, 0]);
   });
 
+  it('carries the warning flags of the state, and none when the state has none', () => {
+    const { items } = load(delta({
+      Devices: [device(10), device(11), device(12)],
+      DeviceMapStates: [state(10, { WarningFlags: 3 }), state(11), state(12, { WarningFlags: 0 })],
+    }));
+    expect(items.map((i) => [i.Id, i.WarningFlags])).toEqual([[10, 3], [11, undefined], [12, undefined]]);
+  });
+
+  it('follows a warning that appears or clears: a state replaces the previous one whole', () => {
+    const { context, items } = load(delta({ Devices: [device(10)], DeviceMapStates: [state(10)] }));
+    expect(items[0].WarningFlags).toBeUndefined();
+
+    applyCompanyMapDelta(context, delta({ DeviceMapStates: [state(10, { WarningFlags: 1 })] }));
+    const raised = buildCompanyMapItems(context, items);
+    expect(raised[0].WarningFlags).toBe(1);
+    expect(raised[0]).not.toBe(items[0]);   // only the flags changed, and that is enough for a new object
+
+    applyCompanyMapDelta(context, delta({ DeviceMapStates: [state(10)] }));   // the server omits the value: none
+    const cleared = buildCompanyMapItems(context, raised);
+    expect(cleared[0].WarningFlags).toBeUndefined();
+  });
+
   it('follows a rename of a user or a device in the label', () => {
     const { context, items } = load(delta({ Users: [user(1, { DisplayName: 'Ann' })], Devices: [device(10, { UserId: 1 }), device(11, { Name: 'Old' })], DeviceMapStates: [state(10), state(11)] }));
     applyCompanyMapDelta(context, delta({ Users: [user(1, { DisplayName: 'Anna' })], Devices: [device(11, { Name: 'New' })] }));

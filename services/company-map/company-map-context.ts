@@ -23,6 +23,11 @@ export type CompanyMapItem = {
   TypeId?: number;
   /** The user's IconKeyOnMap, for a phone. */
   IconKey?: number;
+  /**
+   * `GpsDeviceWarning` bits for the alert badge (1 low battery, 2 engine fault, 4 no recent position); read them with
+   * `mapIconAlertKindsOf`. Absent when there are none: the server omits the value then, and a state replaces the previous one whole.
+   */
+  WarningFlags?: number;
   /** Unix seconds (UTC) of the newest position. */
   LatestUpdate: number;
 };
