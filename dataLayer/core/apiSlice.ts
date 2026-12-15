@@ -8,9 +8,13 @@ import {
   retry,
 } from '@reduxjs/toolkit/query/react';
 
+import { getErrorCode } from './apiError';
 import { newTraceContext, recordTrace } from './traceContext';
 import { USER_ACCOUNT_CONSTS, USER_SESSION_CONSTS } from '@/client-side.Impl/config/userSession-consts';
 import { APP_CONFIG } from '@/client-side.Impl/config/app-config';
+
+/** The error `code` the server sends for a wrong, expired or already used e-mailed MFA code. */
+const MFA_INVALID_CODE = 'mfa_invalid';
 
 // Session endpoints (userSessionApi + token refresh) authenticate with the session
 // cookie / session key, never the bearer token, so no Authorization header is sent.
@@ -18,6 +22,8 @@ const NO_BEARER_URIS: string[] = [
   USER_SESSION_CONSTS.CHECK_SESSION_URL,
   USER_SESSION_CONSTS.REFRESH_TOKEN_URL,
   USER_SESSION_CONSTS.LOGIN_URL,
+  USER_SESSION_CONSTS.MFA_VERIFY_URL,
+  USER_SESSION_CONSTS.MFA_RESEND_URL,
   USER_ACCOUNT_CONSTS.RESET_PASSWORD_URL,
   USER_ACCOUNT_CONSTS.REQUEST_PASSWORD_RESET_URL
   
@@ -184,6 +190,12 @@ export const baseQueryWithReauth: BaseQueryFn<
     return result;
   }
 
+  // A wrong e-mailed code answers 401 too, but the session is fine: refreshing and sending the same request again
+  // would count a second failed attempt against the code.
+  if (getErrorCode(result.error) === MFA_INVALID_CODE) {
+    return result;
+  }
+
   // A 401 from the refresh endpoint itself means the cookie is gone or expired.
   // Refreshing again would recurse; there is nothing left to recover from.
   if (urlOf(args) === USER_SESSION_CONSTS.REFRESH_TOKEN_URL) {
@@ -236,6 +248,6 @@ export const apiSlice = createApi({
   reducerPath: 'api',
   baseQuery: baseQueryWithRetry,
   // Every tag type must be declared here — injectEndpoints() cannot add new ones later.
-  tagTypes: ['User', 'UserLocationPrivacy', 'UserEmergencyAlert', 'MessageTemplate', 'Role', 'Join', 'Contacts', 'Activities', 'Messages', 'UserFavorite', 'Menu', 'Pages', 'MenuEditor', 'FleetDevices', 'FleetFuel', 'CompanySettings', 'OrgUnits', 'OrgAssignments', 'OrgMe', 'OrgMembers', 'Assets', 'AssetAccessories', 'OrgTransfers', 'CannedMessages', 'KpiStandards', 'Links', 'Broadcasts', 'CompanyAccounts', 'Products', 'Quotes', 'Orders', 'Invoices', 'Sales', 'MapIcons', 'AiBart', 'AiAgent'],
+  tagTypes: ['User', 'UserLocationPrivacy', 'UserEmergencyAlert', 'MessageTemplate', 'Role', 'Join', 'Contacts', 'Activities', 'Messages', 'UserFavorite', 'Menu', 'Pages', 'MenuEditor', 'FleetDevices', 'FleetFuel', 'CompanySettings', 'OrgUnits', 'OrgAssignments', 'OrgMe', 'OrgMembers', 'Assets', 'AssetAccessories', 'OrgTransfers', 'CannedMessages', 'KpiStandards', 'Links', 'Broadcasts', 'CompanyAccounts', 'Products', 'Quotes', 'Orders', 'Invoices', 'Sales', 'MapIcons', 'AiBart', 'AiAgent', 'Mfa'],
   endpoints: () => ({}),
 });

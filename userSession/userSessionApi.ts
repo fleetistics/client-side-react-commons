@@ -17,6 +17,11 @@ import type { Concrete } from '@/client-side.Commons/dataLayer/core/apiTypes';
 import { UserSessionContext } from './userSessionContext';
 import type { SessionKeyStorage } from './sessionKeyStore';
 import { LocationTokenContext } from './location-token-context';
+import { createPkcePair, forgetChallengeSecret, getChallengeSecret, rememberChallengeSecret } from './mfaClientSecret';
+import { isMfaChallenge, type MfaChallengeResponse, type MfaResendRequest, type MfaResendResponse, type MfaVerifyRequest } from '@/client-side.Commons/dataLayer/model/mfa/mfa';
+
+/** What a sign-in answers: the session, or (user has e-mail MFA on) a challenge that needs a code via verifyMfa. */
+export type LoginResult = LoginResponseData | MfaChallengeResponse;
 
 var mSessionKeyStore: SessionKeyStorage|null = null;
 
@@ -183,19 +188,78 @@ export const userSessionApi = apiSlice.injectEndpoints({
     }),
 
     // Callers pass only the credentials; the client info is gathered here at request time.
-    login: builder.mutation<LoginResponseData, Omit<LoginRequestData, 'ClientSideInfo'>>({
+    // Answers 202 with a challenge instead of a session when the user has e-mail MFA on and this browser is not trusted:
+    // check the result with isMfaChallenge and continue with verifyMfa. The browser's trusted-device cookie (mf_td)
+    // travels with the request (credentials: include), so a trusted browser gets its session straight away.
+    // A repeated request (apiSlice retries network errors and 5xx) just creates a newer challenge: the older one is closed.
+    login: builder.mutation<LoginResult, Omit<LoginRequestData, 'ClientSideInfo'>>({
       queryFn: async (credentials, _api, _extraOptions, baseQuery) => {
         await ClientSideInfoProvider.CheckInfoCollected();
-        const body: LoginRequestData = { ...credentials, ClientSideInfo: ClientSideInfoProvider.Info };
+        const pkce = await createPkcePair();
+        const body: LoginRequestData & { PkceChallenge?: string } = {
+          ...credentials,
+          ClientSideInfo: ClientSideInfoProvider.Info,
+          ...(pkce ? { PkceChallenge: pkce.challenge } : {}),
+        };
         const result = await baseQuery({
           url: USER_SESSION_CONSTS.LOGIN_URL,
           method: 'POST',
           body,
           credentials: USER_SESSION_CONSTS.SESSION_CREDENTIALS_MODE,
         });
-        // Signed in: whatever the last user left in this browser's local / session settings must not reach this one.
-        if (!result.error) await clearSettings();
+        if (!result.error) {
+          if (isMfaChallenge(result.data)) {
+            // Not signed in yet: the secret waits here for verify and resend, and nothing of the last user is cleared.
+            if (pkce) rememberChallengeSecret(result.data.ChallengeId, pkce.secret);
+          } else {
+            // Signed in: whatever the last user left in this browser's local / session settings must not reach this one.
+            await clearSettings();
+          }
+        }
+        return result as QueryReturnValue<LoginResult, FetchBaseQueryError, FetchBaseQueryMeta>;
+      },
+    }),
+
+    // Second step of a sign-in that needed a code. Answers like a normal sign-in (the session cookie is set, and the
+    // trusted-device cookie when RememberDevice is true), so the caller then re-runs the session check.
+    // Errors (see MfaAuthController): 400 mfa_pkce_required, 401 mfa_invalid (wrong, expired or used code: the same
+    // answer for all), 409 gps_device_belongs_to_another_user, 429 mfa_too_many_attempts.
+    // A repeated request after a lost answer finds the code used and answers 401 mfa_invalid: the user signs in again.
+    verifyMfa: builder.mutation<LoginResponseData, MfaVerifyRequest>({
+      queryFn: async (request, _api, _extraOptions, baseQuery) => {
+        const secret = getChallengeSecret(request.ChallengeId);
+        if (!secret) {
+          return { error: { status: 'CUSTOM_ERROR', error: 'This sign-in was interrupted. Please sign in again.' } };
+        }
+        const result = await baseQuery({
+          url: USER_SESSION_CONSTS.MFA_VERIFY_URL,
+          method: 'POST',
+          body: { ...request, Secret: secret },
+          credentials: USER_SESSION_CONSTS.SESSION_CREDENTIALS_MODE,
+        });
+        if (!result.error) {
+          forgetChallengeSecret(request.ChallengeId);
+          await clearSettings();
+        }
         return result as QueryReturnValue<LoginResponseData, FetchBaseQueryError, FetchBaseQueryMeta>;
+      },
+    }),
+
+    // Sends a new code for the open challenge. Errors: 401 mfa_invalid (challenge closed or expired), 429
+    // mfa_resend_cooldown / mfa_send_limited, 503 mfa_send_failed. A repeated request answers 429 mfa_resend_cooldown.
+    resendMfa: builder.mutation<MfaResendResponse, MfaResendRequest>({
+      queryFn: async (request, _api, _extraOptions, baseQuery) => {
+        const secret = getChallengeSecret(request.ChallengeId);
+        if (!secret) {
+          return { error: { status: 'CUSTOM_ERROR', error: 'This sign-in was interrupted. Please sign in again.' } };
+        }
+        const result = await baseQuery({
+          url: USER_SESSION_CONSTS.MFA_RESEND_URL,
+          method: 'POST',
+          body: { ...request, Secret: secret },
+          credentials: USER_SESSION_CONSTS.SESSION_CREDENTIALS_MODE,
+        });
+        return result as QueryReturnValue<MfaResendResponse, FetchBaseQueryError, FetchBaseQueryMeta>;
       },
     }),
 
@@ -229,7 +293,7 @@ export const userSessionApi = apiSlice.injectEndpoints({
   }),
 });
 
-export const { useCheckSessionQuery, useLoginMutation, useLogoutMutation } = userSessionApi;
+export const { useCheckSessionQuery, useLoginMutation, useVerifyMfaMutation, useResendMfaMutation, useLogoutMutation } = userSessionApi;
 
 /**
  * Calls checkSession on demand (e.g. from an onClick/onSubmit handler) and waits for it.
