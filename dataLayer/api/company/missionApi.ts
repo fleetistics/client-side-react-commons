@@ -49,6 +49,8 @@ export const missionApi = apiSlice.injectEndpoints({
     // POST /api/mission - creates a mission; Mission.Name is required (400 otherwise). Answers 201 with the new mission id.
     // On success the creating mission is reloaded.
     createMission: builder.mutation<number, MissionCreatePatchDto>({
+      // The patch can carry the creator's user data: the cached current user is stale after it.
+      invalidatesTags: [{ type: 'User', id: 'ME' }],
       query: (body) => ({ url: mission, method: 'POST', body }),
       async onQueryStarted(_body, { dispatch, queryFulfilled }) {
         try {
@@ -63,6 +65,8 @@ export const missionApi = apiSlice.injectEndpoints({
     // PATCH /api/mission/{missionId} - changes the creating mission (omitted fields stay unchanged). Answers 200 with the
     // updated creating mission, which replaces the cached one.
     patchCreatingMission: builder.mutation<FullMissionDto, { missionId: number; patch: MissionCreatePatchDto }>({
+      // The patch can carry the creator's user data: the cached current user is stale after it.
+      invalidatesTags: [{ type: 'User', id: 'ME' }],
       query: ({ missionId, patch }) => ({ url: `${mission}/${missionId}`, method: 'PATCH', body: patch }),
       async onQueryStarted(_arg, { dispatch, queryFulfilled }) {
         let result: FullMissionDto;
@@ -77,6 +81,8 @@ export const missionApi = apiSlice.injectEndpoints({
 
     // PATCH /api/mission/{missionId} on the active mission (creator edit). The cached active mission is refreshed afterwards.
     patchActiveMission: builder.mutation<FullMissionDto, { missionId: number; patch: MissionCreatePatchDto }>({
+      // The patch can carry the creator's user data: the cached current user is stale after it.
+      invalidatesTags: [{ type: 'User', id: 'ME' }],
       query: ({ missionId, patch }) => ({ url: `${mission}/${missionId}`, method: 'PATCH', body: patch }),
       async onQueryStarted(_arg, { dispatch, queryFulfilled }) {
         try {
