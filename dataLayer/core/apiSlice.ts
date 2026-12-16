@@ -248,6 +248,6 @@ export const apiSlice = createApi({
   reducerPath: 'api',
   baseQuery: baseQueryWithRetry,
   // Every tag type must be declared here — injectEndpoints() cannot add new ones later.
-  tagTypes: ['User', 'UserLocationPrivacy', 'UserEmergencyAlert', 'MessageTemplate', 'Role', 'Join', 'Contacts', 'Activities', 'Messages', 'UserFavorite', 'Menu', 'Pages', 'MenuEditor', 'FleetDevices', 'FleetFuel', 'CompanySettings', 'OrgUnits', 'OrgAssignments', 'OrgMe', 'OrgMembers', 'Assets', 'AssetAccessories', 'OrgTransfers', 'CannedMessages', 'KpiStandards', 'Links', 'Broadcasts', 'CompanyAccounts', 'Products', 'Quotes', 'Orders', 'Invoices', 'Sales', 'MapIcons', 'AiBart', 'AiAgent', 'Mfa'],
+  tagTypes: ['User', 'UserLocationPrivacy', 'UserEmergencyAlert', 'MessageTemplate', 'Role', 'Join', 'Contacts', 'Activities', 'Messages', 'UserFavorite', 'Menu', 'Pages', 'MenuEditor', 'FleetDevices', 'FleetFuel', 'CompanySettings', 'OrgUnits', 'OrgAssignments', 'OrgMe', 'OrgMembers', 'Assets', 'AssetAccessories', 'OrgTransfers', 'CannedMessages', 'KpiStandards', 'Links', 'Broadcasts', 'CompanyAccounts', 'Products', 'Quotes', 'Orders', 'Invoices', 'Sales', 'MapIcons', 'AiBart', 'AiAgent', 'Mfa', 'MapWeather'],
   endpoints: () => ({}),
 });
