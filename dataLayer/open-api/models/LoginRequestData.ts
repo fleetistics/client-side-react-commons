@@ -9,5 +9,7 @@ export type LoginRequestData = {
     RememberMe?: boolean;
     ClientSideInfo?: ClientSideInfo;
     GpsDeviceSerial?: string;
+    PkceChallenge?: string;
+    TrustedDeviceToken?: string;
 };
 

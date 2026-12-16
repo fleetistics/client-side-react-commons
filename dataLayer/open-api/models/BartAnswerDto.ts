@@ -10,5 +10,6 @@ export type BartAnswerDto = {
     Capture: boolean;
     Escalate: boolean;
     Source: string;
+    DocRoute?: string;
 };
 
