@@ -84,8 +84,9 @@ export function legendTicks(stops: MapWeatherColorStop[], quantity: MapWeatherQu
   if (!(span > 0)) return [];
   let step = niceStep(span, 5);
   const count = (s: number) => Math.floor(hi / s + 1e-9) - Math.ceil(lo / s - 1e-9) + 1;
-  // Fewer than 4 ticks: halve the step once; more than 6: double it.
-  if (count(step) < 4) step = niceStep(step, 2.2);
+  // Fewer than 4 ticks: halve the step once; more than 6: double it. A percentage bar is read in quarters (0, 25, 50, 75, 100): its labels are wide.
+  if (unit.label === '%') step = 25;
+  else if (count(step) < 4) step = niceStep(step, 2.2);
   else if (count(step) > 6) step = niceStep(step * 2, 1.0001);
   // The digits the step needs, not the unit's usual ones: a bar in steps of 20 reads "20 in", not "20.0 in".
   let decimals = 0;

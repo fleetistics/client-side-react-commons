@@ -13,7 +13,7 @@ import type {
 } from './company-map-context';
 
 export function createEmptyCompanyMapContext(): CompanyMapContext {
-  return { DbLastUpdate: 0, MemberSetHash: undefined, Users: new Map(), Devices: new Map(), States: new Map() };
+  return { DbLastUpdate: 0, MemberSetHash: undefined, Users: new Map(), Devices: new Map(), States: new Map(), WeatherAlerts: new Map(), WeatherAlertDevices: new Map() };
 }
 
 /** Removes a user, their phones and those phones' states. */
@@ -33,7 +33,7 @@ function removeUser(context: CompanyMapContext, userId: number): void {
  * delta with DoReloadAll. Returns what changed.
  */
 export function applyCompanyMapDelta(context: CompanyMapContext, delta: CompanyMapContextDelta): CompanyMapChangeFlags {
-  const flags: CompanyMapChangeFlags = { items: false, users: false, protocolError: false };
+  const flags: CompanyMapChangeFlags = { items: false, users: false, alerts: false, protocolError: false };
 
   // A member list and its hash always travel together.
   const hasMemberIds = delta.MemberIds !== undefined && delta.MemberIds !== null;
@@ -85,6 +85,28 @@ export function applyCompanyMapDelta(context: CompanyMapContext, delta: CompanyM
     });
     context.MemberSetHash = delta.MemberSetHash;
   }
+
+  // Weather alerts (v2): rows first, then removals, so an alert that is both changed and removed in one answer ends removed. A removed alert takes its stays with it.
+  delta.WeatherAlerts?.forEach((alert) => {
+    context.WeatherAlerts.set(alert.Id, alert);
+    flags.alerts = true;
+  });
+  delta.RemovedWeatherAlertIds?.forEach((id) => {
+    if (context.WeatherAlerts.delete(id)) flags.alerts = true;
+    context.WeatherAlertDevices.forEach((stay, stayId) => {
+      if (stay.WeatherAlertId === id) {
+        context.WeatherAlertDevices.delete(stayId);
+        flags.alerts = true;
+      }
+    });
+  });
+  delta.WeatherAlertDevices?.forEach((stay) => {
+    context.WeatherAlertDevices.set(stay.Id, stay);
+    flags.alerts = true;
+  });
+  delta.RemovedWeatherAlertDeviceIds?.forEach((id) => {
+    if (context.WeatherAlertDevices.delete(id)) flags.alerts = true;
+  });
 
   context.DbLastUpdate = delta.DbLastUpdate;
   return flags;

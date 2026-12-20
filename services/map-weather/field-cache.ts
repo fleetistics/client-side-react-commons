@@ -1,8 +1,8 @@
 // The decoded weather frames, outside Redux (client spec sections 4 and 5): a frame is 8 to 16 MB of numbers, so the store
-// holds only the key. At most MAX_FRAMES are kept (the current one, the previous during a switch, and one spare); the least recently used goes first.
+// holds only the key. At most MAX_FRAMES are kept (v2: several layers at once, and the next two hours of each while playing); the least recently used goes first.
 import type { WeatherField } from './weather-field';
 
-export const MAX_FRAMES = 3;
+export const MAX_FRAMES = 8;
 
 const frames = new Map<string, WeatherField>();
 

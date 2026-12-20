@@ -4,6 +4,8 @@ import type {
   CompanyMapDeviceStateDto,
   MapDeviceDto,
   MapUserDto,
+  WeatherAlertDeviceMapDto,
+  WeatherAlertMapDto,
 } from '@/client-side.Commons/dataLayer/model/company-map/company-map-context';
 import {
   applyCompanyMapDelta,
@@ -185,5 +187,58 @@ describe('buildCompanyMapUsers', () => {
     const next = buildCompanyMapUsers(context, items, users);
     expect(next[0]).toBe(users[0]);
     expect(next[1]).not.toBe(users[1]);
+  });
+});
+
+describe('weather alerts in the delta', () => {
+  const alert = (Id: number, extra: Partial<WeatherAlertMapDto> = {}): WeatherAlertMapDto => ({ Id, ProviderId: 1, EventKindId: 2, LevelId: 2, SeverityId: 2, IsMarine: false, AreaVersion: 1, HasArea: true, ...extra });
+  const stay = (Id: number, WeatherAlertId: number, GpsDeviceId = 10): WeatherAlertDeviceMapDto => ({ Id, WeatherAlertId, GpsDeviceId, EnteredDate: '2026-12-18T10:00:00Z' });
+
+  it('stores alerts and stays and flags the change', () => {
+    const context = createEmptyCompanyMapContext();
+    const flags = applyCompanyMapDelta(context, delta({ WeatherAlerts: [alert(1), alert(2)], WeatherAlertDevices: [stay(100, 1)] }));
+    expect(flags.alerts).toBe(true);
+    expect(flags.items).toBe(false);
+    expect([...context.WeatherAlerts.keys()]).toEqual([1, 2]);
+    expect([...context.WeatherAlertDevices.keys()]).toEqual([100]);
+  });
+
+  it('replaces a changed alert by id', () => {
+    const context = createEmptyCompanyMapContext();
+    applyCompanyMapDelta(context, delta({ WeatherAlerts: [alert(1, { AreaVersion: 1 })] }));
+    applyCompanyMapDelta(context, delta({ WeatherAlerts: [alert(1, { AreaVersion: 2 })] }));
+    expect(context.WeatherAlerts.get(1)?.AreaVersion).toBe(2);
+  });
+
+  it('a removed alert takes its stays with it, and others stay', () => {
+    const context = createEmptyCompanyMapContext();
+    applyCompanyMapDelta(context, delta({ WeatherAlerts: [alert(1), alert(2)], WeatherAlertDevices: [stay(100, 1), stay(101, 2)] }));
+    const flags = applyCompanyMapDelta(context, delta({ RemovedWeatherAlertIds: [1] }));
+    expect(flags.alerts).toBe(true);
+    expect([...context.WeatherAlerts.keys()]).toEqual([2]);
+    expect([...context.WeatherAlertDevices.keys()]).toEqual([101]);
+  });
+
+  it('an alert both sent and removed in one answer ends removed', () => {
+    const context = createEmptyCompanyMapContext();
+    applyCompanyMapDelta(context, delta({ WeatherAlerts: [alert(1)], WeatherAlertDevices: [stay(100, 1)], RemovedWeatherAlertIds: [1] }));
+    expect(context.WeatherAlerts.size).toBe(0);
+    // The stay arrived in the same answer, after the removal swept: the server never sends a stay of a removed alert, but if it did the id removal list wins next time.
+    applyCompanyMapDelta(context, delta({ RemovedWeatherAlertDeviceIds: [100] }));
+    expect(context.WeatherAlertDevices.size).toBe(0);
+  });
+
+  it('removing a stay that is not there changes nothing', () => {
+    const context = createEmptyCompanyMapContext();
+    const flags = applyCompanyMapDelta(context, delta({ RemovedWeatherAlertDeviceIds: [5], RemovedWeatherAlertIds: [7] }));
+    expect(flags.alerts).toBe(false);
+  });
+
+  it('a delta without alert sections does not touch them', () => {
+    const context = createEmptyCompanyMapContext();
+    applyCompanyMapDelta(context, delta({ WeatherAlerts: [alert(1)] }));
+    const flags = applyCompanyMapDelta(context, delta({ Devices: [device(10)] }));
+    expect(flags.alerts).toBe(false);
+    expect(context.WeatherAlerts.size).toBe(1);
   });
 });

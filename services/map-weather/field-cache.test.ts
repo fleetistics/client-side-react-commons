@@ -16,16 +16,14 @@ describe('fieldCacheId', () => {
 });
 
 describe('the field cache', () => {
-  it('keeps at most 3 frames and drops the least recently used', () => {
-    putCachedField('a', field(1));
-    putCachedField('b', field(2));
-    putCachedField('c', field(3));
-    getCachedField('a'); // a is now the most recent
-    putCachedField('d', field(4));
+  it('keeps at most MAX_FRAMES frames and drops the least recently used', () => {
+    for (let i = 0; i < MAX_FRAMES; i++) putCachedField(`f${i}`, field(i));
+    getCachedField('f0'); // f0 is now the most recent, so f1 is the oldest
+    putCachedField('extra', field(99));
     expect(cachedFieldCount()).toBe(MAX_FRAMES);
-    expect(getCachedField('b')).toBeUndefined();
-    expect(getCachedField('a')?.time).toBe(1);
-    expect(getCachedField('d')?.time).toBe(4);
+    expect(getCachedField('f1')).toBeUndefined();
+    expect(getCachedField('f0')?.time).toBe(0);
+    expect(getCachedField('extra')?.time).toBe(99);
   });
 
   it('putting the same id again replaces it without growing', () => {

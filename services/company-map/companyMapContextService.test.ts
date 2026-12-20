@@ -289,3 +289,47 @@ describe('CompanyMapContextService', () => {
     });
   });
 });
+
+describe('weather alerts', () => {
+  const alertRow = { Id: 1, ProviderId: 1, EventKindId: 2, LevelId: 2, SeverityId: 2, IsMarine: false, AreaVersion: 1, HasArea: true };
+
+  it('sends the flags only when they say no, and asks for a full reload when they change', async () => {
+    CompanyMapContextService.SetWeatherAlertOptions(true, true);
+    next(full());
+    CompanyMapContextService.Start();
+    await jest.advanceTimersByTimeAsync(0);
+    expect(calls[0].IncludeWeatherAlerts).toBeUndefined();
+    expect(calls[0].IncludeMarine).toBeUndefined();
+    next(full());
+    CompanyMapContextService.SetWeatherAlertOptions(true, false);
+    await jest.advanceTimersByTimeAsync(150);
+    expect(calls[1].IncludeMarine).toBe(false);
+    expect(calls[1].DbLastUpdate).toBeUndefined(); // a full reload
+    next(full());
+    CompanyMapContextService.SetWeatherAlertOptions(false, false);
+    await jest.advanceTimersByTimeAsync(150);
+    expect(calls[2].IncludeWeatherAlerts).toBe(false);
+    CompanyMapContextService.Stop();
+    CompanyMapContextService.SetWeatherAlertOptions(true, true);
+  });
+
+  it('publishes alerts and stays, notifies only the alerts group, and keeps identity when nothing changed', async () => {
+    next(full(1000, { WeatherAlerts: [alertRow], WeatherAlertDevices: [{ Id: 100, WeatherAlertId: 1, GpsDeviceId: 10, EnteredDate: '2026-12-18T10:00:00Z' }] }));
+    CompanyMapContextService.Start();
+    await jest.advanceTimersByTimeAsync(0);
+    expect(CompanyMapContextService.WeatherAlertsSnapshot.map((a) => a.Id)).toEqual([1]);
+    expect(CompanyMapContextService.WeatherAlertDevicesSnapshot.map((s) => s.Id)).toEqual([100]);
+    const before = CompanyMapContextService.WeatherAlertsSnapshot;
+    let alertNotes = 0;
+    const off = CompanyMapContextService.Subscribe('alerts', () => alertNotes++);
+    next({ status: 200, body: { DbLastUpdate: 2000, RemovedWeatherAlertIds: [1] } });
+    await jest.advanceTimersByTimeAsync(PERIOD);
+    expect(alertNotes).toBe(1);
+    expect(CompanyMapContextService.WeatherAlertsSnapshot).toEqual([]);
+    expect(CompanyMapContextService.WeatherAlertDevicesSnapshot).toEqual([]);
+    expect(CompanyMapContextService.WeatherAlertsSnapshot).not.toBe(before);
+    off();
+    CompanyMapContextService.Stop();
+    expect(CompanyMapContextService.WeatherAlertsSnapshot).toEqual([]);
+  });
+});

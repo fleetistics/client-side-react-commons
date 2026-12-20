@@ -31,4 +31,52 @@ export type CompanyMapContextDelta = Omit<GeneratedDelta, 'DbLastUpdate' | 'User
     Users?: MapUserDto[];
     Devices?: MapDeviceDto[];
     DeviceMapStates?: CompanyMapDeviceStateDto[];
+    // Weather alerts (v2, server plan S4), narrowed by hand from the server's CompanyMapContextDtos.cs / WeatherAlertDtos.cs until the OpenAPI models are regenerated.
+    /** The active alerts that are new or changed (all active ones on a full reload), the same for every company. */
+    WeatherAlerts?: WeatherAlertMapDto[];
+    /** Alerts that ended or were cancelled; their vehicle stays go with them. */
+    RemovedWeatherAlertIds?: number[];
+    /** The company's vehicles inside active alerts (open stays); hidden vehicles never appear. */
+    WeatherAlertDevices?: WeatherAlertDeviceMapDto[];
+    /** Stays that closed, or are no longer shown. */
+    RemovedWeatherAlertDeviceIds?: number[];
   };
+
+/** The request also says whether alerts come along and whether marine ones do. Both omitted means yes. */
+export type CompanyMapContextRequestWithAlerts = CompanyMapContextRequest & { IncludeWeatherAlerts?: boolean; IncludeMarine?: boolean };
+
+/** A light alert row. Dates are ISO strings (the server's DateTime); the description and instructions load on demand. */
+export type WeatherAlertMapDto = {
+  Id: number;
+  ProviderId: number;
+  /** The hazard (Tornado, Frost ...): WeatherAlertEventKind ids. */
+  EventKindId: number;
+  /** How serious the product is (Emergency, Warning, Watch, Advisory, Statement, Other): WeatherAlertLevel ids. */
+  LevelId: number;
+  /** CAP severity: 1 Extreme, 2 Severe, 3 Moderate, 4 Minor, 5 Unknown. */
+  SeverityId: number;
+  IsMarine: boolean;
+  Headline?: string | null;
+  AreaDescription?: string | null;
+  EffectiveDate?: string | null;
+  OnsetDate?: string | null;
+  EndDate?: string | null;
+  ExpirationDate?: string | null;
+  IconLat?: number | null;
+  IconLon?: number | null;
+  BboxMinLon?: number | null;
+  BboxMinLat?: number | null;
+  BboxMaxLon?: number | null;
+  BboxMaxLat?: number | null;
+  /** Changes when the shape changes: the portal fetches the shape again. */
+  AreaVersion: number;
+  HasArea: boolean;
+};
+
+/** One open stay of one of the company's vehicles inside an active alert. When the feeder sends "near" rows (the 40 km rule) they will carry a kind and a distance. */
+export type WeatherAlertDeviceMapDto = {
+  Id: number;
+  WeatherAlertId: number;
+  GpsDeviceId: number;
+  EnteredDate: string;
+};

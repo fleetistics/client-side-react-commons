@@ -3,7 +3,9 @@ import { AppStateContext } from '@/client-side.Commons/services/missions/app-sta
 import { MapIconConfigService } from '@/client-side.Commons/services/map-icons/mapIconConfigService';
 import type {
   CompanyMapContextDelta,
-  CompanyMapContextRequest,
+  CompanyMapContextRequestWithAlerts as CompanyMapContextRequest,
+  WeatherAlertDeviceMapDto,
+  WeatherAlertMapDto,
 } from '@/client-side.Commons/dataLayer/model/company-map/company-map-context';
 import type {
   CompanyMapChangeFlags,
@@ -24,10 +26,12 @@ export type CompanyMapTransportResult = { status: number; body?: CompanyMapConte
 export type CompanyMapTransport = (request: CompanyMapContextRequest) => Promise<CompanyMapTransportResult>;
 
 type ChangeListener = () => void;
-type Group = 'items' | 'users' | 'status';
+type Group = 'items' | 'users' | 'status' | 'alerts';
 
 const EMPTY_ITEMS: CompanyMapItem[] = [];
 const EMPTY_USERS: CompanyMapUserItem[] = [];
+const EMPTY_ALERTS: WeatherAlertMapDto[] = [];
+const EMPTY_STAYS: WeatherAlertDeviceMapDto[] = [];
 const DEFAULT_PERIOD_MS = 5000;
 const MAX_BACKOFF_MS = 60000;
 const FULL_REFRESH_DELAY_MS = 100;
@@ -72,6 +76,18 @@ export class CompanyMapContextService {
   public static get ItemsSnapshot(): CompanyMapItem[] { return this.getInstance().mItems; }
   public static get UsersSnapshot(): CompanyMapUserItem[] { return this.getInstance().mUsers; }
   public static get StatusSnapshot(): CompanyMapStatus { return this.getInstance().mStatus; }
+  /** The active weather alerts and the company's vehicles inside them (v2). Both arrays change identity only when something changed. */
+  public static get WeatherAlertsSnapshot(): WeatherAlertMapDto[] { return this.getInstance().mAlerts; }
+  public static get WeatherAlertDevicesSnapshot(): WeatherAlertDeviceMapDto[] { return this.getInstance().mAlertStays; }
+
+  /**
+   * Whether alerts come along with the map context and whether marine ones do (the portal's switch; v2, server plan S4). The flags go with every request; a change takes
+   * effect for what changes next, so a change while running asks for a full reload to get the alerts of the new setting at once.
+   */
+  public static SetWeatherAlertOptions(include: boolean, marine: boolean): void {
+    this.getInstance().setAlertOptions(include, marine);
+  }
+
   public static ItemById(id: number): CompanyMapItem | undefined { return this.getInstance().mItemsById.get(id); }
 
   public static Subscribe(group: Group, listener: ChangeListener): () => void {
@@ -113,6 +129,13 @@ export class CompanyMapContextService {
     this.setStatus('unavailable');
   }
 
+  private setAlertOptions(include: boolean, marine: boolean): void {
+    if (include === this.mIncludeAlerts && marine === this.mIncludeMarine) return;
+    this.mIncludeAlerts = include;
+    this.mIncludeMarine = marine;
+    this.setFullRefreshIsNeeded();
+  }
+
   private setFullRefreshIsNeeded(): void {
     if (!this.mStarted || this.mFullRefreshTimer !== null) return;
     this.mFullRefreshTimer = setTimeout(() => {
@@ -144,6 +167,9 @@ export class CompanyMapContextService {
     try {
       const context = this.mContext;
       const request: CompanyMapContextRequest = {};
+      // Omitted means yes; only a no is sent.
+      if (!this.mIncludeAlerts) request.IncludeWeatherAlerts = false;
+      else if (!this.mIncludeMarine) request.IncludeMarine = false;
       if (!full && context.DbLastUpdate) {
         request.DbLastUpdate = context.DbLastUpdate;
         if (context.MemberSetHash) request.MemberSetHash = context.MemberSetHash;
@@ -202,7 +228,7 @@ export class CompanyMapContextService {
         this.setFullRefreshIsNeeded();
         return;
       }
-      this.rebuild(replaceAll || !!delta.DoReloadAll ? { items: true, users: true, protocolError: false } : flags);
+      this.rebuild(replaceAll || !!delta.DoReloadAll ? { items: true, users: true, alerts: true, protocolError: false } : flags);
     } catch (error) {
       console.error('CompanyMapContextService::applyDelta failed', error);
       this.mContext = createEmptyCompanyMapContext();
@@ -219,6 +245,13 @@ export class CompanyMapContextService {
         this.notify('items');
       }
     }
+    if (flags.alerts) {
+      const alerts = [...this.mContext.WeatherAlerts.values()].sort((a, b) => a.Id - b.Id);
+      this.mAlerts = alerts.length ? alerts : EMPTY_ALERTS;
+      const stays = [...this.mContext.WeatherAlertDevices.values()].sort((a, b) => a.Id - b.Id);
+      this.mAlertStays = stays.length ? stays : EMPTY_STAYS;
+      this.notify('alerts');
+    }
     if (flags.users || flags.items) {
       const next = buildCompanyMapUsers(this.mContext, this.mItems, this.mUsers);
       if (next !== this.mUsers) {
@@ -230,7 +263,7 @@ export class CompanyMapContextService {
 
   private resetState(): void {
     this.mContext = createEmptyCompanyMapContext();
-    this.rebuild({ items: true, users: true, protocolError: false });
+    this.rebuild({ items: true, users: true, alerts: true, protocolError: false });
   }
 
   private setStatus(status: CompanyMapStatus): void {
@@ -281,7 +314,11 @@ export class CompanyMapContextService {
   private mItemsById = new Map<number, CompanyMapItem>();
   private mUsers: CompanyMapUserItem[] = EMPTY_USERS;
   private mStatus: CompanyMapStatus = 'idle';
-  private mListeners: Record<Group, Set<ChangeListener>> = { items: new Set(), users: new Set(), status: new Set() };
+  private mAlerts: WeatherAlertMapDto[] = EMPTY_ALERTS;
+  private mAlertStays: WeatherAlertDeviceMapDto[] = EMPTY_STAYS;
+  private mIncludeAlerts = true;
+  private mIncludeMarine = true;
+  private mListeners: Record<Group, Set<ChangeListener>> = { items: new Set(), users: new Set(), status: new Set(), alerts: new Set() };
 
   private static getInstance(): CompanyMapContextService {
     if (!this._instance) this._instance = new CompanyMapContextService();
@@ -333,5 +370,21 @@ export function useCompanyMapStatus(): CompanyMapStatus {
   return useSyncExternalStore(
     (onChange) => CompanyMapContextService.Subscribe('status', onChange),
     () => CompanyMapContextService.StatusSnapshot,
+  );
+}
+
+/** The active weather alerts (v2). */
+export function useCompanyMapWeatherAlerts(): WeatherAlertMapDto[] {
+  return useSyncExternalStore(
+    (onChange) => CompanyMapContextService.Subscribe('alerts', onChange),
+    () => CompanyMapContextService.WeatherAlertsSnapshot,
+  );
+}
+
+/** The company's vehicles inside the active alerts (v2): open stays. */
+export function useCompanyMapWeatherAlertDevices(): WeatherAlertDeviceMapDto[] {
+  return useSyncExternalStore(
+    (onChange) => CompanyMapContextService.Subscribe('alerts', onChange),
+    () => CompanyMapContextService.WeatherAlertDevicesSnapshot,
   );
 }
