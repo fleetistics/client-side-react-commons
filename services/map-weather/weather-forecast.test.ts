@@ -1,5 +1,5 @@
 import type { MapWeatherForecast, MapWeatherForecastHour } from '../../dataLayer/model/map-weather/map-weather';
-import { refreshLabel, updatedText, dayLabel, forecastErrorText, glyphOf, hourLabel, hourPrecipText, isNightIcon, next24Hours, nextHours, percentText, precipText, rainSoonText, tempText, visibilityText, windText } from './weather-forecast';
+import { refreshLabel, updatedText, dayLabel, forecastErrorText, glyphOf, hourLabel, hourPrecipText, isNightIcon, next24Hours, nextHours, percentText, precipText, rainSoonText, tempText, visibilityText, windText, windRangeText, startsDay, weekdayShort, forecastHourAt } from './weather-forecast';
 
 const NOW = Date.UTC(2026, 11, 18, 14, 25) / 1000;
 const hour = (offset: number, extra: Partial<MapWeatherForecastHour> = {}): MapWeatherForecastHour => ({ Time: Date.UTC(2026, 11, 18, 14) / 1000 + offset * 3600, ...extra });
@@ -120,5 +120,26 @@ describe('refresh tag', () => {
   });
   it('the updated time is in the place zone', () => {
     expect(updatedText(Date.UTC(2026, 11, 18, 20, 41), 'America/Chicago')).toBe('2:41 PM');
+  });
+});
+
+describe('combined hour strip helpers', () => {
+  it('writes the wind compactly, with a range when gusts are higher', () => {
+    expect(windRangeText(3.6, 3.7, 180, 'Standard')).toBe('S 8');
+    expect(windRangeText(6.7, 10.3, 270, 'Standard')).toBe('W 15-23');
+    expect(windRangeText(5, undefined, undefined, 'Metric')).toBe('18');
+    expect(windRangeText(undefined, 3, 90, 'Metric')).toBe('—');
+  });
+  it('finds the start of a day in the place zone', () => {
+    const midnightNy = Date.UTC(2026, 11, 21, 5, 0) / 1000;
+    expect(startsDay(midnightNy, 'America/New_York')).toBe(true);
+    expect(startsDay(midnightNy, 'UTC')).toBe(false);
+    expect(weekdayShort(midnightNy, 'America/New_York')).toBe('MON');
+  });
+  it('looks an hour up by its start time', () => {
+    const f = { Hourly: [{ Time: 3600 }, { Time: 7200 }] } as never;
+    expect(forecastHourAt(f, 7200)?.Time).toBe(7200);
+    expect(forecastHourAt(f, 9000)).toBeUndefined();
+    expect(forecastHourAt(undefined, 3600)).toBeUndefined();
   });
 });

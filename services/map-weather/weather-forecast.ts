@@ -116,3 +116,26 @@ export function refreshLabel(view: 'free' | 'pro', secondsLeft?: number): string
 
 /** "2:41 PM" in the place's zone, for "updated 2:41 PM". */
 export const updatedText = (unixMs: number, timeZone?: string): string => new Date(unixMs).toLocaleTimeString('en-US', { hour: 'numeric', minute: '2-digit', timeZone: timeZone || undefined });
+
+/** The wind as a compact cell: "S 8", or "W 15-23" when the gust is higher than the speed (units are left off; the strip header says them once). */
+export function windRangeText(ms: number | null | undefined, gustMs: number | null | undefined, directionDeg: number | null | undefined, system: UnitSystem): string {
+  if (!num(ms)) return '—';
+  const unit = weatherUnit('wind-speed', system);
+  const speed = Math.round(unit.toDisplay(ms));
+  const gust = num(gustMs) ? Math.round(unit.toDisplay(gustMs)) : speed;
+  const value = gust > speed ? `${speed}-${gust}` : `${speed}`;
+  return num(directionDeg) ? `${compassPoint(directionDeg)} ${value}` : value;
+}
+
+/** True for the hour that starts a new calendar day in the place's zone (the strip marks it with the weekday). */
+export function startsDay(unixSec: number, timeZone?: string): boolean {
+  const parts = new Intl.DateTimeFormat('en-US', { hour: 'numeric', minute: 'numeric', hourCycle: 'h23', timeZone: timeZone || undefined }).formatToParts(new Date(unixSec * 1000));
+  const get = (t: string) => Number(parts.find((x) => x.type === t)?.value);
+  return get('hour') === 0 && get('minute') === 0;
+}
+
+/** "MON" in the place's zone. */
+export const weekdayShort = (unixSec: number, timeZone?: string): string => inZone(unixSec, { weekday: 'short' }, timeZone).toUpperCase();
+
+/** The forecast hour for a timeline hour (unix s at the start of the UTC hour); undefined when the provider's list does not hold it. */
+export const forecastHourAt = (forecast: MapWeatherForecast | undefined, hourSec: number): MapWeatherForecastHour | undefined => forecast?.Hourly.find((h) => h.Time === hourSec);

@@ -228,6 +228,16 @@ describe('weather alerts in the delta', () => {
     expect(context.WeatherAlertDevices.size).toBe(0);
   });
 
+  it('the same stay row turns from nearby to inside when it comes again', () => {
+    const context = createEmptyCompanyMapContext();
+    applyCompanyMapDelta(context, delta({ WeatherAlerts: [alert(1)], WeatherAlertDevices: [{ ...stay(100, 1), ProximityId: 2, InsideEnteredDate: null, DistanceM: 5000, IsApproaching: true }] }));
+    expect(context.WeatherAlertDevices.get(100)?.DistanceM).toBe(5000);
+    const flags = applyCompanyMapDelta(context, delta({ WeatherAlertDevices: [{ ...stay(100, 1), ProximityId: 1, InsideEnteredDate: '2026-12-18T11:00:00Z', DistanceM: null, IsApproaching: false }] }));
+    expect(flags.alerts).toBe(true);
+    expect(context.WeatherAlertDevices.size).toBe(1);
+    expect(context.WeatherAlertDevices.get(100)).toMatchObject({ ProximityId: 1, DistanceM: null });
+  });
+
   it('removing a stay that is not there changes nothing', () => {
     const context = createEmptyCompanyMapContext();
     const flags = applyCompanyMapDelta(context, delta({ RemovedWeatherAlertDeviceIds: [5], RemovedWeatherAlertIds: [7] }));

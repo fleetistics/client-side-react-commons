@@ -73,10 +73,22 @@ export type WeatherAlertMapDto = {
   HasArea: boolean;
 };
 
-/** One open stay of one of the company's vehicles inside an active alert. When the feeder sends "near" rows (the 40 km rule) they will carry a kind and a distance. */
+/**
+ * One open stay of one of the company's vehicles in reach of an active alert: inside its area, or nearby (outside it, inside the alert's nearby zone). Inside and nearby are
+ * the same row: a vehicle driving in keeps its `Id` and the row comes again with new values. The proximity fields are absent on an older server: a missing `ProximityId` means inside.
+ */
 export type WeatherAlertDeviceMapDto = {
   Id: number;
   WeatherAlertId: number;
   GpsDeviceId: number;
+  /** When the vehicle was first found in reach (inside or nearby). */
   EnteredDate: string;
+  /** 1 inside, 2 nearby. */
+  ProximityId?: number;
+  /** When the vehicle was first found inside; null while it has only been nearby. */
+  InsideEnteredDate?: string | null;
+  /** While nearby: metres from the vehicle to the area, about 1 km accurate; null while inside. */
+  DistanceM?: number | null;
+  /** While nearby: the distance is falling. False while inside. */
+  IsApproaching?: boolean;
 };

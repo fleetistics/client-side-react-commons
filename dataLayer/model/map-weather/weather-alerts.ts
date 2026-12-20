@@ -6,7 +6,17 @@ export type WeatherAlertAreaFeature = GeoJSON.Feature<GeoJSON.Polygon | GeoJSON.
 export type WeatherAlertAreas = GeoJSON.FeatureCollection<GeoJSON.Polygon | GeoJSON.MultiPolygon, { id: number; areaVersion: number }>;
 
 /** A vehicle of the caller's company in an alert: current, or one that left in the last 24 hours (`LeftDate` set). */
-export type WeatherAlertDetailsDevice = { Id?: number; GpsDeviceId: number; EnteredDate: string; LeftDate?: string | null };
+export type WeatherAlertDetailsDevice = {
+  Id?: number;
+  GpsDeviceId: number;
+  EnteredDate: string;
+  LeftDate?: string | null;
+  /** As on the map context stays; for a stay that has left they describe how it was at the end. A missing `ProximityId` means inside. */
+  ProximityId?: number;
+  InsideEnteredDate?: string | null;
+  DistanceM?: number | null;
+  IsApproaching?: boolean;
+};
 
 /** GET /api/weather-alerts/{id} (server WeatherAlertDetailsDto). Instructions are plural; French text comes with the Fr fields when the provider sent both. */
 export type WeatherAlertDetails = {

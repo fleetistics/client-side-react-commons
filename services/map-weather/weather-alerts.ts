@@ -1,4 +1,5 @@
 import type { WeatherAlertDeviceMapDto, WeatherAlertMapDto } from '@/client-side.Commons/dataLayer/model/company-map/company-map-context';
+import type { UnitSystem } from '@/client-side.Commons/migration/common/units/units';
 import type { WeatherAlertRefs } from '@/client-side.Commons/dataLayer/model/map-weather/weather-alerts';
 import type { ForecastSelection } from './forecast-selection';
 import type { WeatherView } from './weather-view';
@@ -41,9 +42,43 @@ export const isSevereStorm = (a: Pick<WeatherAlertMapDto, 'EventKindId' | 'Level
 /** Colour of an alert's outline and marker: storms red, the rest by level. */
 export const alertColor = (a: Pick<WeatherAlertMapDto, 'EventKindId' | 'LevelId'>): string => (isSevereStorm(a) ? STORM_COLOR : levelColor(a.LevelId));
 
+/** How a vehicle relates to an alert (server WeatherAlertProximity). */
+export const PROXIMITY = { Inside: 1, Nearby: 2 } as const;
+type Stayish = { ProximityId?: number | null; DistanceM?: number | null; IsApproaching?: boolean };
+/** Nearby: outside the area, inside the alert's nearby zone. A stay without a proximity (an older server) is inside. */
+export const isNearby = (s: Pick<Stayish, 'ProximityId'>): boolean => s.ProximityId === PROXIMITY.Nearby;
+export const isInside = (s: Pick<Stayish, 'ProximityId'>): boolean => !isNearby(s);
+
+/** "7 km away", "less than 1 km away" (miles for Standard). The server's distance is about 1 km accurate, so it is rounded to whole units. */
+export function distanceAwayText(distanceM: number | null | undefined, system: UnitSystem): string {
+  if (distanceM == null) return 'nearby';
+  const metric = system === 'Metric';
+  const value = metric ? distanceM / 1000 : distanceM / 1609.344;
+  const unit = metric ? 'km' : 'mi';
+  return value < 1 ? `less than 1 ${unit} away` : `${Math.round(value)} ${unit} away`;
+}
+
+/** What a nearby vehicle's chip, card line and details row say: "7 km away", plus " · approaching" while the distance is falling. Inside: "inside". */
+export function proximityText(s: Stayish, system: UnitSystem): string {
+  if (!isNearby(s)) return 'inside';
+  return `${distanceAwayText(s.DistanceM, system)}${s.IsApproaching ? ' · approaching' : ''}`;
+}
+
+/** Inside stays first, then nearby ones, nearest first (no distance last). `label` breaks ties. */
+export function orderStays<T extends Stayish>(stays: readonly T[], label: (s: T) => string): T[] {
+  return [...stays].sort((a, b) => Number(isNearby(a)) - Number(isNearby(b)) || (a.DistanceM ?? Infinity) - (b.DistanceM ?? Infinity) || label(a).localeCompare(label(b)));
+}
+
+/** "3 inside, 2 nearby"; a part with none is left out. Empty when there are none. */
+export function stayCountText(stays: readonly Stayish[]): string {
+  const near = stays.filter(isNearby).length;
+  const inside = stays.length - near;
+  return [inside && `${inside} inside`, near && `${near} nearby`].filter(Boolean).join(', ');
+}
+
 /** The stays by alert id. */
-export function staysByAlert(stays: readonly WeatherAlertDeviceMapDto[]): Map<number, WeatherAlertDeviceMapDto[]> {
-  const out = new Map<number, WeatherAlertDeviceMapDto[]>();
+export function staysByAlert<T extends { WeatherAlertId: number }>(stays: readonly T[]): Map<number, T[]> {
+  const out = new Map<number, T[]>();
   for (const s of stays) {
     const list = out.get(s.WeatherAlertId);
     if (list) list.push(s);
@@ -52,10 +87,17 @@ export function staysByAlert(stays: readonly WeatherAlertDeviceMapDto[]): Map<nu
   return out;
 }
 
-/** The vehicles (device ids) that are inside a severe storm: the ones that get a red ring. */
-export function stormDeviceIds(alerts: readonly WeatherAlertMapDto[], stays: readonly WeatherAlertDeviceMapDto[]): number[] {
+/**
+ * The vehicles that get a ring: `inside` are in a severe storm's area (a thick pulsing red ring), `nearby` are only near one (a thinner, steady orange ring; the
+ * server's nearby zone is the 40 km rule). A vehicle inside any storm is not also listed as nearby.
+ */
+export function stormRingDevices(alerts: readonly WeatherAlertMapDto[], stays: readonly WeatherAlertDeviceMapDto[]): { inside: number[]; nearby: number[] } {
   const storms = new Set(alerts.filter(isSevereStorm).map((a) => a.Id));
-  return [...new Set(stays.filter((s) => storms.has(s.WeatherAlertId)).map((s) => s.GpsDeviceId))].sort((a, b) => a - b);
+  const inStorm = stays.filter((s) => storms.has(s.WeatherAlertId));
+  const inside = new Set(inStorm.filter(isInside).map((s) => s.GpsDeviceId));
+  const nearby = new Set(inStorm.filter(isNearby).map((s) => s.GpsDeviceId).filter((id) => !inside.has(id)));
+  const asc = (a: number, b: number) => a - b;
+  return { inside: [...inside].sort(asc), nearby: [...nearby].sort(asc) };
 }
 
 export type AlertScope = { view: WeatherView; selection: ForecastSelection | undefined; alertsOn: boolean; marineOn: boolean };
@@ -94,24 +136,52 @@ export function alertTimeText(a: Pick<WeatherAlertMapDto, 'EffectiveDate' | 'Ons
   return parts.join(' · ');
 }
 
+/** The Pro alert list shows the alerts that reach the company's vehicles, or all of them; a country can have thousands, so the list is paged. */
+export type AlertListScope = 'mine' | 'all';
+export const ALERT_PAGE_SIZE = 50;
+
+/**
+ * The rows of the alert list. `mine` keeps the alerts that have a stay of a vehicle in `vehicleIds` (the vehicles the map shows); `all` keeps every alert with
+ * those first, so the thousands of the rest come after what matters. Order inside each group is the caller's (sortAlerts). `mineCount` is for the switch label.
+ */
+export function alertListRows(alerts: readonly WeatherAlertMapDto[], stays: readonly WeatherAlertDeviceMapDto[], vehicleIds: ReadonlySet<number>, scope: AlertListScope): { rows: WeatherAlertMapDto[]; mineCount: number } {
+  const touched = new Set(stays.filter((s) => vehicleIds.has(s.GpsDeviceId)).map((s) => s.WeatherAlertId));
+  const mine = alerts.filter((a) => touched.has(a.Id));
+  if (scope === 'mine') return { rows: mine, mineCount: mine.length };
+  return { rows: [...mine, ...alerts.filter((a) => !touched.has(a.Id))], mineCount: mine.length };
+}
+
+/** How many rows to render: whole pages, and at least up to the selected alert so a pick made on the map is never hidden. */
+export function alertRowLimit(pages: number, rows: readonly WeatherAlertMapDto[], selectedId: number | undefined): number {
+  const base = Math.max(1, pages) * ALERT_PAGE_SIZE;
+  const at = selectedId === undefined ? -1 : rows.findIndex((a) => a.Id === selectedId);
+  return Math.max(base, at + 1);
+}
+
 export const MAX_VEHICLE_CHIPS = 8;
 
-/** The chips of a storm row: up to 8 labels, then how many more. */
-export function vehicleChips(labels: readonly string[]): { shown: string[]; more: number } {
-  const sorted = [...labels].sort((a, b) => a.localeCompare(b));
-  return { shown: sorted.slice(0, MAX_VEHICLE_CHIPS), more: Math.max(0, sorted.length - MAX_VEHICLE_CHIPS) };
+/** The chips of a storm row: the first 8 of an already ordered list, then how many more. */
+export function vehicleChips<T>(ordered: readonly T[]): { shown: T[]; more: number } {
+  return { shown: ordered.slice(0, MAX_VEHICLE_CHIPS), more: Math.max(0, ordered.length - MAX_VEHICLE_CHIPS) };
 }
 
 /** The alerts whose shape the client needs: ids and versions the context reports, to know when to fetch `areas` again. */
 export const areasKey = (alerts: readonly WeatherAlertMapDto[]): string => alerts.filter((a) => a.HasArea).map((a) => `${a.Id}:${a.AreaVersion}`).sort().join(',');
 
-export type CardAlertLine = { alertId: number; text: string; color: string; storm: boolean };
+export type CardAlertLine = { alertId: number; text: string; color: string; storm: boolean; nearby: boolean };
 
 /**
- * The lines on a vehicle's card (client plan v2, P7): "Inside tornado warning" for each active alert the vehicle is in, storms first. The stays carry no distance until the
- * feeder sends "near" rows (the 40 km rule); then "7 km from …" goes here.
+ * The lines on a vehicle's card (client plan v2, P7): "Inside tornado warning" for each active alert the vehicle is in, and "Near tornado warning · 7 km away · approaching" for
+ * each it is only near. Storms first, then inside before nearby.
  */
-export function cardAlertLines(deviceId: number, alerts: readonly WeatherAlertMapDto[], stays: readonly WeatherAlertDeviceMapDto[]): CardAlertLine[] {
-  const mine = new Set(stays.filter((s) => s.GpsDeviceId === deviceId).map((s) => s.WeatherAlertId));
-  return sortAlerts(alerts.filter((a) => mine.has(a.Id))).map((a) => ({ alertId: a.Id, text: `Inside ${alertTitle(a).toLowerCase()}`, color: alertColor(a), storm: isSevereStorm(a) }));
+export function cardAlertLines(deviceId: number, alerts: readonly WeatherAlertMapDto[], stays: readonly WeatherAlertDeviceMapDto[], system: UnitSystem = 'Standard'): CardAlertLine[] {
+  const mine = new Map(stays.filter((s) => s.GpsDeviceId === deviceId).map((s) => [s.WeatherAlertId, s]));
+  const lines = sortAlerts(alerts.filter((a) => mine.has(a.Id))).map((a) => {
+    const stay = mine.get(a.Id)!;
+    const near = isNearby(stay);
+    const title = alertTitle(a).toLowerCase();
+    return { alertId: a.Id, text: near ? `Near ${title} · ${proximityText(stay, system)}` : `Inside ${title}`, color: alertColor(a), storm: isSevereStorm(a), nearby: near };
+  });
+  // sortAlerts is stable, so storms stay first; inside before nearby within each of the two groups.
+  return [...lines.filter((l) => l.storm), ...lines.filter((l) => !l.storm)].sort((a, b) => Number(b.storm) - Number(a.storm) || Number(a.nearby) - Number(b.nearby));
 }
