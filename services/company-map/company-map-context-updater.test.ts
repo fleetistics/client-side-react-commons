@@ -15,6 +15,9 @@ import {
 } from './company-map-context-updater';
 import type { CompanyMapItem } from './company-map-context';
 
+/** The server writes dates as Unix seconds. */
+const sec = (iso: string): number => Date.parse(iso) / 1000;
+
 const user = (Id: number, extra: Partial<MapUserDto> = {}): MapUserDto => ({ Id, DisplayName: `User ${Id}`, StatusId: MapUserStatus.Active, ...extra });
 const device = (Id: number, extra: Partial<MapDeviceDto> = {}): MapDeviceDto => ({ Id, SerialNumber: `SN${Id}`, StatusId: MapDeviceStatus.Active, ...extra });
 const state = (GpsDeviceId: number, extra: Partial<CompanyMapDeviceStateDto> = {}): CompanyMapDeviceStateDto => ({
@@ -192,7 +195,7 @@ describe('buildCompanyMapUsers', () => {
 
 describe('weather alerts in the delta', () => {
   const alert = (Id: number, extra: Partial<WeatherAlertMapDto> = {}): WeatherAlertMapDto => ({ Id, ProviderId: 1, EventKindId: 2, LevelId: 2, SeverityId: 2, IsMarine: false, AreaVersion: 1, HasArea: true, ...extra });
-  const stay = (Id: number, WeatherAlertId: number, GpsDeviceId = 10): WeatherAlertDeviceMapDto => ({ Id, WeatherAlertId, GpsDeviceId, EnteredDate: '2026-12-18T10:00:00Z' });
+  const stay = (Id: number, WeatherAlertId: number, GpsDeviceId = 10): WeatherAlertDeviceMapDto => ({ Id, WeatherAlertId, GpsDeviceId, EnteredDate: sec('2026-12-18T10:00:00Z') });
 
   it('stores alerts and stays and flags the change', () => {
     const context = createEmptyCompanyMapContext();
@@ -230,12 +233,26 @@ describe('weather alerts in the delta', () => {
 
   it('the same stay row turns from nearby to inside when it comes again', () => {
     const context = createEmptyCompanyMapContext();
-    applyCompanyMapDelta(context, delta({ WeatherAlerts: [alert(1)], WeatherAlertDevices: [{ ...stay(100, 1), ProximityId: 2, InsideEnteredDate: null, DistanceM: 5000, IsApproaching: true }] }));
+    applyCompanyMapDelta(context, delta({ WeatherAlerts: [alert(1)], WeatherAlertDevices: [{ ...stay(100, 1), ProximityId: 2, InsideEnteredDate: undefined, DistanceM: 5000, IsApproaching: true }] }));
     expect(context.WeatherAlertDevices.get(100)?.DistanceM).toBe(5000);
-    const flags = applyCompanyMapDelta(context, delta({ WeatherAlertDevices: [{ ...stay(100, 1), ProximityId: 1, InsideEnteredDate: '2026-12-18T11:00:00Z', DistanceM: null, IsApproaching: false }] }));
+    const flags = applyCompanyMapDelta(context, delta({ WeatherAlertDevices: [{ ...stay(100, 1), ProximityId: 1, InsideEnteredDate: sec('2026-12-18T11:00:00Z'), DistanceM: null, IsApproaching: false }] }));
     expect(flags.alerts).toBe(true);
     expect(context.WeatherAlertDevices.size).toBe(1);
     expect(context.WeatherAlertDevices.get(100)).toMatchObject({ ProximityId: 1, DistanceM: null });
+  });
+
+  it('an alert id the client never saw (it ended before the first answer) is removed without a fuss', () => {
+    // The server drops an alert as soon as its end passes, even if the feeder has not ended it, so a removal can name an id this client never held.
+    const context = createEmptyCompanyMapContext();
+    applyCompanyMapDelta(context, delta({ WeatherAlerts: [alert(1)], WeatherAlertDevices: [stay(100, 1)] }));
+    const flags = applyCompanyMapDelta(context, delta({ RemovedWeatherAlertIds: [999], RemovedWeatherAlertDeviceIds: [888] }));
+    expect(flags.alerts).toBeFalsy();
+    expect(context.WeatherAlerts.size).toBe(1);
+    expect(context.WeatherAlertDevices.size).toBe(1);
+    // And the alert it did hold goes, with its stay, when its end passes.
+    applyCompanyMapDelta(context, delta({ RemovedWeatherAlertIds: [1] }));
+    expect(context.WeatherAlerts.size).toBe(0);
+    expect(context.WeatherAlertDevices.size).toBe(0);
   });
 
   it('removing a stay that is not there changes nothing', () => {

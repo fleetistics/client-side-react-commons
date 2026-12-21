@@ -5,6 +5,9 @@ import type { MapIconConfig } from '@/client-side.Commons/dataLayer/model/map-ic
 import { MapIconConfigService, type MapIconConfigTransport } from '@/client-side.Commons/services/map-icons/mapIconConfigService';
 import { CompanyMapContextService, type CompanyMapTransportResult } from './companyMapContextService';
 
+/** The server writes dates as Unix seconds. */
+const sec = (iso: string): number => Date.parse(iso) / 1000;
+
 // A fake app: visible or hidden at will. It must be installed before the service is first used, because the service
 // subscribes to it once.
 class FakeAppState implements IAppStateContext {
@@ -314,7 +317,7 @@ describe('weather alerts', () => {
   });
 
   it('publishes alerts and stays, notifies only the alerts group, and keeps identity when nothing changed', async () => {
-    next(full(1000, { WeatherAlerts: [alertRow], WeatherAlertDevices: [{ Id: 100, WeatherAlertId: 1, GpsDeviceId: 10, EnteredDate: '2026-12-18T10:00:00Z' }] }));
+    next(full(1000, { WeatherAlerts: [alertRow], WeatherAlertDevices: [{ Id: 100, WeatherAlertId: 1, GpsDeviceId: 10, EnteredDate: sec('2026-12-18T10:00:00Z') }] }));
     CompanyMapContextService.Start();
     await jest.advanceTimersByTimeAsync(0);
     expect(CompanyMapContextService.WeatherAlertsSnapshot.map((a) => a.Id)).toEqual([1]);

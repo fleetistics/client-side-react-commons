@@ -9,11 +9,12 @@ export type WeatherAlertAreas = GeoJSON.FeatureCollection<GeoJSON.Polygon | GeoJ
 export type WeatherAlertDetailsDevice = {
   Id?: number;
   GpsDeviceId: number;
-  EnteredDate: string;
-  LeftDate?: string | null;
+  /** Dates are Unix seconds, a null is left out (see WeatherAlertMapDto). */
+  EnteredDate: number;
+  LeftDate?: number;
   /** As on the map context stays; for a stay that has left they describe how it was at the end. A missing `ProximityId` means inside. */
   ProximityId?: number;
-  InsideEnteredDate?: string | null;
+  InsideEnteredDate?: number;
   DistanceM?: number | null;
   IsApproaching?: boolean;
 };
@@ -38,12 +39,13 @@ export type WeatherAlertDetails = {
   DescriptionFr?: string | null;
   InstructionsFr?: string | null;
   AreaDescription?: string | null;
-  EffectiveDate?: string | null;
-  OnsetDate?: string | null;
-  EndDate?: string | null;
-  ExpirationDate?: string | null;
+  EffectiveDate?: number;
+  OnsetDate?: number;
+  StartDate?: number;
+  EndDate?: number;
+  ExpirationDate?: number;
   /** Set once the alert ended or was cancelled. */
-  EndedDate?: string | null;
+  EndedDate?: number;
   AreaVersion: number;
   Devices: WeatherAlertDetailsDevice[];
 };
@@ -53,4 +55,13 @@ export type WeatherAlertRefs = {
   Kinds: { Id: number; Name: string; ToolTip?: string | null; MapIconKindId?: number | null }[];
   Levels: { Id: number; Name: string; Color: string }[];
   Severities: { Id: number; Name: string; Color?: string | null }[];
+};
+
+/** GET /api/weather-alerts/status: is the feeder keeping the alerts up to date? Times are Unix seconds, left out when unknown. An empty table answers Stale with both reasons. */
+export type WeatherAlertStatus = {
+  LifecycleLastSuccess?: number;
+  OpenWeatherInboxNewest?: number;
+  Stale: boolean;
+  /** `LifecycleStale`, `OpenWeatherInboxStale`. */
+  StaleReasons: string[];
 };

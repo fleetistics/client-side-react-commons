@@ -1,9 +1,12 @@
 import type { WeatherAlertDeviceMapDto, WeatherAlertMapDto } from '@/client-side.Commons/dataLayer/model/company-map/company-map-context';
-import { setAlertRefs, kindName, levelColor, levelName, cardAlertLines, alertColor, alertTimeText, alertTitle, areasKey, ALERT_KIND, ALERT_LEVEL, isSevereStorm, sortAlerts, STORM_COLOR, stormRingDevices, vehicleChips, distanceAwayText, isNearby, orderStays, proximityText, stayCountText, visibleAlerts, alertListRows, alertRowLimit, ALERT_PAGE_SIZE } from './weather-alerts';
+import { setAlertRefs, kindName, levelColor, levelName, cardAlertLines, alertColor, alertTimeText, alertTitle, areasKey, ALERT_KIND, ALERT_LEVEL, isSevereStorm, sortAlerts, STORM_COLOR, stormRingDevices, vehicleChips, distanceAwayText, isNearby, orderStays, proximityText, stayCountText, visibleAlerts, alertRowLimit, ALERT_PAGE_SIZE, unixMs, clockTimeText, alertStartSec, isUpcoming, fleetAlerts, alertInViewport, mapTabAlerts, drawableAlerts, levelChipOn, groupAlerts, areaCountText, staleReasonsText, DEFAULT_LEVEL_CHIPS } from './weather-alerts';
+
+/** The server writes dates as Unix seconds. */
+const sec = (iso: string): number => Date.parse(iso) / 1000;
 
 const alert = (Id: number, extra: Partial<WeatherAlertMapDto> = {}): WeatherAlertMapDto => ({ Id, ProviderId: 1, EventKindId: ALERT_KIND.Heat, LevelId: ALERT_LEVEL.Advisory, SeverityId: 3, IsMarine: false, AreaVersion: 1, HasArea: true, ...extra });
-const stay = (Id: number, WeatherAlertId: number, GpsDeviceId: number): WeatherAlertDeviceMapDto => ({ Id, WeatherAlertId, GpsDeviceId, EnteredDate: '2026-12-18T10:00:00Z' });
-const near = (Id: number, WeatherAlertId: number, GpsDeviceId: number, DistanceM: number | null, IsApproaching = false): WeatherAlertDeviceMapDto => ({ ...stay(Id, WeatherAlertId, GpsDeviceId), ProximityId: 2, InsideEnteredDate: null, DistanceM, IsApproaching });
+const stay = (Id: number, WeatherAlertId: number, GpsDeviceId: number): WeatherAlertDeviceMapDto => ({ Id, WeatherAlertId, GpsDeviceId, EnteredDate: sec('2026-12-18T10:00:00Z') });
+const near = (Id: number, WeatherAlertId: number, GpsDeviceId: number, DistanceM: number | null, IsApproaching = false): WeatherAlertDeviceMapDto => ({ ...stay(Id, WeatherAlertId, GpsDeviceId), ProximityId: 2, InsideEnteredDate: undefined, DistanceM, IsApproaching });
 
 describe('severe storm', () => {
   it('is a tornado or severe thunderstorm at warning level or above', () => {
@@ -43,10 +46,10 @@ describe('visibleAlerts', () => {
 describe('sortAlerts', () => {
   it('storms first, then level, then the soonest end, then id', () => {
     const a = [
-      alert(1, { LevelId: ALERT_LEVEL.Advisory, EndDate: '2026-12-18T20:00:00Z' }),
-      alert(2, { LevelId: ALERT_LEVEL.Warning, EndDate: '2026-12-19T20:00:00Z' }),
+      alert(1, { LevelId: ALERT_LEVEL.Advisory, EndDate: sec('2026-12-18T20:00:00Z') }),
+      alert(2, { LevelId: ALERT_LEVEL.Warning, EndDate: sec('2026-12-19T20:00:00Z') }),
       alert(3, { EventKindId: ALERT_KIND.Tornado, LevelId: ALERT_LEVEL.Warning }),
-      alert(4, { LevelId: ALERT_LEVEL.Warning, EndDate: '2026-12-18T22:00:00Z' }),
+      alert(4, { LevelId: ALERT_LEVEL.Warning, EndDate: sec('2026-12-18T22:00:00Z') }),
     ];
     expect(sortAlerts(a).map((x) => x.Id)).toEqual([3, 4, 2, 1]);
   });
@@ -55,13 +58,13 @@ describe('sortAlerts', () => {
 describe('alertTimeText', () => {
   const now = Date.parse('2026-12-18T12:00:00Z');
   it('in effect with an end', () => {
-    expect(alertTimeText({ OnsetDate: '2026-12-18T10:00:00Z', EndDate: '2026-12-19T00:00:00Z' }, now, 'UTC')).toBe('In effect · until Sat 12:00 AM');
+    expect(alertTimeText({ OnsetDate: sec('2026-12-18T10:00:00Z'), EndDate: sec('2026-12-19T00:00:00Z') }, now, 'UTC')).toBe('In effect · until Sat 12:00 AM');
   });
   it('starts later', () => {
-    expect(alertTimeText({ OnsetDate: '2026-12-18T18:00:00Z' }, now, 'UTC')).toBe('Starts Fri 6:00 PM');
+    expect(alertTimeText({ OnsetDate: sec('2026-12-18T18:00:00Z') }, now, 'UTC')).toBe('Starts Fri 6:00 PM');
   });
   it('falls back to the effective date and the expiration', () => {
-    expect(alertTimeText({ EffectiveDate: '2026-12-18T10:00:00Z', ExpirationDate: '2026-12-18T15:00:00Z' }, now, 'UTC')).toBe('In effect · until Fri 3:00 PM');
+    expect(alertTimeText({ EffectiveDate: sec('2026-12-18T10:00:00Z'), ExpirationDate: sec('2026-12-18T15:00:00Z') }, now, 'UTC')).toBe('In effect · until Fri 3:00 PM');
   });
 });
 
@@ -149,22 +152,129 @@ describe('inside and nearby', () => {
   });
 });
 
-describe('alert list paging and scope', () => {
+describe('alert list paging', () => {
   const al = (id: number) => ({ Id: id, LevelId: 3 } as never);
-  const st = (alertId: number, device: number) => ({ Id: alertId * 10 + device, WeatherAlertId: alertId, GpsDeviceId: device } as never);
-  it('keeps the alerts of the shown vehicles first, in both scopes', () => {
-    const alerts = [al(1), al(2), al(3), al(4)];
-    const stays = [st(3, 7), st(4, 7), st(2, 99)];
-    const vehicles = new Set([7]);
-    expect(alertListRows(alerts, stays, vehicles, 'mine')).toEqual({ rows: [al(3), al(4)], mineCount: 2 });
-    expect(alertListRows(alerts, stays, vehicles, 'all').rows.map((a) => a.Id)).toEqual([3, 4, 1, 2]);
-    expect(alertListRows(alerts, [], vehicles, 'mine')).toEqual({ rows: [], mineCount: 0 });
-  });
   it('limits to whole pages but never hides the selected alert', () => {
     const rows = Array.from({ length: 3040 }, (_, i) => al(i + 1));
     expect(alertRowLimit(1, rows, undefined)).toBe(ALERT_PAGE_SIZE);
     expect(alertRowLimit(2, rows, 5)).toBe(2 * ALERT_PAGE_SIZE);
     expect(alertRowLimit(1, rows, 1200)).toBe(1200);
     expect(alertRowLimit(1, rows, 99999)).toBe(ALERT_PAGE_SIZE);
+  });
+});
+
+// The server writes every DateTime as an integer count of Unix SECONDS and leaves a null out. Each date the client reads has a test with seconds; read as ISO or as
+// milliseconds each of these would give "Invalid Date" or a day in January 1970.
+describe('dates are Unix seconds', () => {
+  const NOW = Date.parse('2026-12-18T12:00:00Z');
+  const T = (iso: string) => Date.parse(iso) / 1000;
+  it('unixMs converts seconds and treats an absent date as absent', () => {
+    expect(unixMs(T('2026-12-18T12:00:00Z'))).toBe(NOW);
+    expect(unixMs(undefined)).toBeUndefined();
+    expect(unixMs(null)).toBeUndefined();
+  });
+  it('EndDate: sorts by the soonest end and is written in the end text', () => {
+    const early = alert(1, { LevelId: ALERT_LEVEL.Warning, EndDate: T('2026-12-18T20:00:00Z') });
+    const late = alert(2, { LevelId: ALERT_LEVEL.Warning, EndDate: T('2026-12-19T20:00:00Z') });
+    expect(sortAlerts([late, early]).map((a) => a.Id)).toEqual([1, 2]);
+    expect(alertTimeText({ EndDate: T('2026-12-19T00:00:00Z') }, NOW, 'UTC')).toBe('In effect · until Sat 12:00 AM');
+  });
+  it('ExpirationDate: stands in for a missing EndDate', () => {
+    expect(alertTimeText({ ExpirationDate: T('2026-12-18T15:00:00Z') }, NOW, 'UTC')).toBe('In effect · until Fri 3:00 PM');
+    const a = alert(1, { LevelId: ALERT_LEVEL.Warning, ExpirationDate: T('2026-12-18T14:00:00Z') });
+    const b = alert(2, { LevelId: ALERT_LEVEL.Warning, EndDate: T('2026-12-18T13:00:00Z') });
+    expect(sortAlerts([a, b]).map((x) => x.Id)).toEqual([2, 1]);
+  });
+  it('StartDate, OnsetDate and EffectiveDate: the first present one says when it starts', () => {
+    const start = T('2026-12-18T18:00:00Z');
+    expect(alertStartSec({ StartDate: start, OnsetDate: 1, EffectiveDate: 2 })).toBe(start);
+    expect(alertStartSec({ OnsetDate: start, EffectiveDate: 2 })).toBe(start);
+    expect(alertStartSec({ EffectiveDate: start })).toBe(start);
+    expect(alertTimeText({ StartDate: start }, NOW, 'UTC')).toBe('Starts Fri 6:00 PM');
+    expect(alertTimeText({ OnsetDate: start }, NOW, 'UTC')).toBe('Starts Fri 6:00 PM');
+    expect(alertTimeText({ EffectiveDate: start }, NOW, 'UTC')).toBe('Starts Fri 6:00 PM');
+    expect(alertTimeText({ EffectiveDate: T('2026-12-18T10:00:00Z') }, NOW, 'UTC')).toBe('In effect');
+  });
+  it('LeftDate: the clock time of a stay that left', () => {
+    expect(clockTimeText(T('2026-12-18T11:30:00Z'), 'UTC')).toBe('11:30 AM');
+  });
+});
+
+describe('upcoming alerts', () => {
+  const NOW = Date.parse('2026-12-18T12:00:00Z');
+  const sec = (iso: string) => Date.parse(iso) / 1000;
+  it('is more than 5 minutes ahead of now, and re-evaluated with the clock', () => {
+    const a = alert(1, { StartDate: sec('2026-12-18T12:06:00Z') });
+    expect(isUpcoming(a, NOW)).toBe(true);
+    expect(isUpcoming(a, NOW + 90_000)).toBe(false);
+    expect(isUpcoming(alert(2, { StartDate: sec('2026-12-18T12:05:00Z') }), NOW)).toBe(false);
+    expect(isUpcoming(alert(3, {}), NOW)).toBe(false);
+  });
+  it('is not a storm ring, not a card line, not in My fleet and not in the Free list', () => {
+    const storm = alert(1, { EventKindId: ALERT_KIND.Tornado, LevelId: ALERT_LEVEL.Warning, StartDate: sec('2026-12-19T06:00:00Z') });
+    const stays = [stay(100, 1, 7)];
+    expect(stormRingDevices([storm], stays, NOW)).toEqual({ inside: [], nearby: [] });
+    expect(stormRingDevices([{ ...storm, StartDate: sec('2026-12-18T11:00:00Z') }], stays, NOW)).toEqual({ inside: [7], nearby: [] });
+    expect(cardAlertLines(7, [storm], stays, 'Standard', NOW)).toEqual([]);
+    expect(fleetAlerts([storm], stays, NOW)).toEqual([]);
+    expect(visibleAlerts([storm], stays, { view: 'free', selection: { kind: 'device', id: 7 }, alertsOn: true, marineOn: true, nowMs: NOW })).toEqual([]);
+  });
+});
+
+describe('alert list views', () => {
+  const NOW = Date.parse('2026-12-18T12:00:00Z');
+  const sec = (iso: string) => Date.parse(iso) / 1000;
+  const view = { west: -100, south: 30, east: -90, north: 40 };
+  const box = (id: number, level: number, extra: Partial<WeatherAlertMapDto> = {}) => alert(id, { LevelId: level, BboxMinLon: -95, BboxMinLat: 35, BboxMaxLon: -94, BboxMaxLat: 36, ...extra });
+
+  it('My fleet keeps the alerts with a stay of the company', () => {
+    const alerts = [box(1, ALERT_LEVEL.Advisory), box(2, ALERT_LEVEL.Warning), box(3, ALERT_LEVEL.Watch)];
+    expect(fleetAlerts(alerts, [stay(10, 1, 7), near(11, 3, 8, 9000)], NOW).map((a) => a.Id)).toEqual([1, 3]);
+  });
+  it('the viewport test uses the box, else the marker point, else leaves the alert out', () => {
+    expect(alertInViewport(box(1, 2), view)).toBe(true);
+    expect(alertInViewport(box(1, 2, { BboxMinLon: -80, BboxMaxLon: -70 }), view)).toBe(false);
+    expect(alertInViewport(box(1, 2, { BboxMinLon: -105, BboxMaxLon: -99 }), view)).toBe(true);
+    expect(alertInViewport(alert(2, { IconLon: -95, IconLat: 35 }), view)).toBe(true);
+    expect(alertInViewport(alert(3, { IconLon: -50, IconLat: 35 }), view)).toBe(false);
+    expect(alertInViewport(alert(4, {}), view)).toBe(false);
+  });
+  it('On this map follows the level chips, hides upcoming until its chip is on, and needs a viewport', () => {
+    const chips = new Set<string>(DEFAULT_LEVEL_CHIPS);
+    const alerts = [box(1, ALERT_LEVEL.Emergency), box(2, ALERT_LEVEL.Warning), box(3, ALERT_LEVEL.Watch), box(4, ALERT_LEVEL.Advisory), box(5, ALERT_LEVEL.Other), box(6, ALERT_LEVEL.Warning, { StartDate: sec('2026-12-19T00:00:00Z') })];
+    const ids = (f: Parameters<typeof mapTabAlerts>[1]) => mapTabAlerts(alerts, f).map((a) => a.Id);
+    expect(ids({ viewport: view, chips, upcomingOn: false, nowMs: NOW })).toEqual([1, 2, 3]);
+    expect(ids({ viewport: view, chips, upcomingOn: true, nowMs: NOW })).toEqual([1, 2, 3, 6]);
+    expect(ids({ viewport: view, chips: new Set(['advisory', 'other']), upcomingOn: false, nowMs: NOW })).toEqual([4, 5]);
+    expect(ids({ viewport: undefined, chips, upcomingOn: false, nowMs: NOW })).toEqual([]);
+  });
+  it('level chips: Warning covers Emergency, an unknown level counts as Other', () => {
+    expect(levelChipOn(ALERT_LEVEL.Emergency, new Set(['warning']))).toBe(true);
+    expect(levelChipOn(ALERT_LEVEL.Watch, new Set(['warning']))).toBe(false);
+    expect(levelChipOn(99, new Set(['other']))).toBe(true);
+  });
+  it('the map draws the chosen levels plus every alert with a stay, and an upcoming one only with its chip', () => {
+    const chips = new Set<string>(DEFAULT_LEVEL_CHIPS);
+    const alerts = [box(1, ALERT_LEVEL.Warning), box(2, ALERT_LEVEL.Advisory), box(3, ALERT_LEVEL.Advisory), box(4, ALERT_LEVEL.Warning, { StartDate: sec('2026-12-19T00:00:00Z') }), box(5, ALERT_LEVEL.Advisory, { StartDate: sec('2026-12-19T00:00:00Z') })];
+    const stays = [stay(10, 3, 7), stay(11, 5, 7)];
+    expect(drawableAlerts(alerts, stays, chips, false, NOW).map((a) => a.Id)).toEqual([1, 3]);
+    expect(drawableAlerts(alerts, stays, chips, true, NOW).map((a) => a.Id)).toEqual([1, 3, 4]);
+  });
+  it('groups by kind and level: storms first, then level, then the larger group, areas by name', () => {
+    const list = [
+      alert(1, { EventKindId: ALERT_KIND.WinterStorm, LevelId: ALERT_LEVEL.Warning, AreaDescription: 'B County' }),
+      alert(2, { EventKindId: ALERT_KIND.WinterStorm, LevelId: ALERT_LEVEL.Warning, AreaDescription: 'A County' }),
+      alert(3, { EventKindId: ALERT_KIND.Tornado, LevelId: ALERT_LEVEL.Warning, AreaDescription: 'C County' }),
+      alert(4, { EventKindId: ALERT_KIND.Heat, LevelId: ALERT_LEVEL.Watch, AreaDescription: 'D County' }),
+    ];
+    const g = groupAlerts(list);
+    expect(g.map((x) => x.title)).toEqual(['Tornado warning', 'Winter storm warning', 'Heat watch']);
+    expect(g[1].alerts.map((a) => a.Id)).toEqual([2, 1]);
+    expect(areaCountText(214)).toBe('214 areas');
+    expect(areaCountText(1)).toBe('1 area');
+  });
+  it('the stale notice names its reasons', () => {
+    expect(staleReasonsText(['LifecycleStale', 'OpenWeatherInboxStale'])).toContain('OpenWeather');
+    expect(staleReasonsText(['Something'])).toBe('Something');
   });
 });

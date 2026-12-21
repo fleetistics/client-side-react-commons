@@ -91,8 +91,9 @@ export function staysByAlert<T extends { WeatherAlertId: number }>(stays: readon
  * The vehicles that get a ring: `inside` are in a severe storm's area (a thick pulsing red ring), `nearby` are only near one (a thinner, steady orange ring; the
  * server's nearby zone is the 40 km rule). A vehicle inside any storm is not also listed as nearby.
  */
-export function stormRingDevices(alerts: readonly WeatherAlertMapDto[], stays: readonly WeatherAlertDeviceMapDto[]): { inside: number[]; nearby: number[] } {
-  const storms = new Set(alerts.filter(isSevereStorm).map((a) => a.Id));
+export function stormRingDevices(alerts: readonly WeatherAlertMapDto[], stays: readonly WeatherAlertDeviceMapDto[], nowMs: number): { inside: number[]; nearby: number[] } {
+  // An upcoming storm has not started: no ring yet.
+  const storms = new Set(alerts.filter((a) => isSevereStorm(a) && !isUpcoming(a, nowMs)).map((a) => a.Id));
   const inStorm = stays.filter((s) => storms.has(s.WeatherAlertId));
   const inside = new Set(inStorm.filter(isInside).map((s) => s.GpsDeviceId));
   const nearby = new Set(inStorm.filter(isNearby).map((s) => s.GpsDeviceId).filter((id) => !inside.has(id)));
@@ -100,7 +101,7 @@ export function stormRingDevices(alerts: readonly WeatherAlertMapDto[], stays: r
   return { inside: [...inside].sort(asc), nearby: [...nearby].sort(asc) };
 }
 
-export type AlertScope = { view: WeatherView; selection: ForecastSelection | undefined; alertsOn: boolean; marineOn: boolean };
+export type AlertScope = { view: WeatherView; selection: ForecastSelection | undefined; alertsOn: boolean; marineOn: boolean; nowMs: number };
 
 /**
  * The alerts a view shows in the list and draws. Pro: every active alert (marine ones only while the switch is on). Free: only those that touch the picked
@@ -112,43 +113,133 @@ export function visibleAlerts(alerts: readonly WeatherAlertMapDto[], stays: read
     const sel = scope.selection;
     if (sel?.kind !== 'device') return [];
     const mine = new Set(stays.filter((s) => s.GpsDeviceId === sel.id).map((s) => s.WeatherAlertId));
-    return alerts.filter((a) => mine.has(a.Id) && marineOk(a));
+    return alerts.filter((a) => mine.has(a.Id) && marineOk(a) && !isUpcoming(a, scope.nowMs));
   }
   return alerts.filter(marineOk);
 }
 
 /** Storm rows first, then by level (emergency first), then the soonest end, then id. */
 export function sortAlerts(alerts: readonly WeatherAlertMapDto[]): WeatherAlertMapDto[] {
-  const end = (a: WeatherAlertMapDto) => (a.EndDate ?? a.ExpirationDate ? Date.parse((a.EndDate ?? a.ExpirationDate) as string) : Number.MAX_SAFE_INTEGER);
+  const end = (a: WeatherAlertMapDto) => unixMs(a.EndDate ?? a.ExpirationDate) ?? Number.MAX_SAFE_INTEGER;
   return [...alerts].sort((a, b) => Number(isSevereStorm(b)) - Number(isSevereStorm(a)) || a.LevelId - b.LevelId || end(a) - end(b) || a.Id - b.Id);
 }
 
-const dayTime = (iso: string, timeZone?: string) =>
-  new Date(iso).toLocaleString('en-US', { weekday: 'short', hour: 'numeric', minute: '2-digit', timeZone: timeZone || undefined });
+/** The server's dates are Unix seconds (a null is left out). The one place that turns them into the milliseconds `Date` wants. */
+export const unixMs = (sec: number | null | undefined): number | undefined => (typeof sec === 'number' && Number.isFinite(sec) ? sec * 1000 : undefined);
+
+const dayTime = (sec: number, timeZone?: string) =>
+  new Date(sec * 1000).toLocaleString('en-US', { weekday: 'short', hour: 'numeric', minute: '2-digit', timeZone: timeZone || undefined });
+
+/** "11:30 AM" for a stay's LeftDate (Unix seconds). */
+export const clockTimeText = (sec: number, timeZone?: string): string => new Date(sec * 1000).toLocaleTimeString('en-US', { hour: 'numeric', minute: '2-digit', timeZone: timeZone || undefined });
+
+/** When an alert starts (Unix seconds): the server's StartDate, else onset, else effective. */
+export const alertStartSec = (a: Pick<WeatherAlertMapDto, 'StartDate' | 'OnsetDate' | 'EffectiveDate'>): number | undefined => a.StartDate ?? a.OnsetDate ?? a.EffectiveDate;
+
+/** An alert starting more than this after now is upcoming. */
+export const UPCOMING_LEAD_MS = 5 * 60_000;
+/** Upcoming: starts more than 5 minutes ahead of `nowMs`. The caller re-evaluates every minute, so an alert that has started appears without a server push. */
+export const isUpcoming = (a: Pick<WeatherAlertMapDto, 'StartDate' | 'OnsetDate' | 'EffectiveDate'>, nowMs: number): boolean => {
+  const start = unixMs(alertStartSec(a));
+  return start !== undefined && start > nowMs + UPCOMING_LEAD_MS;
+};
 
 /** "In effect · until Fri 6:00 PM", or "Starts Fri 2:00 PM · until Fri 9:00 PM". */
-export function alertTimeText(a: Pick<WeatherAlertMapDto, 'EffectiveDate' | 'OnsetDate' | 'EndDate' | 'ExpirationDate'>, nowMs: number, timeZone?: string): string {
-  const start = a.OnsetDate ?? a.EffectiveDate;
+export function alertTimeText(a: Pick<WeatherAlertMapDto, 'StartDate' | 'EffectiveDate' | 'OnsetDate' | 'EndDate' | 'ExpirationDate'>, nowMs: number, timeZone?: string): string {
+  const start = alertStartSec(a);
   const end = a.EndDate ?? a.ExpirationDate;
   const parts: string[] = [];
-  parts.push(start && Date.parse(start) > nowMs ? `Starts ${dayTime(start, timeZone)}` : 'In effect');
+  parts.push(start !== undefined && start * 1000 > nowMs ? `Starts ${dayTime(start, timeZone)}` : 'In effect');
   if (end) parts.push(`until ${dayTime(end, timeZone)}`);
   return parts.join(' · ');
 }
 
-/** The Pro alert list shows the alerts that reach the company's vehicles, or all of them; a country can have thousands, so the list is paged. */
-export type AlertListScope = 'mine' | 'all';
 export const ALERT_PAGE_SIZE = 50;
 
+/** The level chips of the Pro list and of what the Alerts chip draws. Warning covers Emergency too. Warning and Watch are on by default. */
+export const ALERT_LEVEL_CHIPS = [
+  { key: 'warning', label: 'Warning', levels: [ALERT_LEVEL.Emergency, ALERT_LEVEL.Warning] },
+  { key: 'watch', label: 'Watch', levels: [ALERT_LEVEL.Watch] },
+  { key: 'advisory', label: 'Advisory', levels: [ALERT_LEVEL.Advisory] },
+  { key: 'statement', label: 'Statement', levels: [ALERT_LEVEL.Statement] },
+  { key: 'other', label: 'Other', levels: [ALERT_LEVEL.Other] },
+] as const;
+export type AlertLevelChipKey = (typeof ALERT_LEVEL_CHIPS)[number]['key'];
+export const DEFAULT_LEVEL_CHIPS: readonly AlertLevelChipKey[] = ['warning', 'watch'];
+
+/** Does the alert's level belong to one of the chosen chips? An unknown level id counts as Other. */
+export function levelChipOn(levelId: number, chips: ReadonlySet<string>): boolean {
+  const chip = ALERT_LEVEL_CHIPS.find((c) => (c.levels as readonly number[]).includes(levelId)) ?? ALERT_LEVEL_CHIPS[ALERT_LEVEL_CHIPS.length - 1];
+  return chips.has(chip.key);
+}
+
+/** The ids of the alerts that have at least one open stay (inside or nearby) of the company. */
+const alertsWithStays = (stays: readonly WeatherAlertDeviceMapDto[]): Set<number> => new Set(stays.map((s) => s.WeatherAlertId));
+
+/** "My fleet": the alerts with at least one inside or nearby stay of the company, not upcoming. Order is the caller's (sortAlerts). */
+export function fleetAlerts(alerts: readonly WeatherAlertMapDto[], stays: readonly WeatherAlertDeviceMapDto[], nowMs: number): WeatherAlertMapDto[] {
+  const touched = alertsWithStays(stays);
+  return alerts.filter((a) => touched.has(a.Id) && !isUpcoming(a, nowMs));
+}
+
+export type Viewport = { west: number; south: number; east: number; north: number };
+
+/** Does the alert touch the viewport? Its bounding box when it has one, else its marker point; an alert with neither is not on the map. */
+export function alertInViewport(a: WeatherAlertMapDto, v: Viewport): boolean {
+  if (a.BboxMinLon != null && a.BboxMinLat != null && a.BboxMaxLon != null && a.BboxMaxLat != null) {
+    return a.BboxMaxLon >= v.west && a.BboxMinLon <= v.east && a.BboxMaxLat >= v.south && a.BboxMinLat <= v.north;
+  }
+  if (a.IconLon != null && a.IconLat != null) return a.IconLon >= v.west && a.IconLon <= v.east && a.IconLat >= v.south && a.IconLat <= v.north;
+  return false;
+}
+
+export type MapTabFilter = { viewport: Viewport | undefined; chips: ReadonlySet<string>; upcomingOn: boolean; nowMs: number };
+
 /**
- * The rows of the alert list. `mine` keeps the alerts that have a stay of a vehicle in `vehicleIds` (the vehicles the map shows); `all` keeps every alert with
- * those first, so the thousands of the rest come after what matters. Order inside each group is the caller's (sortAlerts). `mineCount` is for the switch label.
+ * "On this map": the alerts in the viewport whose level chip is on. Upcoming ones are left out unless the Upcoming chip is on, and then they follow the same
+ * level chips. Without a viewport yet nothing is listed.
  */
-export function alertListRows(alerts: readonly WeatherAlertMapDto[], stays: readonly WeatherAlertDeviceMapDto[], vehicleIds: ReadonlySet<number>, scope: AlertListScope): { rows: WeatherAlertMapDto[]; mineCount: number } {
-  const touched = new Set(stays.filter((s) => vehicleIds.has(s.GpsDeviceId)).map((s) => s.WeatherAlertId));
-  const mine = alerts.filter((a) => touched.has(a.Id));
-  if (scope === 'mine') return { rows: mine, mineCount: mine.length };
-  return { rows: [...mine, ...alerts.filter((a) => !touched.has(a.Id))], mineCount: mine.length };
+export function mapTabAlerts(alerts: readonly WeatherAlertMapDto[], f: MapTabFilter): WeatherAlertMapDto[] {
+  const { viewport } = f;
+  if (!viewport) return [];
+  return alerts.filter((a) => levelChipOn(a.LevelId, f.chips) && (f.upcomingOn || !isUpcoming(a, f.nowMs)) && alertInViewport(a, viewport));
+}
+
+/**
+ * What the Alerts chip draws on the Pro map: every alert whose level chip is on, plus every alert that has a stay of the company (whatever the chips say), never an
+ * upcoming one unless the Upcoming chip is on (then it follows the level chips). The input is already marine-filtered.
+ */
+export function drawableAlerts(alerts: readonly WeatherAlertMapDto[], stays: readonly WeatherAlertDeviceMapDto[], chips: ReadonlySet<string>, upcomingOn: boolean, nowMs: number): WeatherAlertMapDto[] {
+  const touched = alertsWithStays(stays);
+  return alerts.filter((a) => {
+    if (isUpcoming(a, nowMs)) return upcomingOn && levelChipOn(a.LevelId, chips);
+    return touched.has(a.Id) || levelChipOn(a.LevelId, chips);
+  });
+}
+
+export type AlertGroup = { key: string; title: string; level: number; storm: boolean; alerts: WeatherAlertMapDto[] };
+
+/** Groups by event kind and level: one row "Winter storm warning · 214 areas". Storm groups first, then level (emergency first), then the larger group. Areas are sorted by name. */
+export function groupAlerts(alerts: readonly WeatherAlertMapDto[]): AlertGroup[] {
+  const groups = new Map<string, AlertGroup>();
+  for (const a of alerts) {
+    const key = `${a.EventKindId}:${a.LevelId}`;
+    const g = groups.get(key);
+    if (g) g.alerts.push(a);
+    else groups.set(key, { key, title: alertTitle(a), level: a.LevelId, storm: isSevereStorm(a), alerts: [a] });
+  }
+  const name = (a: WeatherAlertMapDto) => a.AreaDescription ?? a.Headline ?? '';
+  for (const g of groups.values()) g.alerts.sort((x, y) => name(x).localeCompare(name(y)) || x.Id - y.Id);
+  return [...groups.values()].sort((a, b) => Number(b.storm) - Number(a.storm) || a.level - b.level || b.alerts.length - a.alerts.length || a.title.localeCompare(b.title));
+}
+
+/** "214 areas", "1 area". */
+export const areaCountText = (n: number): string => `${n} ${n === 1 ? 'area' : 'areas'}`;
+
+/** The tooltip of the "Alert data may be outdated" notice. */
+export function staleReasonsText(reasons: readonly string[]): string {
+  const text: Record<string, string> = { LifecycleStale: 'Ended and expired alerts have not been checked recently.', OpenWeatherInboxStale: 'No new alerts have arrived from OpenWeather recently.' };
+  return reasons.map((r) => text[r] ?? r).join(' ');
 }
 
 /** How many rows to render: whole pages, and at least up to the selected alert so a pick made on the map is never hidden. */
@@ -174,9 +265,10 @@ export type CardAlertLine = { alertId: number; text: string; color: string; stor
  * The lines on a vehicle's card (client plan v2, P7): "Inside tornado warning" for each active alert the vehicle is in, and "Near tornado warning · 7 km away · approaching" for
  * each it is only near. Storms first, then inside before nearby.
  */
-export function cardAlertLines(deviceId: number, alerts: readonly WeatherAlertMapDto[], stays: readonly WeatherAlertDeviceMapDto[], system: UnitSystem = 'Standard'): CardAlertLine[] {
+export function cardAlertLines(deviceId: number, alerts: readonly WeatherAlertMapDto[], stays: readonly WeatherAlertDeviceMapDto[], system: UnitSystem = 'Standard', nowMs: number = Date.now()): CardAlertLine[] {
   const mine = new Map(stays.filter((s) => s.GpsDeviceId === deviceId).map((s) => [s.WeatherAlertId, s]));
-  const lines = sortAlerts(alerts.filter((a) => mine.has(a.Id))).map((a) => {
+  // An upcoming alert has not started: the vehicle is not "inside" or "near" it yet.
+  const lines = sortAlerts(alerts.filter((a) => mine.has(a.Id) && !isUpcoming(a, nowMs))).map((a) => {
     const stay = mine.get(a.Id)!;
     const near = isNearby(stay);
     const title = alertTitle(a).toLowerCase();

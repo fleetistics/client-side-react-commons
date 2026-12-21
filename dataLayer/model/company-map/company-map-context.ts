@@ -45,7 +45,10 @@ export type CompanyMapContextDelta = Omit<GeneratedDelta, 'DbLastUpdate' | 'User
 /** The request also says whether alerts come along and whether marine ones do. Both omitted means yes. */
 export type CompanyMapContextRequestWithAlerts = CompanyMapContextRequest & { IncludeWeatherAlerts?: boolean; IncludeMarine?: boolean };
 
-/** A light alert row. Dates are ISO strings (the server's DateTime); the description and instructions load on demand. */
+/**
+ * A light alert row; the description and instructions load on demand. Dates are Unix SECONDS (the server writes every DateTime as an integer count of seconds and
+ * leaves a null out), never ISO strings: `new Date(x)` would read them as milliseconds. Convert with `unixMs` (weather-alerts.ts).
+ */
 export type WeatherAlertMapDto = {
   Id: number;
   ProviderId: number;
@@ -58,10 +61,12 @@ export type WeatherAlertMapDto = {
   IsMarine: boolean;
   Headline?: string | null;
   AreaDescription?: string | null;
-  EffectiveDate?: string | null;
-  OnsetDate?: string | null;
-  EndDate?: string | null;
-  ExpirationDate?: string | null;
+  EffectiveDate?: number;
+  OnsetDate?: number;
+  /** When it starts: coalesce(OnsetDate, EffectiveDate, FirstSentDate). An alert more than 5 minutes ahead of now is upcoming. */
+  StartDate?: number;
+  EndDate?: number;
+  ExpirationDate?: number;
   IconLat?: number | null;
   IconLon?: number | null;
   BboxMinLon?: number | null;
@@ -81,12 +86,12 @@ export type WeatherAlertDeviceMapDto = {
   Id: number;
   WeatherAlertId: number;
   GpsDeviceId: number;
-  /** When the vehicle was first found in reach (inside or nearby). */
-  EnteredDate: string;
+  /** When the vehicle was first found in reach (inside or nearby), Unix seconds. */
+  EnteredDate: number;
   /** 1 inside, 2 nearby. */
   ProximityId?: number;
   /** When the vehicle was first found inside; null while it has only been nearby. */
-  InsideEnteredDate?: string | null;
+  InsideEnteredDate?: number;
   /** While nearby: metres from the vehicle to the area, about 1 km accurate; null while inside. */
   DistanceM?: number | null;
   /** While nearby: the distance is falling. False while inside. */

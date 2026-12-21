@@ -1,6 +1,6 @@
 import { apiSlice } from '@/client-side.Commons/dataLayer/core/apiSlice';
 import { APP_CONFIG } from '@/client-side.Impl/config/app-config';
-import type { WeatherAlertAreas, WeatherAlertDetails, WeatherAlertRefs } from '@/client-side.Commons/dataLayer/model/map-weather/weather-alerts';
+import type { WeatherAlertAreas, WeatherAlertDetails, WeatherAlertRefs, WeatherAlertStatus } from '@/client-side.Commons/dataLayer/model/map-weather/weather-alerts';
 
 // Alert shapes and details (server plan S5):
 //   GET /api/weather-alerts/areas            200 GeoJSON FeatureCollection of every active alert's simplified outline (properties `id`, `areaVersion`); ETag, gzip.
@@ -9,6 +9,7 @@ import type { WeatherAlertAreas, WeatherAlertDetails, WeatherAlertRefs } from '@
 //   GET /api/weather-alerts/refs             200 WeatherAlertRefs: kinds, levels (with colours), severities. ETag; asked once, kept for a day.
 //   GET /api/weather-alerts/{id}/area?v=     200 the full outline of one alert (a GeoJSON Feature); immutable per version, so it can be cached for a year.
 //   GET /api/weather-alerts/{id}             200 WeatherAlertDetails: description and instructions, times, and the caller's company's vehicles in it.
+//   GET /api/weather-alerts/status           200 WeatherAlertStatus: is the feeder up to date (server cache 30 s); the portal asks every 60 s while the Pro alerts are on.
 //   403/410 as the company map. All three need a signed-in user of an active company.
 const base = APP_CONFIG.BASE_API_URL + 'weather-alerts';
 
@@ -27,6 +28,10 @@ export const weatherAlertsApi = apiSlice.injectEndpoints({
       query: ({ id, version }) => ({ url: `${base}/${id}/area`, params: { v: version } }),
       keepUnusedDataFor: 300,
     }),
+    getWeatherAlertStatus: builder.query<WeatherAlertStatus, void>({
+      query: () => ({ url: `${base}/status` }),
+      keepUnusedDataFor: 120,
+    }),
     getWeatherAlertDetails: builder.query<WeatherAlertDetails, number>({
       query: (id) => ({ url: `${base}/${id}` }),
       keepUnusedDataFor: 120,
@@ -34,4 +39,4 @@ export const weatherAlertsApi = apiSlice.injectEndpoints({
   }),
 });
 
-export const { useGetWeatherAlertRefsQuery, useGetWeatherAlertAreasQuery, useGetWeatherAlertAreaQuery, useGetWeatherAlertDetailsQuery } = weatherAlertsApi;
+export const { useGetWeatherAlertRefsQuery, useGetWeatherAlertAreasQuery, useGetWeatherAlertAreaQuery, useGetWeatherAlertDetailsQuery, useGetWeatherAlertStatusQuery } = weatherAlertsApi;
