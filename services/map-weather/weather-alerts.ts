@@ -259,7 +259,7 @@ export function vehicleChips<T>(ordered: readonly T[]): { shown: T[]; more: numb
 /** The alerts whose shape the client needs: ids and versions the context reports, to know when to fetch `areas` again. */
 export const areasKey = (alerts: readonly WeatherAlertMapDto[]): string => alerts.filter((a) => a.HasArea).map((a) => `${a.Id}:${a.AreaVersion}`).sort().join(',');
 
-export type CardAlertLine = { alertId: number; text: string; color: string; storm: boolean; nearby: boolean };
+export type CardAlertLine = { alertId: number; text: string; color: string; storm: boolean; nearby: boolean; eventKindId: number; levelId: number };
 
 /**
  * The lines on a vehicle's card (client plan v2, P7): "Inside tornado warning" for each active alert the vehicle is in, and "Near tornado warning · 7 km away · approaching" for
@@ -272,8 +272,59 @@ export function cardAlertLines(deviceId: number, alerts: readonly WeatherAlertMa
     const stay = mine.get(a.Id)!;
     const near = isNearby(stay);
     const title = alertTitle(a).toLowerCase();
-    return { alertId: a.Id, text: near ? `Near ${title} · ${proximityText(stay, system)}` : `Inside ${title}`, color: alertColor(a), storm: isSevereStorm(a), nearby: near };
+    return { alertId: a.Id, text: near ? `Near ${title} · ${proximityText(stay, system)}` : `Inside ${title}`, color: alertColor(a), storm: isSevereStorm(a), nearby: near, eventKindId: a.EventKindId, levelId: a.LevelId };
   });
   // sortAlerts is stable, so storms stay first; inside before nearby within each of the two groups.
   return [...lines.filter((l) => l.storm), ...lines.filter((l) => !l.storm)].sort((a, b) => Number(b.storm) - Number(a.storm) || Number(a.nearby) - Number(b.nearby));
+}
+
+/** At most this many alerts without a stay of the company get an icon marker in one view (the rest keep the round marker). */
+export const ICON_MARKER_CAP = 500;
+
+/**
+ * Which of the DRAWN alerts get an icon marker (icon plan section 3.3). The level chips decide what is drawn at all; this decides how: the others of the drawn alerts
+ * keep the round marker in the level colour, so a chip that is on never loses its markers.
+ *   1. An alert with a stay of the company (inside or nearby) always, at any level.
+ *   2. Otherwise any level (the chips already limited what is drawn), only when its marker point is inside the viewport (all of them while the viewport is not known), by
+ *      level (Emergency first) and then start, and no more than the cap together with those of rule 1 in view: a crowded map keeps its stay alerts and the most serious of
+ *      the rest, so the lower levels are the ones that stay round when the cap is hit.
+ *   3. A Test alert gets no icon marker unless it has a stay.
+ * An upcoming alert follows the same rules (it is only drawn when its chip is on) and is dimmed by the layer, not here.
+ */
+export function iconMarkerIds(drawn: readonly WeatherAlertMapDto[], stays: readonly WeatherAlertDeviceMapDto[], viewport: Viewport | undefined, cap: number = ICON_MARKER_CAP): Set<number> {
+  const touched = alertsWithStays(stays);
+  const inView = (a: WeatherAlertMapDto): boolean => {
+    if (!viewport) return true;
+    const at = a.IconLon != null && a.IconLat != null ? [a.IconLon, a.IconLat] : a.BboxMinLon != null && a.BboxMaxLon != null && a.BboxMinLat != null && a.BboxMaxLat != null ? [(a.BboxMinLon + a.BboxMaxLon) / 2, (a.BboxMinLat + a.BboxMaxLat) / 2] : undefined;
+    return !!at && at[0] >= viewport.west && at[0] <= viewport.east && at[1] >= viewport.south && at[1] <= viewport.north;
+  };
+  const ids = new Set<number>();
+  let used = 0;
+  for (const a of drawn) {
+    if (touched.has(a.Id)) {
+      ids.add(a.Id);
+      if (inView(a)) used++;
+    }
+  }
+  const rest = drawn
+    .filter((a) => !touched.has(a.Id) && a.EventKindId !== ALERT_KIND.Test && inView(a))
+    .sort((a, b) => a.LevelId - b.LevelId || (alertStartSec(a) ?? 0) - (alertStartSec(b) ?? 0) || a.Id - b.Id);
+  for (const a of rest.slice(0, Math.max(0, cap - used))) ids.add(a.Id);
+  return ids;
+}
+
+export type AlertLegendRow = { levelId: number; name: string; color: string };
+
+/**
+ * The legend of the drawn alerts: one row per LEVEL present (the outline colour and the level name, never one per kind), in level order, and whether a "Starts later"
+ * row is needed for upcoming ones.
+ */
+export function alertLegend(drawn: readonly WeatherAlertMapDto[], nowMs: number): { rows: AlertLegendRow[]; startsLater: boolean } {
+  const levels = new Set<number>();
+  let startsLater = false;
+  for (const a of drawn) {
+    if (isUpcoming(a, nowMs)) startsLater = true;
+    else levels.add(a.LevelId);
+  }
+  return { rows: [...levels].sort((a, b) => a - b).map((id) => ({ levelId: id, name: levelName(id), color: levelColor(id) })), startsLater };
 }

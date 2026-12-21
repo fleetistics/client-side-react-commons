@@ -68,3 +68,25 @@ export function mapIconAlertKindsOf(warningFlags: number | undefined): string[] 
   if (warningFlags & WARNING_LOW_BATTERY) out.push(MapIconAlertKind.LowBattery);
   return out;
 }
+
+/** What `weatherIconKeys` needs of the server's refs (GET /api/weather-alerts/refs). */
+export type WeatherIconRefs = {
+  Kinds: readonly { Id: number; MapIconKindKey?: string | null }[];
+  Levels: readonly { Id: number; MapIconStateKey?: string | null }[];
+};
+
+/**
+ * What to look up for a weather alert's marker: category `weather`, the key of the alert's kind and the key of its level (the state). Either is null
+ * when the refs are not loaded yet, or the server has no icon kind or state for it; the resolver then uses the level or category rows, and finds nothing
+ * at all while the pack or the seed is missing (the caller then draws the round marker).
+ */
+export function weatherIconKeys(
+  alert: { EventKindId: number; LevelId: number },
+  refs: WeatherIconRefs | undefined,
+): { category: typeof MapIconCategoryKey.Weather; kind: string | null; state: string | null } {
+  return {
+    category: MapIconCategoryKey.Weather,
+    kind: refs?.Kinds.find((k) => k.Id === alert.EventKindId)?.MapIconKindKey || null,
+    state: refs?.Levels.find((l) => l.Id === alert.LevelId)?.MapIconStateKey || null,
+  };
+}

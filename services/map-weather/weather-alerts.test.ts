@@ -1,5 +1,5 @@
 import type { WeatherAlertDeviceMapDto, WeatherAlertMapDto } from '@/client-side.Commons/dataLayer/model/company-map/company-map-context';
-import { setAlertRefs, kindName, levelColor, levelName, cardAlertLines, alertColor, alertTimeText, alertTitle, areasKey, ALERT_KIND, ALERT_LEVEL, isSevereStorm, sortAlerts, STORM_COLOR, stormRingDevices, vehicleChips, distanceAwayText, isNearby, orderStays, proximityText, stayCountText, visibleAlerts, alertRowLimit, ALERT_PAGE_SIZE, unixMs, clockTimeText, alertStartSec, isUpcoming, fleetAlerts, alertInViewport, mapTabAlerts, drawableAlerts, levelChipOn, groupAlerts, areaCountText, staleReasonsText, DEFAULT_LEVEL_CHIPS } from './weather-alerts';
+import { setAlertRefs, kindName, levelColor, levelName, cardAlertLines, alertColor, alertTimeText, alertTitle, areasKey, ALERT_KIND, ALERT_LEVEL, isSevereStorm, sortAlerts, STORM_COLOR, stormRingDevices, vehicleChips, distanceAwayText, isNearby, orderStays, proximityText, stayCountText, visibleAlerts, alertRowLimit, ALERT_PAGE_SIZE, unixMs, clockTimeText, alertStartSec, isUpcoming, fleetAlerts, alertInViewport, mapTabAlerts, drawableAlerts, levelChipOn, groupAlerts, areaCountText, staleReasonsText, DEFAULT_LEVEL_CHIPS, iconMarkerIds, alertLegend, ICON_MARKER_CAP } from './weather-alerts';
 
 /** The server writes dates as Unix seconds. */
 const sec = (iso: string): number => Date.parse(iso) / 1000;
@@ -276,5 +276,99 @@ describe('alert list views', () => {
   it('the stale notice names its reasons', () => {
     expect(staleReasonsText(['LifecycleStale', 'OpenWeatherInboxStale'])).toContain('OpenWeather');
     expect(staleReasonsText(['Something'])).toBe('Something');
+  });
+});
+
+describe('which drawn alerts get an icon marker', () => {
+  const view = { west: -110, south: 30, east: -90, north: 45 };
+  const at = (Id: number, LevelId: number, lon = -100, lat = 40, extra: Partial<WeatherAlertMapDto> = {}) => alert(Id, { LevelId, IconLon: lon, IconLat: lat, ...extra });
+
+  it('gives an alert with a stay of the company an icon at any level, in view or not', () => {
+    const a = [at(1, ALERT_LEVEL.Advisory), at(2, ALERT_LEVEL.Statement, 10, 10), at(3, ALERT_LEVEL.Advisory, 10, 10)];
+    // Alert 2 and 3 are out of view; only the one with no stay is left without an icon.
+    expect([...iconMarkerIds(a, [stay(1, 1, 10), stay(2, 2, 10)], view)].sort()).toEqual([1, 2]);
+  });
+  it('otherwise any level in view: Advisory, Statement and Other get icons too while the cap allows', () => {
+    const a = [1, 2, 3, 4, 5, 6].map((lv) => at(lv, lv));
+    expect([...iconMarkerIds(a, [], view)].sort()).toEqual([1, 2, 3, 4, 5, 6]);
+  });
+  it('only inside the view; every one of them while the view is not known yet', () => {
+    const a = [at(1, ALERT_LEVEL.Warning), at(2, ALERT_LEVEL.Warning, 20, 40)];
+    expect([...iconMarkerIds(a, [], view)]).toEqual([1]);
+    expect([...iconMarkerIds(a, [], undefined)].sort()).toEqual([1, 2]);
+  });
+  it('uses the centre of the bounding box for an alert without an icon point', () => {
+    const boxed = alert(1, { LevelId: ALERT_LEVEL.Warning, BboxMinLon: -101, BboxMaxLon: -99, BboxMinLat: 39, BboxMaxLat: 41 });
+    expect(iconMarkerIds([boxed], [], view).has(1)).toBe(true);
+    expect(iconMarkerIds([alert(2, { LevelId: ALERT_LEVEL.Warning })], [], view).size).toBe(0);
+  });
+  it('caps the ones without a stay at the cap (counting those with a stay), the most serious first, then the earliest start; the lower levels stay round', () => {
+    expect(ICON_MARKER_CAP).toBe(500);
+    // 800 alerts: 400 Watch (ids 1..400) and 400 Warning (ids 401..800); StartDate repeats every 400.
+    const many = Array.from({ length: 800 }, (_, i) => at(i + 1, i < 400 ? ALERT_LEVEL.Watch : ALERT_LEVEL.Warning, -100, 40, { StartDate: 1_000_000 + (i % 400) }));
+    const ids = iconMarkerIds(many, [], view);
+    expect(ids.size).toBe(ICON_MARKER_CAP);
+    // All 400 warnings are in, and 100 of the 400 watches: the ones that started first (ids 1..100).
+    for (let i = 401; i <= 800; i++) expect(ids.has(i)).toBe(true);
+    for (let i = 1; i <= 100; i++) expect(ids.has(i)).toBe(true);
+    expect(ids.has(101)).toBe(false);
+    // Ten stay alerts in view take ten of the slots, and are always in.
+    const stays = Array.from({ length: 10 }, (_, i) => stay(i + 1, 1000 + i, 10));
+    const withStays = [...many, ...stays.map((s) => at(s.WeatherAlertId, ALERT_LEVEL.Advisory))];
+    const out = iconMarkerIds(withStays, stays, view);
+    expect(out.size).toBe(ICON_MARKER_CAP);
+    for (let i = 1000; i < 1010; i++) expect(out.has(i)).toBe(true);
+  });
+  it('gives every alert an icon when the view holds fewer than the cap (383 drawn, as seen over North America)', () => {
+    const drawn = Array.from({ length: 383 }, (_, i) => at(i + 1, 1 + (i % 6)));
+    expect(iconMarkerIds(drawn, [], view).size).toBe(383);
+  });
+  it('gives a Test alert an icon only when it has a stay', () => {
+    const test = at(1, ALERT_LEVEL.Warning, -100, 40, { EventKindId: ALERT_KIND.Test });
+    expect(iconMarkerIds([test], [], view).size).toBe(0);
+    expect(iconMarkerIds([test], [stay(1, 1, 10)], view).has(1)).toBe(true);
+  });
+});
+
+describe('the legend of the drawn alerts', () => {
+  const now = Date.now();
+  const sec = (h: number) => Math.floor(now / 1000 + h * 3600);
+  beforeEach(() => setAlertRefs(undefined));
+  it('has one row per level present, in level order, never one per kind, and a Starts later row only for upcoming ones', () => {
+    const drawn = [alert(1, { LevelId: ALERT_LEVEL.Watch, EventKindId: ALERT_KIND.Wind }), alert(2, { LevelId: ALERT_LEVEL.Warning, EventKindId: ALERT_KIND.Tornado }), alert(3, { LevelId: ALERT_LEVEL.Warning, EventKindId: ALERT_KIND.Flood })];
+    const l = alertLegend(drawn, now);
+    expect(l.rows.map((r) => r.levelId)).toEqual([ALERT_LEVEL.Warning, ALERT_LEVEL.Watch]);
+    expect(l.rows[0]).toEqual({ levelId: ALERT_LEVEL.Warning, name: levelName(ALERT_LEVEL.Warning), color: levelColor(ALERT_LEVEL.Warning) });
+    expect(l.startsLater).toBe(false);
+    const later = alertLegend([...drawn, alert(4, { LevelId: ALERT_LEVEL.Advisory, StartDate: sec(5) })], now);
+    expect(later.startsLater).toBe(true);
+    // An upcoming alert adds the Starts later row, not a row of its own level.
+    expect(later.rows.map((r) => r.levelId)).toEqual([ALERT_LEVEL.Warning, ALERT_LEVEL.Watch]);
+  });
+});
+
+describe('the card line carries the kind and level for its icon', () => {
+  it('names the event kind and level of each line', () => {
+    const lines = cardAlertLines(10, [alert(1, { EventKindId: ALERT_KIND.Flood, LevelId: ALERT_LEVEL.Watch })], [stay(1, 1, 10)]);
+    expect(lines[0]).toMatchObject({ eventKindId: ALERT_KIND.Flood, levelId: ALERT_LEVEL.Watch });
+  });
+});
+
+describe('the icon cap with thousands of alerts', () => {
+  const view = { west: -110, south: 30, east: -90, north: 45 };
+  it('holds at the cap (500) with 3040 alerts of all levels, keeps the most serious, and lets stay alerts win at any level', () => {
+    const all = Array.from({ length: 3040 }, (_, i) => alert(i + 1, { LevelId: 1 + (i % 6), IconLon: -100, IconLat: 40, StartDate: 1_000_000 + i }));
+    const stays = [stay(1, 6, 10), stay(2, 12, 10)]; // ids 6 and 12 are level Other
+    const ids = iconMarkerIds(all, stays, view);
+    expect(ids.size).toBe(ICON_MARKER_CAP);
+    expect(ids.has(6) && ids.has(12)).toBe(true);
+    const levels = new Map(all.map((a) => [a.Id, a.LevelId]));
+    const withoutStays = [...ids].filter((id) => id !== 6 && id !== 12);
+    // 498 slots are left, and 507 Emergency alerts exist: every other icon is an Emergency one, and no Advisory or lower one got in.
+    expect(withoutStays.every((id) => levels.get(id) === ALERT_LEVEL.Emergency)).toBe(true);
+  });
+  it('gives the lower levels the slots a quiet view leaves over', () => {
+    const few = [alert(1, { LevelId: ALERT_LEVEL.Warning, IconLon: -100, IconLat: 40 }), alert(2, { LevelId: ALERT_LEVEL.Advisory, IconLon: -100, IconLat: 40, StartDate: 5 }), alert(3, { LevelId: ALERT_LEVEL.Advisory, IconLon: -100, IconLat: 40, StartDate: 3 })];
+    expect([...iconMarkerIds(few, [], view, 2)]).toEqual([1, 3]);
   });
 });

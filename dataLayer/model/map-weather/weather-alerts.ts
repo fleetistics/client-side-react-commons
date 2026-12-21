@@ -52,8 +52,10 @@ export type WeatherAlertDetails = {
 
 /** GET /api/weather-alerts/refs: the names and colours the server holds (ETag, long cache). */
 export type WeatherAlertRefs = {
-  Kinds: { Id: number; Name: string; ToolTip?: string | null; MapIconKindId?: number | null }[];
-  Levels: { Id: number; Name: string; Color: string }[];
+  /** `MapIconKindKey` is the key of the map icon kind (category weather); absent while the server has no icon catalog for it. */
+  Kinds: { Id: number; Name: string; ToolTip?: string | null; MapIconKindId?: number | null; MapIconKindKey?: string | null }[];
+  /** `Color` is the OUTLINE colour of the level (drawn on the area); the icon colour is a separate choice of the icon configuration. `MapIconStateKey` is the map icon state of the level. */
+  Levels: { Id: number; Name: string; Color: string; MapIconStateId?: number | null; MapIconStateKey?: string | null }[];
   Severities: { Id: number; Name: string; Color?: string | null }[];
 };
 
