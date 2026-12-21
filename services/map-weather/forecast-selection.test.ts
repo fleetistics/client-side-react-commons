@@ -30,3 +30,18 @@ describe('selectionLabel', () => {
     expect(selectionLabel({ kind: 'device', id: 99 }, items)).toBe('Vehicle');
   });
 });
+
+describe('a picked place', () => {
+  const place = { kind: 'place', lat: 28.54, lon: -81.38, label: 'Orlando, FL' } as const;
+
+  it('drives the forecast in Pro and is ignored in Free', () => {
+    expect(resolveSelection(place, 'pro', items)).toEqual(place);
+    expect(resolveSelection(place, 'free', items)).toEqual({ kind: 'device', id: 3 });
+  });
+
+  it('is labelled with its name, else its coordinates', () => {
+    expect(selectionLabel(place, items)).toBe('Orlando, FL');
+    expect(selectionLabel({ kind: 'place', lat: 28.54, lon: -81.38 }, items)).toBe('28.5400, -81.3800');
+    expect(selectionLabel({ kind: 'place', lat: 1, lon: 2, label: '  ' }, items)).toBe('1.0000, 2.0000');
+  });
+});

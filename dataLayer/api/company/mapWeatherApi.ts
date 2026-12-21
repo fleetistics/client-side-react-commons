@@ -106,6 +106,13 @@ export const mapWeatherApi = apiSlice.injectEndpoints({
       keepUnusedDataFor: 60,
       providesTags: ['MapWeather'],
     }),
+    // The forecast of a place picked in Weather Pro (search result, coordinates, saved place), asked only when it is picked (never while typing, never polled: One Call is
+    // about 1,000 calls a day for the whole platform). The argument is the point rounded to 0.1 degrees (forecast-point.ts), so the same place twice is one entry,
+    // kept 10 minutes like the server's own cache. The Refresh button asks again.
+    getMapWeatherPlaceForecast: builder.query<MapWeatherForecast, { lat: number; lon: number }>({
+      query: ({ lat, lon }) => ({ url: `${base}/forecast`, params: { lat, lon } }),
+      keepUnusedDataFor: 600,
+    }),
     getMapWeatherRoad: builder.query<MapWeatherRoad, string>({
       // The argument is the layer's Vehicles.Url.
       query: (url) => ({ url: resolveWeatherUrl(url) }),
@@ -137,7 +144,7 @@ export const mapWeatherApi = apiSlice.injectEndpoints({
   }),
 });
 
-export const { useGetMapWeatherLayersQuery, useGetMapWeatherRoadQuery, useGetMapWeatherForecastQuery } = mapWeatherApi;
+export const { useGetMapWeatherLayersQuery, useGetMapWeatherRoadQuery, useGetMapWeatherForecastQuery, useGetMapWeatherPlaceForecastQuery } = mapWeatherApi;
 
 /**
  * One field download. Resolves when the decoded numbers are in the field cache (read them with getCachedField(cacheId)); throws the RTK error
