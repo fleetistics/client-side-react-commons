@@ -1,4 +1,4 @@
-import { resolveSelection, selectionLabel } from './forecast-selection';
+import { chosenSelection, resolveSelection, selectionLabel } from './forecast-selection';
 
 const items = [{ Id: 2, Label: 'Truck 2' }, { Id: 1, Label: 'Truck 10' }, { Id: 3, Label: 'Truck 1' }];
 
@@ -43,5 +43,31 @@ describe('a picked place', () => {
     expect(selectionLabel(place, items)).toBe('Orlando, FL');
     expect(selectionLabel({ kind: 'place', lat: 28.54, lon: -81.38 }, items)).toBe('28.5400, -81.3800');
     expect(selectionLabel({ kind: 'place', lat: 1, lon: 2, label: '  ' }, items)).toBe('1.0000, 2.0000');
+  });
+});
+
+describe('chosenSelection: one place for the pin and the forecast', () => {
+  const place = { lat: 28.54, lon: -81.38, label: 'Orlando, FL', zoom: 11 };
+  const truck = { kind: 'device', id: 3 } as const;
+
+  it('follows the place in Pro and returns the user pick when the place is left', () => {
+    expect(chosenSelection(place, truck, 'pro')).toEqual({ kind: 'place', lat: 28.54, lon: -81.38, label: 'Orlando, FL', zoom: 11 });
+    expect(chosenSelection(undefined, truck, 'pro')).toEqual(truck);
+    expect(chosenSelection(undefined, undefined, 'pro')).toBeUndefined();
+  });
+
+  it('ignores the place in Free, where it is only a pin', () => {
+    expect(chosenSelection(place, truck, 'free')).toEqual(truck);
+    expect(chosenSelection(place, undefined, 'free')).toBeUndefined();
+  });
+
+  it('shows the latest place after a trip through Free, because there is only one place', () => {
+    const second = { lat: 48.85, lon: 2.35, label: 'Paris' };
+    // Pro with Orlando, Free with Paris picked (replaces Orlando), Pro again
+    expect(chosenSelection(second, truck, 'pro')).toMatchObject({ kind: 'place', label: 'Paris' });
+  });
+
+  it('never hands a stored place selection on without a place', () => {
+    expect(chosenSelection(undefined, { kind: 'place', lat: 1, lon: 2 }, 'pro')).toBeUndefined();
   });
 });

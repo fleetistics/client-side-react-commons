@@ -22,6 +22,19 @@ export function resolveSelection(chosen: ForecastSelection | undefined, view: We
   return first ? { kind: 'device', id: first.Id } : undefined;
 }
 
+/** A picked place as the forecast's selection. */
+export type PlaceOnMap = { lat: number; lon: number; label?: string; zoom?: number };
+
+/**
+ * What the forecast panels are asked to show before the usual fallbacks: the picked place in Weather Pro, else the user's own pick (a vehicle or All assets). There is ONE
+ * picked place (the one the pin shows), so the pin and the forecast cannot disagree: the forecast follows the place, and leaving the place (it becomes undefined) gives the pick
+ * back by itself. Free keeps its vehicle; a place there is only a pin.
+ */
+export function chosenSelection(place: PlaceOnMap | undefined, chosen: ForecastSelection | undefined, view: WeatherView): ForecastSelection | undefined {
+  if (place && view === 'pro') return { kind: 'place', lat: place.lat, lon: place.lon, label: place.label, zoom: place.zoom };
+  return chosen?.kind === 'place' ? undefined : chosen;
+}
+
 /** The label of a selection for the sub-line and the pickers. */
 export function selectionLabel(selection: ForecastSelection, items: readonly Pickable[], fallbackCentre = false): string {
   if (selection.kind === 'all') return fallbackCentre ? 'Map centre' : 'All assets';
