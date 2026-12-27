@@ -60,7 +60,7 @@ export type {
 export type InvoiceStatusFilter = 'all' | 'draft' | 'open' | 'partial' | 'past-due' | 'paid' | 'void' | 'closed' | 'unpaid';
 export type InvoiceKind = 'one-time' | 'monthly';
 export type InvoiceSort = 'date' | 'due' | 'amount' | 'customer';
-export type GetInvoicesArg = { search?: string; status?: InvoiceStatusFilter; buyerCompanyId?: number; archived?: boolean; jobsOnly?: boolean; kind?: InvoiceKind; sort: InvoiceSort; descending: boolean; page: number; pageSize: number };
+export type GetInvoicesArg = { search?: string; status?: InvoiceStatusFilter; buyerCompanyId?: number; archived?: boolean; jobsOnly?: boolean; kind?: InvoiceKind; month?: string; sort: InvoiceSort; descending: boolean; page: number; pageSize: number };
 type Keyed = { key: string };
 
 export const invoicesApi = apiSlice.injectEndpoints({
@@ -74,13 +74,15 @@ export const invoicesApi = apiSlice.injectEndpoints({
     // status `unpaid` = issued with a balance; `buyerCompanyId` = one account only;
     // `jobsOnly` = invoices of jobs, the summary included.
     getInvoices: builder.query<InvoiceListDto, GetInvoicesArg>({
-      query: ({ search, status, buyerCompanyId, archived, jobsOnly, kind, sort, descending, page, pageSize }) => {
+      query: ({ search, status, buyerCompanyId, archived, jobsOnly, kind, month, sort, descending, page, pageSize }) => {
         const params: Record<string, string | number | boolean> = { sort, descending, page, pageSize };
         const text = search?.trim();
         if (text) params.search = text;
         if (status && status !== 'all') params.status = status;
         if (buyerCompanyId) params.buyerCompanyId = buyerCompanyId;
         if (archived) params.archived = true;
+        // "yyyy-MM": the invoices issued in that month.
+        if (month) params.month = `${month}-01`;
         if (jobsOnly) params.jobsOnly = true;
         if (kind) params.kind = kind;
         return { url: base, params };
