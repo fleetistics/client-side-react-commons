@@ -38,7 +38,7 @@ const params = ({ from, to, search, sort, descending }: ReportFilterArgs) => ({
 export const reportsApi = apiSlice.injectEndpoints({
   endpoints: (builder) => ({
     getReport: builder.query<ReportTable, ReportFilterArgs & { page: number }>({
-      query: (args) => ({ url: `${base}/${args.report}`, params: { ...params(args), page: args.page } }),
+      query: (args) => ({ url: `${base}/${args.report}`, params: { ...params(args), page: args.page }, timeout: LONG_TIMEOUT_MS }),
       extraOptions: once,
     }),
     // Every matching row (at most 2,000), for print.
