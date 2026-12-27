@@ -8,6 +8,7 @@ import type { WorkOrderImportResultDto } from '@/client-side.Commons/dataLayer/o
 import type { WorkOrderImportRowDto } from '@/client-side.Commons/dataLayer/open-api/models/WorkOrderImportRowDto';
 import type { WorkOrderPageDto } from '@/client-side.Commons/dataLayer/open-api/models/WorkOrderPageDto';
 import type { WorkOrderPatchDto } from '@/client-side.Commons/dataLayer/open-api/models/WorkOrderPatchDto';
+import type { WorkOrderPhotoDto } from '@/client-side.Commons/dataLayer/open-api/models/WorkOrderPhotoDto';
 import type { WorkOrderRowDto } from '@/client-side.Commons/dataLayer/open-api/models/WorkOrderRowDto';
 import type { WorkOrderSummaryDto } from '@/client-side.Commons/dataLayer/open-api/models/WorkOrderSummaryDto';
 
@@ -15,13 +16,26 @@ import type { WorkOrderSummaryDto } from '@/client-side.Commons/dataLayer/open-a
 // Errors are ProblemDetails (code in brackets):
 //   400 ValidationFailed (errors.<field>), AssetNotFound, AssetSold (errors.AssetId), AssigneeNotMember (errors.AssigneeUserId);
 //   404 WorkOrderNotFound, AssetNotFound (the asset facts); 409 WorkOrderChanged (someone else saved since the Version was read). 401 is handled by the shared API layer.
+// Photos: 400 PhotoRejected (errors.File), 404 PhotoNotFound / PhotoFileMissing, 409 TooManyPhotos, 503 PhotoStorageUnavailable.
 // Every write reloads lists, counts, orders and asset facts, also after an error: the request may still have been saved.
 const base = APP_CONFIG.BASE_API_URL + 'fleet/work-orders';
 
-export type { WorkOrderAssetDto, WorkOrderCreateDto, WorkOrderDto, WorkOrderImportResultDto, WorkOrderImportRowDto, WorkOrderPageDto, WorkOrderPatchDto, WorkOrderRowDto, WorkOrderSummaryDto };
+export type { WorkOrderAssetDto, WorkOrderCreateDto, WorkOrderDto, WorkOrderImportResultDto, WorkOrderImportRowDto, WorkOrderPageDto, WorkOrderPatchDto, WorkOrderPhotoDto, WorkOrderRowDto, WorkOrderSummaryDto };
 
 export type WorkOrderSort = 'number' | 'asset' | 'title' | 'priority' | 'assignee' | 'source' | 'due' | 'status';
 export type WorkOrderFilter = { search?: string; statusId?: number; sort: WorkOrderSort; descending: boolean };
+
+/** A picture becomes an object URL, so no image bytes go into the store; an error body stays the server's readable ProblemDetails. */
+async function pictureUrlOrProblem(response: Response): Promise<unknown> {
+  if (response.ok) return URL.createObjectURL(await response.blob());
+  const text = await response.text();
+  if (!text) return null;
+  try {
+    return JSON.parse(text);
+  } catch {
+    return text;
+  }
+}
 
 export const workOrdersApi = apiSlice.injectEndpoints({
   endpoints: (builder) => ({
@@ -65,10 +79,40 @@ export const workOrdersApi = apiSlice.injectEndpoints({
       query: ({ rows, key }) => ({ url: `${base}/import`, method: 'POST', body: { Rows: rows }, headers: { 'Idempotency-Key': key } }),
       invalidatesTags: ['WorkOrders'],
     }),
+    // 201: one picture (PNG, JPG or WebP, at most 10 MB). [Idempotent]. The order's Version does not change.
+    addWorkOrderPhoto: builder.mutation<WorkOrderPhotoDto, { orderId: number; file: File; key: string }>({
+      query: ({ orderId, file, key }) => {
+        const body = new FormData();
+        body.append('File', file);
+        return { url: `${base}/${orderId}/photos`, method: 'POST', body, headers: { 'Idempotency-Key': key } };
+      },
+      invalidatesTags: ['WorkOrders'],
+    }),
+    // 204.
+    removeWorkOrderPhoto: builder.mutation<void, { orderId: number; photoId: number }>({
+      query: ({ orderId, photoId }) => ({ url: `${base}/${orderId}/photos/${photoId}`, method: 'DELETE' }),
+      invalidatesTags: ['WorkOrders'],
+    }),
+    // 200: the stored JPEG, as an object URL that lives as long as something shows it. It has no tag: a stored photo never changes.
+    getWorkOrderPhoto: builder.query<string, { orderId: number; photoId: number }>({
+      query: ({ orderId, photoId }) => ({ url: `${base}/${orderId}/photos/${photoId}`, responseHandler: pictureUrlOrProblem }),
+      keepUnusedDataFor: 0,
+      async onCacheEntryAdded(_arg, { cacheDataLoaded, cacheEntryRemoved, getCacheEntry }) {
+        try {
+          await cacheDataLoaded;
+        } catch {
+          return;
+        }
+        const url = getCacheEntry().data;
+        await cacheEntryRemoved;
+        if (url) URL.revokeObjectURL(url);
+      },
+    }),
   }),
 });
 
 export const {
   useGetWorkOrdersQuery, useGetWorkOrderSummaryQuery, useLazyExportWorkOrdersQuery, useGetWorkOrderQuery, useGetWorkOrderAssetQuery,
   useCreateWorkOrderMutation, usePatchWorkOrderMutation, useImportWorkOrdersMutation,
+  useAddWorkOrderPhotoMutation, useRemoveWorkOrderPhotoMutation, useGetWorkOrderPhotoQuery,
 } = workOrdersApi;
