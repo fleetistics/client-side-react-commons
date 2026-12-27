@@ -52,7 +52,7 @@ export type {
 /** The list filters the server accepts (`all` is sent as no parameter). */
 export type InvoiceStatusFilter = 'all' | 'draft' | 'open' | 'partial' | 'past-due' | 'paid' | 'void' | 'closed' | 'unpaid';
 export type InvoiceSort = 'date' | 'due' | 'amount' | 'customer';
-export type GetInvoicesArg = { search?: string; status?: InvoiceStatusFilter; buyerCompanyId?: number; archived?: boolean; sort: InvoiceSort; descending: boolean; page: number; pageSize: number };
+export type GetInvoicesArg = { search?: string; status?: InvoiceStatusFilter; buyerCompanyId?: number; archived?: boolean; jobsOnly?: boolean; sort: InvoiceSort; descending: boolean; page: number; pageSize: number };
 type Keyed = { key: string };
 
 export const invoicesApi = apiSlice.injectEndpoints({
@@ -63,15 +63,17 @@ export const invoicesApi = apiSlice.injectEndpoints({
       providesTags: [SETTINGS_TAG],
     }),
     // 200: one page with the summary of the whole book and `Filtered`, the figures of the rows matching every filter. Search is number or customer; `archived` shows archived invoices too;
-    // status `unpaid` = issued with a balance; `buyerCompanyId` = one account only.
+    // status `unpaid` = issued with a balance; `buyerCompanyId` = one account only;
+    // `jobsOnly` = invoices of jobs, the summary included.
     getInvoices: builder.query<InvoiceListDto, GetInvoicesArg>({
-      query: ({ search, status, buyerCompanyId, archived, sort, descending, page, pageSize }) => {
+      query: ({ search, status, buyerCompanyId, archived, jobsOnly, sort, descending, page, pageSize }) => {
         const params: Record<string, string | number | boolean> = { sort, descending, page, pageSize };
         const text = search?.trim();
         if (text) params.search = text;
         if (status && status !== 'all') params.status = status;
         if (buyerCompanyId) params.buyerCompanyId = buyerCompanyId;
         if (archived) params.archived = true;
+        if (jobsOnly) params.jobsOnly = true;
         return { url: base, params };
       },
       providesTags: [LIST_TAG],
@@ -89,17 +91,17 @@ export const invoicesApi = apiSlice.injectEndpoints({
     // 200: the saved draft with its new Version. 404 / 409 InvoiceChanged, InvoiceStatusChanged mean stale.
     updateInvoice: builder.mutation<InvoiceDto, { id: number; body: InvoicePutDto }>({
       query: ({ id, body }) => ({ url: `${base}/${id}`, method: 'PUT', body }),
-      invalidatesTags: (_result, _error, { id }) => [LIST_TAG, idTag(id)],
+      invalidatesTags: (_result, _error, { id }) => [LIST_TAG, idTag(id), 'Jobs'],
     }),
     // 200: the invoice, now issued (a repeat answers 409 InvoiceStatusChanged).
     issueInvoice: builder.mutation<InvoiceDto, { id: number; body: InvoiceIssueDto }>({
       query: ({ id, body }) => ({ url: `${base}/${id}/issue`, method: 'POST', body }),
-      invalidatesTags: (_result, _error, { id }) => moneyTags(id),
+      invalidatesTags: (_result, _error, { id }) => [...moneyTags(id), 'Jobs' as const],
     }),
     // 200: the invoice, now void, with the reason (a repeat answers 409 InvoiceStatusChanged; 409 InvoiceHasPayments when a valid payment exists).
     voidInvoice: builder.mutation<InvoiceDto, { id: number; body: InvoiceReasonDto }>({
       query: ({ id, body }) => ({ url: `${base}/${id}/void`, method: 'POST', body }),
-      invalidatesTags: (_result, _error, { id }) => moneyTags(id),
+      invalidatesTags: (_result, _error, { id }) => [...moneyTags(id), 'Jobs' as const],
     }),
     // 200: the invoice, now closed (written off), with the reason (a repeat answers 409 InvoiceStatusChanged).
     closeInvoice: builder.mutation<InvoiceDto, { id: number; body: InvoiceReasonDto }>({
@@ -119,7 +121,7 @@ export const invoicesApi = apiSlice.injectEndpoints({
     // 201: a new draft copied from the invoice. [Idempotent]: `key` is a GUID made once per button flow.
     duplicateInvoice: builder.mutation<InvoiceDto, { id: number } & Keyed>({
       query: ({ id, key }) => ({ url: `${base}/${id}/duplicate`, method: 'POST', headers: { 'Idempotency-Key': key } }),
-      invalidatesTags: () => [LIST_TAG],
+      invalidatesTags: () => [LIST_TAG, 'Jobs'],
     }),
     // 201: the invoice of an order's one-time lines (POST /api/billing/orders/{id}/invoice). [Idempotent]: `key` is a GUID made once per confirm dialog.
     // 404 OrderNotFound; 409 OrderStatusChanged, OrderAlreadyInvoiced, OrderNothingToInvoice.

@@ -50,6 +50,8 @@ export type InvoiceDto = {
     SourceKind: string;
     SourceOrderId?: number;
     SourceOrderNumber?: string;
+    JobId?: number;
+    JobNumber?: number;
     BilledMonth?: string;
     IssueDate?: string;
     DueDate?: string;
