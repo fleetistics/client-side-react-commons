@@ -3,6 +3,7 @@
 /* tslint:disable */
 /* eslint-disable */
 import type { JobHistoryDto } from './JobHistoryDto';
+import type { JobInvoiceLinkDto } from './JobInvoiceLinkDto';
 import type { JobLineDto } from './JobLineDto';
 import type { JobQuoteLinkDto } from './JobQuoteLinkDto';
 export type JobDto = {
@@ -28,6 +29,8 @@ export type JobDto = {
     Lines: Array<JobLineDto>;
     History: Array<JobHistoryDto>;
     Quotes: Array<JobQuoteLinkDto>;
+    Invoices: Array<JobInvoiceLinkDto>;
+    CanInvoice?: boolean;
     AllowedSteps: Array<number>;
     CanEdit?: boolean;
     ContactUserId?: number;
