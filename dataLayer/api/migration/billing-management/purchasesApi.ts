@@ -19,12 +19,18 @@ import type { PurchaseInvoiceDto } from '@/client-side.Commons/dataLayer/open-ap
 import type { PurchaseChargeDto } from '@/client-side.Commons/dataLayer/open-api/models/PurchaseChargeDto';
 import type { PurchaseSubscriptionDto } from '@/client-side.Commons/dataLayer/open-api/models/PurchaseSubscriptionDto';
 import type { StatementDto } from '@/client-side.Commons/dataLayer/open-api/models/StatementDto';
+import type { PurchaseAccountDto } from '@/client-side.Commons/dataLayer/open-api/models/PurchaseAccountDto';
+import type { PurchaseAccountPaymentDto } from '@/client-side.Commons/dataLayer/open-api/models/PurchaseAccountPaymentDto';
+import type { PurchaseNextInvoiceDto } from '@/client-side.Commons/dataLayer/open-api/models/PurchaseNextInvoiceDto';
+import type { PurchaseNextLineDto } from '@/client-side.Commons/dataLayer/open-api/models/PurchaseNextLineDto';
+import type { PurchaseOpenInvoiceDto } from '@/client-side.Commons/dataLayer/open-api/models/PurchaseOpenInvoiceDto';
+import type { PurchasePaymentListDto } from '@/client-side.Commons/dataLayer/open-api/models/PurchasePaymentListDto';
 
-// api-server's PurchasesController (/api/billing/purchases): the buyer's view of quotes, orders, invoices, the statement and the subscription (recurring charges). Read only: there are no mutations and no
+// api-server's PurchasesController (/api/billing/purchases): the buyer's view of the account page, quotes, orders, invoices, payments, the statement and the subscription (recurring charges). Read only: there are no mutations and no
 // Idempotency-Key. Any member of the buyer company may call; every route is scoped to the caller's company as the buyer. The DTOs hold what the print view shows, nothing internal.
 // Errors are ProblemDetails (code in brackets):
 //   400 ValidationFailed (list: Status, Source, Sort, Page, PageSize, Search; statement: Month), NoCompany (statement, subscription);
-//   404 QuoteNotFound, OrderNotFound, InvoiceNotFound (also another buyer's document, a draft and a never-issued invoice), SellerNotFound (statement, subscription: the caller is not in that seller's book).
+//   404 QuoteNotFound, OrderNotFound, InvoiceNotFound (also another buyer's document, a draft and a never-issued invoice), SellerNotFound (account, payments, statement, subscription: the caller is not in that seller's book).
 // 401 is handled by the shared API layer.
 const base = APP_CONFIG.BASE_API_URL + 'billing/purchases';
 
@@ -39,6 +45,7 @@ const CHARGES_TAG = { type: 'Invoices', id: 'CHARGES' } as const;
 
 export type {
   PurchaseSellerDto, PurchaseContextDto, PurchaseLineDto, PurchaseQuoteListItemDto, PurchaseQuoteSummaryDto, PurchaseQuoteListDto, PurchaseQuoteDto, PurchaseOrderListItemDto, PurchaseOrderSummaryDto, PurchaseOrderListDto, PurchaseOrderDto, PurchaseInvoiceListItemDto, PurchaseInvoiceSummaryDto, PurchaseInvoiceListDto, PurchasePaymentDto, PurchaseInvoiceDto, PurchaseChargeDto, PurchaseSubscriptionDto, StatementDto,
+  PurchaseAccountDto, PurchaseAccountPaymentDto, PurchaseNextInvoiceDto, PurchaseNextLineDto, PurchaseOpenInvoiceDto, PurchasePaymentListDto,
 };
 
 /** Statuses the buyer list accepts (`all` is sent as no parameter). Draft is not valid for a buyer. */
@@ -48,6 +55,9 @@ export type PurchaseInvoiceSort = 'date' | 'due' | 'amount' | 'seller';
 export type GetPurchaseInvoicesArg = {
   search?: string; status?: PurchaseInvoiceStatus; sellerCompanyId?: number; source?: PurchaseInvoiceSource; sort: PurchaseInvoiceSort; descending: boolean; page: number; pageSize: number;
 };
+
+// The account page follows payments, invoices, runs, stops and quote signing through the tags those writes already invalidate.
+const ACCOUNT_TAGS = [INVOICES_TAG, STATEMENT_TAG, CHARGES_TAG, QUOTES_TAG];
 
 export const purchasesApi = apiSlice.injectEndpoints({
   endpoints: (builder) => ({
@@ -105,6 +115,16 @@ export const purchasesApi = apiSlice.injectEndpoints({
       },
       providesTags: [STATEMENT_TAG],
     }),
+    // 200: the caller's account with one seller (the oldest when none is given); 404 SellerNotFound.
+    getPurchaseAccount: builder.query<PurchaseAccountDto, number | undefined>({
+      query: (sellerCompanyId) => ({ url: `${base}/account`, params: sellerCompanyId ? { sellerCompanyId } : undefined }),
+      providesTags: ACCOUNT_TAGS,
+    }),
+    // 200: one page of the caller's payments to one seller, newest first. 400 ValidationFailed (Page, PageSize); 404 SellerNotFound.
+    getPurchasePayments: builder.query<PurchasePaymentListDto, { sellerCompanyId: number; page: number; pageSize: number }>({
+      query: (params) => ({ url: `${base}/payments`, params }),
+      providesTags: ACCOUNT_TAGS,
+    }),
     // 200: the caller's recurring charges from one seller (the oldest when none is given); 404 SellerNotFound.
     getPurchaseSubscription: builder.query<PurchaseSubscriptionDto, number | undefined>({
       query: (sellerCompanyId) => ({ url: `${base}/subscription`, params: sellerCompanyId ? { sellerCompanyId } : undefined }),
@@ -116,4 +136,5 @@ export const purchasesApi = apiSlice.injectEndpoints({
 export const {
   useGetPurchaseContextQuery, useGetPurchaseQuotesQuery, useGetPurchaseQuoteQuery, useLazyGetPurchaseQuoteQuery, useGetPurchaseOrdersQuery, useGetPurchaseOrderQuery, useLazyGetPurchaseOrderQuery,
   useGetPurchaseInvoicesQuery, useGetPurchaseInvoiceQuery, useLazyGetPurchaseInvoiceQuery, useGetPurchaseStatementQuery, useGetPurchaseSubscriptionQuery,
+  useGetPurchaseAccountQuery, useGetPurchasePaymentsQuery,
 } = purchasesApi;
