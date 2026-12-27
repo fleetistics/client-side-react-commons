@@ -1,0 +1,18 @@
+/* generated using openapi-typescript-codegen -- do not edit */
+/* istanbul ignore file */
+/* tslint:disable */
+/* eslint-disable */
+export type SupportCaseCreateDto = {
+    ContactName?: string;
+    Email?: string;
+    CcEmail?: string;
+    Phone?: string;
+    BestTimeId?: number;
+    TimeZone?: string;
+    Remark?: string;
+    Title?: string;
+    Description?: string;
+    CategoryId?: number;
+    RequestKey?: string;
+};
+
