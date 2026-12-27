@@ -8,6 +8,7 @@ export type PurchaseQuoteListItemDto = {
     SellerCompanyId: number;
     SellerName: string;
     ShownStatus: string;
+    IsSalesQuote: boolean;
     IssueDate: string;
     ExpiryDate: string;
     Total: number;
