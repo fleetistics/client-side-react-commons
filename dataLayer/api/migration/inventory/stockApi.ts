@@ -21,9 +21,10 @@ import type { UpdateStockItemDto } from '@/client-side.Commons/dataLayer/open-ap
 
 // api-server's StockController (/api/inventory): the stock of the caller's company, for any signed-in user.
 // Errors are ProblemDetails (code in brackets): 400 ValidationFailed (errors.<field>), FileRejected; 404 StockItemNotFound, StockLocationNotFound,
-// FileNotFound, FileMissing; 409 ItemChanged, NotEnoughStock (the message says how many there are), ItemNotAdjustable, StockLeft, PartNumberTaken,
+// FileNotFound, FileMissing; 409 ItemChanged, NotEnoughStock (the message says how many there are), ItemNotAdjustable, StockLeft, UnitsOut (checked out), PartNumberTaken,
 // ProductAlreadyInStock, LocationNameTaken; 503 FileStorageUnavailable. Dates are unix seconds.
-// Ids: type 1 product, 2 service, 3 equipment; file kind 1 picture, 2 specification; movement 1 opening, 2 return, 3 spoilage, 4 out of service, 5 slippage.
+// Ids: type 1 product, 2 service, 3 equipment; file kind 1 picture, 2 specification; movement 1 opening, 2 return, 3 spoilage, 4 out of service, 5 slippage,
+// 6 check-out, 7 check-in.
 const base = APP_CONFIG.BASE_API_URL + 'inventory';
 
 export type {
