@@ -9,7 +9,7 @@ export type SalesPreviewDto = {
     BuyerContactUserId?: number;
     Lines?: Array<SalesLineInDto>;
     PromotionCode?: string;
-    CreditAmount?: number;
+    UseCredit?: boolean;
     TermsVersionId?: number;
     PaymentTermId?: number;
     ShipToAddress?: string;

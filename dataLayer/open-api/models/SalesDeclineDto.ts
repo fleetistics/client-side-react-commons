@@ -3,6 +3,8 @@
 /* tslint:disable */
 /* eslint-disable */
 export type SalesDeclineDto = {
+    RevisionNo?: number;
+    Version?: number;
     Reason?: string;
 };
 
