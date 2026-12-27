@@ -2,7 +2,10 @@ import { apiSlice } from '@/client-side.Commons/dataLayer/core/apiSlice';
 import { APP_CONFIG } from '@/client-side.Impl/config/app-config';
 import type {
   MapWeatherFieldRef,
+  MapWeatherForecast,
+  MapWeatherForecastQuery,
   MapWeatherLayers,
+  MapWeatherRadarFrames,
   MapWeatherRadarLatest,
   MapWeatherRoad,
 } from '@/client-side.Commons/dataLayer/model/map-weather/map-weather';
@@ -17,6 +20,10 @@ import { decodeField, parseFieldRange, readExifText } from '@/client-side.Common
 //     404 the frame does not exist (a future hour not published yet), or the key is not a field layer
 //     400 an hour that is not on the hour or outside the layer's window; 502 the provider failed; 503 the key is not configured
 //   GET /api/map-weather/radar/latest               200 { Time }; 404 when no frame was found in the last 3 hours
+//   GET /api/map-weather/radar/frames               200 MapWeatherRadarFrames (v2, server plan S2); an older server answers 404 and `latest` is used
+//   GET /api/map-weather/forecast?deviceId= | ?company=true | ?lat=&lon=   200 MapWeatherForecast (v2, server plan S3)
+//     404 ForecastDeviceNotFound | NoCompanyLocation; 503 ForecastNotSubscribed (the key's account has no One Call subscription) | WeatherNotConfigured;
+//     400 ForecastRequestInvalid; 403/410 as the company map; 502 the provider failed. The reason code is in the ProblemDetails (getErrorCode).
 //   GET /api/map-weather/radar/{time}/{z}/{x}/{y}.png   read by MapLibre itself (map transformRequest adds the token)
 //   GET /api/map-weather/road                       200 MapWeatherRoad for the devices of the caller's company
 //     403 the caller is not an active user of the company; 410 the company is not an active Account company
@@ -85,6 +92,27 @@ export const mapWeatherApi = apiSlice.injectEndpoints({
       keepUnusedDataFor: 0,
       providesTags: ['MapWeather'],
     }),
+    getMapWeatherRadarFrames: builder.query<MapWeatherRadarFrames, void>({
+      query: () => ({ url: `${base}/radar/frames` }),
+      keepUnusedDataFor: 0,
+      providesTags: ['MapWeather'],
+    }),
+    getMapWeatherForecast: builder.query<MapWeatherForecast, MapWeatherForecastQuery>({
+      query: (place) => ({
+        url: `${base}/forecast`,
+        // The server rounds places to 0.05 degrees and caches them 10 minutes; the portal's own refresh asks again by polling or by the Refresh button.
+        params: 'deviceId' in place ? { deviceId: place.deviceId } : 'company' in place ? { company: true } : { lat: place.lat, lon: place.lon },
+      }),
+      keepUnusedDataFor: 60,
+      providesTags: ['MapWeather'],
+    }),
+    // The forecast of a place picked in Weather Pro (search result, coordinates, saved place), asked only when it is picked (never while typing, never polled: One Call is
+    // about 1,000 calls a day for the whole platform). The argument is the point rounded to 0.1 degrees (forecast-point.ts), so the same place twice is one entry,
+    // kept 10 minutes like the server's own cache. The Refresh button asks again.
+    getMapWeatherPlaceForecast: builder.query<MapWeatherForecast, { lat: number; lon: number }>({
+      query: ({ lat, lon }) => ({ url: `${base}/forecast`, params: { lat, lon } }),
+      keepUnusedDataFor: 600,
+    }),
     getMapWeatherRoad: builder.query<MapWeatherRoad, string>({
       // The argument is the layer's Vehicles.Url.
       query: (url) => ({ url: resolveWeatherUrl(url) }),
@@ -116,7 +144,7 @@ export const mapWeatherApi = apiSlice.injectEndpoints({
   }),
 });
 
-export const { useGetMapWeatherLayersQuery, useGetMapWeatherRoadQuery } = mapWeatherApi;
+export const { useGetMapWeatherLayersQuery, useGetMapWeatherRoadQuery, useGetMapWeatherForecastQuery, useGetMapWeatherPlaceForecastQuery } = mapWeatherApi;
 
 /**
  * One field download. Resolves when the decoded numbers are in the field cache (read them with getCachedField(cacheId)); throws the RTK error
@@ -146,5 +174,22 @@ export function fetchRadarLatest(dispatch: (action: any) => any, latestUrl: stri
   return sharedCall(`radar:${latestUrl}`, async () => {
     const answer = await dispatch(mapWeatherApi.endpoints.getMapWeatherRadarLatest.initiate(latestUrl, { subscribe: false, forceRefetch: true })).unwrap();
     return (answer as MapWeatherRadarLatest).Time;
+  });
+}
+
+/**
+ * The radar's observed frame and its forecast window (v2). A server without `radar/frames` (404) is asked for `latest` instead and answers with no forecast;
+ * a 404 from `latest` too means no radar data at all and is thrown for the caller to read with getErrorStatus.
+ */
+export async function fetchRadarFrames(dispatch: (action: any) => any, latestUrl: string): Promise<MapWeatherRadarFrames> {
+  return sharedCall(`radar-frames:${latestUrl}`, async () => {
+    try {
+      return (await dispatch(mapWeatherApi.endpoints.getMapWeatherRadarFrames.initiate(undefined, { subscribe: false, forceRefetch: true })).unwrap()) as MapWeatherRadarFrames;
+    } catch (error) {
+      const status = (error as { status?: unknown } | undefined)?.status;
+      if (status !== 404) throw error;
+      const answer = await dispatch(mapWeatherApi.endpoints.getMapWeatherRadarLatest.initiate(latestUrl, { subscribe: false, forceRefetch: true })).unwrap();
+      return { LatestObserved: (answer as MapWeatherRadarLatest).Time, StepSeconds: 600 };
+    }
   });
 }

@@ -77,4 +77,9 @@ describe('formatWeatherValue and formatWind', () => {
   it('says Calm below 0.3 m/s', () => {
     expect(formatWind(0.1, 0.1, 'Standard')).toBe('Calm');
   });
+
+  it('cloud cover is a percentage in both systems', () => {
+    expect(formatWeatherValue('cloud-cover', 62.4, 'Standard')).toBe('62 %');
+    expect(formatWeatherValue('cloud-cover', 62.4, 'Metric')).toBe('62 %');
+  });
 });

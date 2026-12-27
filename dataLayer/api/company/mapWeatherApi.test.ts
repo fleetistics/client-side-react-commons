@@ -2,7 +2,7 @@ import { installApiMock, jsonResponse } from '@test-utils';
 import { makeStore } from '@/client-side.Commons/dataLayer/core/store';
 import { getErrorCode, getErrorStatus } from '@/client-side.Commons/dataLayer/core/apiError';
 import { clearFieldCache, getCachedField } from '@/client-side.Commons/services/map-weather/field-cache';
-import { fetchRadarLatest, fetchWeatherField, isWeatherApiUrl, mapWeatherApi, resolveWeatherUrl, setPictureDecoder } from './mapWeatherApi';
+import { fetchRadarFrames, fetchRadarLatest, fetchWeatherField, isWeatherApiUrl, mapWeatherApi, resolveWeatherUrl, setPictureDecoder } from './mapWeatherApi';
 
 const latin1 = (text: string) => Uint8Array.from(text, (c) => c.charCodeAt(0));
 const sleep = (ms: number) => new Promise((r) => setTimeout(r, ms));
@@ -167,5 +167,40 @@ describe('URLs', () => {
     expect(isWeatherApiUrl(resolveWeatherUrl('/api/company/map-context'))).toBe(false);
     // A look-alike on another host.
     expect(isWeatherApiUrl('https://evil.example/api/map-weather/x')).toBe(false);
+  });
+});
+
+describe('fetchRadarFrames (v2)', () => {
+  it('reads the observed frame and the forecast window', async () => {
+    installApiMock({ 'GET /api/map-weather/radar/frames': () => jsonResponse({ LatestObserved: 1_800_000_600, ForecastFrom: 1_800_001_200, ForecastUntil: 1_800_020_000, StepSeconds: 600 }) });
+    const frames = await fetchRadarFrames(makeStore({ autoBatch: false }).dispatch, '/api/map-weather/radar/latest');
+    expect(frames).toEqual({ LatestObserved: 1_800_000_600, ForecastFrom: 1_800_001_200, ForecastUntil: 1_800_020_000, StepSeconds: 600 });
+  });
+
+  it('an older server (404 on frames) falls back to latest, with no forecast', async () => {
+    const { requests } = installApiMock({
+      'GET /api/map-weather/radar/frames': () => jsonResponse({ status: 404 }, 404),
+      'GET /api/map-weather/radar/latest': () => jsonResponse({ Time: 1_800_000_000 }),
+    });
+    const frames = await fetchRadarFrames(makeStore({ autoBatch: false }).dispatch, '/api/map-weather/radar/latest');
+    expect(frames).toEqual({ LatestObserved: 1_800_000_000, StepSeconds: 600 });
+    expect(requests).toHaveLength(2);
+  });
+
+  it('no radar at all (404 on both) throws the 404 for the caller', async () => {
+    installApiMock({
+      'GET /api/map-weather/radar/frames': () => jsonResponse({ status: 404 }, 404),
+      'GET /api/map-weather/radar/latest': () => jsonResponse({ status: 404 }, 404),
+    });
+    let thrown: unknown;
+    await fetchRadarFrames(makeStore({ autoBatch: false }).dispatch, '/api/map-weather/radar/latest').catch((e) => (thrown = e));
+    expect(getErrorStatus(thrown)).toBe(404);
+  });
+
+  it('a 503 on frames is thrown, not hidden by the fallback', async () => {
+    installApiMock({ 'GET /api/map-weather/radar/frames': () => jsonResponse({ status: 503 }, 503) });
+    let thrown: unknown;
+    await fetchRadarFrames(makeStore({ autoBatch: false }).dispatch, '/api/map-weather/radar/latest').catch((e) => (thrown = e));
+    expect(getErrorStatus(thrown)).toBe(503);
   });
 });

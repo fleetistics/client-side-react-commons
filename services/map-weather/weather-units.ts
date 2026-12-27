@@ -42,6 +42,8 @@ export function weatherUnit(quantity: MapWeatherQuantity, system: UnitSystem): W
       return metric ? linear('km/h', KMH_PER_MS, 0, 0) : linear('mph', MPH_PER_MS, 0, 0);
     case 'radar-reflectivity':
       return linear('dBZ', 1, 0, 0);
+    case 'cloud-cover':
+      return linear('%', 1, 0, 0);
   }
 }
 

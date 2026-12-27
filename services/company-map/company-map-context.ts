@@ -2,6 +2,8 @@ import type {
   CompanyMapDeviceStateDto,
   MapDeviceDto,
   MapUserDto,
+  WeatherAlertDeviceMapDto,
+  WeatherAlertMapDto,
 } from '@/client-side.Commons/dataLayer/model/company-map/company-map-context';
 
 /** One marker on the company map: a fleet device, or the phone of a user. Built from entities and the device's map state. */
@@ -51,11 +53,17 @@ export type CompanyMapContext = {
   Devices: Map<number, MapDeviceDto>;
   /** Only states that should be drawn: hidden and invisible ones are removed. */
   States: Map<number, CompanyMapDeviceStateDto>;
+  /** The active weather alerts, by id (v2). */
+  WeatherAlerts: Map<number, WeatherAlertMapDto>;
+  /** The company's vehicles' open stays in alerts, by stay id (v2). */
+  WeatherAlertDevices: Map<number, WeatherAlertDeviceMapDto>;
 };
 
 export type CompanyMapChangeFlags = {
   items: boolean;
   users: boolean;
+  /** Alerts or vehicle stays in alerts changed (v2). */
+  alerts: boolean;
   /** The delta broke the protocol (a member list without its hash, or the reverse): the service asks for a full reload. */
   protocolError: boolean;
 };

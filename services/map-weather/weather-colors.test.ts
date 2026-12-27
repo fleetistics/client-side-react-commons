@@ -117,4 +117,9 @@ describe('niceStep', () => {
     expect(niceStep(1, 5)).toBe(0.2);
     expect(niceStep(60, 5)).toBe(20);
   });
+
+  it('a percentage bar is read in quarters', () => {
+    const ticks = legendTicks([[0, '#000'], [100, '#fff']], 'cloud-cover', 'Standard');
+    expect(ticks.map((t) => t.text)).toEqual(['0 %', '25 %', '50 %', '75 %', '100 %']);
+  });
 });
