@@ -546,6 +546,8 @@ export type { RoadsideDispatchDto } from './models/RoadsideDispatchDto';
 export type { RoadsideEventCreateDto } from './models/RoadsideEventCreateDto';
 export type { RoadsideEventDto } from './models/RoadsideEventDto';
 export type { RoadsideFileDto } from './models/RoadsideFileDto';
+export type { RoadsideLogDto } from './models/RoadsideLogDto';
+export type { RoadsideLogRowDto } from './models/RoadsideLogRowDto';
 export type { RoadsidePositionDto } from './models/RoadsidePositionDto';
 export type { RoadsideResolveDto } from './models/RoadsideResolveDto';
 export type { RoadsideStepDto } from './models/RoadsideStepDto';
