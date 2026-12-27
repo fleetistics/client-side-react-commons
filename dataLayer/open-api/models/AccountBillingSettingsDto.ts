@@ -2,6 +2,7 @@
 /* istanbul ignore file */
 /* tslint:disable */
 /* eslint-disable */
+import type { BuyerContactFieldsDto } from './BuyerContactFieldsDto';
 import type { OrderLookupItemDto } from './OrderLookupItemDto';
 export type AccountBillingSettingsDto = {
     CompanyId: number;
@@ -11,5 +12,6 @@ export type AccountBillingSettingsDto = {
     PaymentTermId: number;
     PaymentTerms: Array<OrderLookupItemDto>;
     Version: number;
+    BillingContact?: BuyerContactFieldsDto;
 };
 
