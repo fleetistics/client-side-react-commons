@@ -15,5 +15,6 @@ export type TermsVersionRowDto = {
     CreationDate: number;
     AuthorName?: string;
     IsCurrent: boolean;
+    OrdersSigned: number;
 };
 
