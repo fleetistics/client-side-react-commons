@@ -253,6 +253,8 @@ export type { JobPaymentPageDto } from './models/JobPaymentPageDto';
 export type { JobPaymentRowDto } from './models/JobPaymentRowDto';
 export type { JobPaymentSummaryDto } from './models/JobPaymentSummaryDto';
 export type { JobPersonDto } from './models/JobPersonDto';
+export type { JobProgressDto } from './models/JobProgressDto';
+export type { JobProgressRowDto } from './models/JobProgressRowDto';
 export type { JobQuoteDto } from './models/JobQuoteDto';
 export type { JobQuoteExpiryDto } from './models/JobQuoteExpiryDto';
 export type { JobQuoteJobDto } from './models/JobQuoteJobDto';
