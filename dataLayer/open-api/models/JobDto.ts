@@ -4,6 +4,7 @@
 /* eslint-disable */
 import type { JobHistoryDto } from './JobHistoryDto';
 import type { JobLineDto } from './JobLineDto';
+import type { JobQuoteLinkDto } from './JobQuoteLinkDto';
 export type JobDto = {
     Id?: number;
     Number?: number;
@@ -26,6 +27,7 @@ export type JobDto = {
     Version?: number;
     Lines: Array<JobLineDto>;
     History: Array<JobHistoryDto>;
+    Quotes: Array<JobQuoteLinkDto>;
     AllowedSteps: Array<number>;
     CanEdit?: boolean;
     ContactUserId?: number;

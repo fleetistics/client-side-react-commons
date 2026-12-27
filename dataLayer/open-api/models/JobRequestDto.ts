@@ -21,6 +21,8 @@ export type JobRequestDto = {
     StatusId?: number;
     JobId?: number;
     JobNumber?: number;
+    QuoteId?: number;
+    QuoteNumber?: string;
     Version?: number;
     History: Array<JobHistoryDto>;
     ContactUserId?: number;
