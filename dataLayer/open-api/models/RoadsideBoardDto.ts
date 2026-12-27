@@ -8,6 +8,8 @@ export type RoadsideBoardDto = {
     ActiveNow?: number;
     Dispatched?: number;
     Events30Days?: number;
+    EventsFrom?: string;
+    EventsTo?: string;
     AverageResponseMinutes?: number;
 };
 
