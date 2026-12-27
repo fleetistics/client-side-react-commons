@@ -21,12 +21,12 @@ export const jobsApi = apiSlice.injectEndpoints({
       query: ({ id, body }) => ({ url: `${base}/${id}`, method: 'PUT', body }),
       extraOptions: once,
       // Also after an error, so that a refusal shows what is there now.
-      invalidatesTags: ['Jobs'],
+      invalidatesTags: ['Jobs', 'JobQuotes'],
     }),
     moveJob: builder.mutation<JobDto, { id: number; body: MoveJobDto }>({
       query: ({ id, body }) => ({ url: `${base}/${id}/step`, method: 'POST', body }),
       extraOptions: once,
-      invalidatesTags: ['Jobs'],
+      invalidatesTags: ['Jobs', 'JobQuotes'],
     }),
   }),
 });

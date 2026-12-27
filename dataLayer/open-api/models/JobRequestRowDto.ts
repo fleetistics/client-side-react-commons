@@ -16,5 +16,7 @@ export type JobRequestRowDto = {
     StatusId?: number;
     JobId?: number;
     JobNumber?: number;
+    QuoteId?: number;
+    QuoteNumber?: string;
 };
 
