@@ -31,6 +31,7 @@ export type JobDto = {
     Quotes: Array<JobQuoteLinkDto>;
     Invoices: Array<JobInvoiceLinkDto>;
     CanInvoice?: boolean;
+    HasWorkOrder?: boolean;
     AllowedSteps: Array<number>;
     CanEdit?: boolean;
     ContactUserId?: number;
