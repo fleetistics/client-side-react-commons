@@ -85,7 +85,8 @@ export const citizenCasesApi = apiSlice.injectEndpoints({
       }),
       getCitizenCase: builder.query<CitizenCaseDto, number>({
         query: (id) => `${cases}/${id}`,
-        providesTags: (_result, _error, id) => [{ type: 'CitizenCases', id }],
+        // With 'Jobs': the case shows its job's step, which changes in the job's window.
+      providesTags: (_result, _error, id) => [{ type: 'CitizenCases', id }, 'Jobs'],
       }),
       // A CSV file of every matching case, read as text with the server's file name; a refusal stays the server's ProblemDetails.
       exportCitizenCases: builder.query<CitizenCsvFile, CitizenCaseFilter>({
