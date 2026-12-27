@@ -11,7 +11,7 @@ import type { CatalogSectionsSaveDto } from '@/client-side.Commons/dataLayer/ope
 import type { CatalogVolumePriceDto } from '@/client-side.Commons/dataLayer/open-api/models/CatalogVolumePriceDto';
 
 // api-server's CatalogController (/api/billing/catalog): the company's products with sections, cost and delivery details. Errors are ProblemDetails (code in brackets):
-// 400 ValidationFailed (errors.<Field>), NoCompany; 404 ProductNotFound; 409 ProductChanged, SkuTaken, SectionsChanged, SectionInUse.
+// 400 ValidationFailed (errors.<Field>); 404 ProductNotFound; 409 ProductChanged, SkuTaken, SectionsChanged, SectionInUse.
 const base = APP_CONFIG.BASE_API_URL + 'billing/catalog';
 
 // The catalog is the Products list with more on it, so both share the tag and refresh each other.
