@@ -46,7 +46,7 @@ export type {
 
 // Every write reloads what it can change elsewhere: the old Billing pages, the discounts and the terms counts. Errors reload too, so a 409 shows the current state.
 const WRITE_TAGS = [
-  'BillingSales', 'BillingDiscounts', 'BillingTerms', { type: 'Quotes', id: 'LIST' }, { type: 'Orders', id: 'LIST' }, { type: 'Invoices', id: 'LIST' }, { type: 'Invoices', id: 'CHARGES' },
+  'BillingSales', 'BillingDiscounts', 'BillingTerms', { type: 'Quotes', id: 'LIST' }, { type: 'Orders', id: 'LIST' }, 'Invoices',
 ] as const;
 const writes = () => [...WRITE_TAGS];
 /** The detail also follows the invoice made from its order. */

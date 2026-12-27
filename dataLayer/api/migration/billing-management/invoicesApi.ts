@@ -16,6 +16,11 @@ import type { InvoiceSettingsDto } from '@/client-side.Commons/dataLayer/open-ap
 import type { InvoiceSummaryDto } from '@/client-side.Commons/dataLayer/open-api/models/InvoiceSummaryDto';
 import type { PaymentCreateDto } from '@/client-side.Commons/dataLayer/open-api/models/PaymentCreateDto';
 import type { RecurringChargeDto } from '@/client-side.Commons/dataLayer/open-api/models/RecurringChargeDto';
+import type { RecurringPreviewDto } from '@/client-side.Commons/dataLayer/open-api/models/RecurringPreviewDto';
+import type { RecurringPreviewInvoiceDto } from '@/client-side.Commons/dataLayer/open-api/models/RecurringPreviewInvoiceDto';
+import type { RecurringPreviewLineDto } from '@/client-side.Commons/dataLayer/open-api/models/RecurringPreviewLineDto';
+import type { RemitToDto } from '@/client-side.Commons/dataLayer/open-api/models/RemitToDto';
+import type { RemitToPutDto } from '@/client-side.Commons/dataLayer/open-api/models/RemitToPutDto';
 import type { RecurringRunDto } from '@/client-side.Commons/dataLayer/open-api/models/RecurringRunDto';
 import type { RecurringRunResultDto } from '@/client-side.Commons/dataLayer/open-api/models/RecurringRunResultDto';
 import type { StatementAgingDto } from '@/client-side.Commons/dataLayer/open-api/models/StatementAgingDto';
@@ -23,13 +28,13 @@ import type { StatementDto } from '@/client-side.Commons/dataLayer/open-api/mode
 import type { StatementLineDto } from '@/client-side.Commons/dataLayer/open-api/models/StatementLineDto';
 
 // api-server's InvoicesController (/api/billing/invoices, plus POST /api/billing/orders/{id}/invoice), RecurringBillingController (/api/billing/recurring, GET /api/billing/orders/{id}/charges)
-// and StatementsController (/api/billing/statements). Any member of the seller company may call; every route is scoped to the caller's company. Version is the stale-edit token (send it back unchanged).
+// StatementsController (/api/billing/statements) and RemitToController (/api/billing/remit-to). Any member of the seller company may call; every route is scoped to the caller's company. Version is the stale-edit token (send it back unchanged).
 // Errors are ProblemDetails (code in brackets):
-//   400 ValidationFailed (errors.<Field>, lines as errors["Lines[i].<Field>"], list: Search, Status, Sort, Page, PageSize; run and statement: Month), IdempotencyKeyMissing / IdempotencyKeyInvalid,
+//   400 ValidationFailed (errors.<Field>, lines as errors["Lines[i].<Field>"], list: Search, Status, Kind, Sort, Page, PageSize; run, preview and statement: Month; remit-to: Payee, Address, Phone, Email, Note), IdempotencyKeyMissing / IdempotencyKeyInvalid,
 //       NoCompany (writes), InvalidBuyer (BuyerCompanyId), InvalidContact (BuyerContactUserId), InvalidProduct (Lines[i].ProductId);
 //   404 InvoiceNotFound, PaymentNotFound, ChargeNotFound, OrderNotFound, AccountNotFound (statement buyer not in the book);
 //   409 InvoiceStatusChanged, InvoiceChanged (stale Version), InvoiceHasPayments, AmountExceedsBalance, PaymentStatusChanged, OrderStatusChanged, OrderAlreadyInvoiced, OrderNothingToInvoice,
-//       ChargeStatusChanged.
+//       ChargeStatusChanged, RemitToChanged (stale Version).
 // 401 is handled by the shared API layer. Every mutation also invalidates on an error (404 and 409 mean stale).
 const base = APP_CONFIG.BASE_API_URL + 'billing/invoices';
 const recurringBase = APP_CONFIG.BASE_API_URL + 'billing/recurring';
@@ -39,6 +44,8 @@ const LIST_TAG = { type: 'Invoices', id: 'LIST' } as const;
 const SETTINGS_TAG = { type: 'Invoices', id: 'SETTINGS' } as const;
 const CHARGES_TAG = { type: 'Invoices', id: 'CHARGES' } as const;
 const STATEMENT_TAG = { type: 'Invoices', id: 'STATEMENT' } as const;
+const PREVIEW_TAG = { type: 'Invoices', id: 'PREVIEW' } as const;
+const REMIT_TAG = { type: 'Invoices', id: 'REMIT' } as const;
 const idTag = (id: number) => ({ type: 'Invoices', id }) as const;
 const ACCOUNTS_TAG = { type: 'CompanyAccounts', id: 'LIST' } as const;
 /** What a mutation that moves a balance or MRR refreshes. */
@@ -46,13 +53,14 @@ const moneyTags = (id: number) => [LIST_TAG, idTag(id), STATEMENT_TAG, ACCOUNTS_
 
 export type {
   InvoiceSettingsDto, InvoiceListItemDto, InvoiceSummaryDto, InvoiceFilteredSummaryDto, InvoiceListDto, InvoiceLineDto, InvoicePaymentDto, InvoiceEventDto, InvoiceDto, InvoiceCreateDto, InvoiceLineInDto, InvoicePutDto,
-  InvoiceIssueDto, InvoiceReasonDto, PaymentCreateDto, RecurringRunDto, RecurringRunResultDto, RecurringChargeDto, StatementDto, StatementLineDto, StatementAgingDto,
+  InvoiceIssueDto, InvoiceReasonDto, PaymentCreateDto, RecurringPreviewDto, RecurringPreviewInvoiceDto, RecurringPreviewLineDto, RemitToDto, RemitToPutDto, RecurringRunDto, RecurringRunResultDto, RecurringChargeDto, StatementDto, StatementLineDto, StatementAgingDto,
 };
 
 /** The list filters the server accepts (`all` is sent as no parameter). */
 export type InvoiceStatusFilter = 'all' | 'draft' | 'open' | 'partial' | 'past-due' | 'paid' | 'void' | 'closed' | 'unpaid';
+export type InvoiceKind = 'one-time' | 'monthly';
 export type InvoiceSort = 'date' | 'due' | 'amount' | 'customer';
-export type GetInvoicesArg = { search?: string; status?: InvoiceStatusFilter; buyerCompanyId?: number; archived?: boolean; jobsOnly?: boolean; sort: InvoiceSort; descending: boolean; page: number; pageSize: number };
+export type GetInvoicesArg = { search?: string; status?: InvoiceStatusFilter; buyerCompanyId?: number; archived?: boolean; jobsOnly?: boolean; kind?: InvoiceKind; sort: InvoiceSort; descending: boolean; page: number; pageSize: number };
 type Keyed = { key: string };
 
 export const invoicesApi = apiSlice.injectEndpoints({
@@ -66,7 +74,7 @@ export const invoicesApi = apiSlice.injectEndpoints({
     // status `unpaid` = issued with a balance; `buyerCompanyId` = one account only;
     // `jobsOnly` = invoices of jobs, the summary included.
     getInvoices: builder.query<InvoiceListDto, GetInvoicesArg>({
-      query: ({ search, status, buyerCompanyId, archived, jobsOnly, sort, descending, page, pageSize }) => {
+      query: ({ search, status, buyerCompanyId, archived, jobsOnly, kind, sort, descending, page, pageSize }) => {
         const params: Record<string, string | number | boolean> = { sort, descending, page, pageSize };
         const text = search?.trim();
         if (text) params.search = text;
@@ -74,6 +82,7 @@ export const invoicesApi = apiSlice.injectEndpoints({
         if (buyerCompanyId) params.buyerCompanyId = buyerCompanyId;
         if (archived) params.archived = true;
         if (jobsOnly) params.jobsOnly = true;
+        if (kind) params.kind = kind;
         return { url: base, params };
       },
       providesTags: [LIST_TAG],
@@ -101,7 +110,7 @@ export const invoicesApi = apiSlice.injectEndpoints({
     // 200: the invoice, now void, with the reason (a repeat answers 409 InvoiceStatusChanged; 409 InvoiceHasPayments when a valid payment exists).
     voidInvoice: builder.mutation<InvoiceDto, { id: number; body: InvoiceReasonDto }>({
       query: ({ id, body }) => ({ url: `${base}/${id}/void`, method: 'POST', body }),
-      invalidatesTags: (_result, _error, { id }) => [...moneyTags(id), 'Jobs' as const],
+      invalidatesTags: (_result, _error, { id }) => [...moneyTags(id), CHARGES_TAG, PREVIEW_TAG, 'BillingSales' as const, 'Jobs' as const],
     }),
     // 200: the invoice, now closed (written off), with the reason (a repeat answers 409 InvoiceStatusChanged).
     closeInvoice: builder.mutation<InvoiceDto, { id: number; body: InvoiceReasonDto }>({
@@ -142,7 +151,22 @@ export const invoicesApi = apiSlice.injectEndpoints({
     // 200: one batch of the month's recurring billing (up to 200 buyers); HasMore says call again. A repeat creates nothing twice.
     runRecurring: builder.mutation<RecurringRunResultDto, RecurringRunDto>({
       query: (body) => ({ url: `${recurringBase}/run`, method: 'POST', body }),
-      invalidatesTags: () => [LIST_TAG, CHARGES_TAG, STATEMENT_TAG, ACCOUNTS_TAG],
+      invalidatesTags: () => [LIST_TAG, CHARGES_TAG, PREVIEW_TAG, STATEMENT_TAG, ACCOUNTS_TAG, 'BillingSales'],
+    }),
+    // 200: what a run of that month (yyyy-MM-dd, any day) would make now, at most 200 buyers. Writes nothing. 400 Month.
+    getRecurringPreview: builder.query<RecurringPreviewDto, string>({
+      query: (month) => ({ url: `${recurringBase}/preview`, params: { month } }),
+      providesTags: [PREVIEW_TAG],
+    }),
+    // 200: the company's remit-to details; Version 0 with empty Payee and Address when none are stored.
+    getRemitTo: builder.query<RemitToDto, void>({
+      query: () => ({ url: `${APP_CONFIG.BASE_API_URL}billing/remit-to` }),
+      providesTags: [REMIT_TAG],
+    }),
+    // 200: saved, with the new Version. 400 field errors; 409 RemitToChanged. Invoices show these details, so they are read again.
+    saveRemitTo: builder.mutation<RemitToDto, RemitToPutDto>({
+      query: (body) => ({ url: `${APP_CONFIG.BASE_API_URL}billing/remit-to`, method: 'PUT', body }),
+      invalidatesTags: ['Invoices'],
     }),
     // 200: the recurring charges of an order (GET /api/billing/orders/{id}/charges); 404 OrderNotFound.
     getOrderCharges: builder.query<RecurringChargeDto[], number>({
@@ -152,12 +176,12 @@ export const invoicesApi = apiSlice.injectEndpoints({
     // 200: the charge, stopped from the current month (a repeat answers 409 ChargeStatusChanged).
     stopCharge: builder.mutation<RecurringChargeDto, number>({
       query: (id) => ({ url: `${recurringBase}/charges/${id}/stop`, method: 'POST' }),
-      invalidatesTags: () => [CHARGES_TAG, ACCOUNTS_TAG],
+      invalidatesTags: () => [CHARGES_TAG, PREVIEW_TAG, ACCOUNTS_TAG, 'BillingSales'],
     }),
     // 200: the charge, active again (a repeat answers 409 ChargeStatusChanged).
     resumeCharge: builder.mutation<RecurringChargeDto, number>({
       query: (id) => ({ url: `${recurringBase}/charges/${id}/resume`, method: 'POST' }),
-      invalidatesTags: () => [CHARGES_TAG, ACCOUNTS_TAG],
+      invalidatesTags: () => [CHARGES_TAG, PREVIEW_TAG, ACCOUNTS_TAG, 'BillingSales'],
     }),
     // 200: the statement of one account for the month containing `month` (yyyy-MM-dd; default the current month); 400 Month; 404 AccountNotFound.
     getStatement: builder.query<StatementDto, { buyerCompanyId: number; month?: string }>({
@@ -170,5 +194,5 @@ export const invoicesApi = apiSlice.injectEndpoints({
 export const {
   useGetInvoiceSettingsQuery, useGetInvoicesQuery, useGetInvoiceQuery, useLazyGetInvoiceQuery, useCreateInvoiceMutation, useUpdateInvoiceMutation, useIssueInvoiceMutation, useVoidInvoiceMutation,
   useCloseInvoiceMutation, useArchiveInvoiceMutation, useUnarchiveInvoiceMutation, useDuplicateInvoiceMutation, useCreateInvoiceFromOrderMutation, useRecordPaymentMutation,
-  useVoidPaymentMutation, useRunRecurringMutation, useGetOrderChargesQuery, useStopChargeMutation, useResumeChargeMutation, useGetStatementQuery,
+  useVoidPaymentMutation, useRunRecurringMutation, useGetRecurringPreviewQuery, useGetRemitToQuery, useSaveRemitToMutation, useGetOrderChargesQuery, useStopChargeMutation, useResumeChargeMutation, useGetStatementQuery,
 } = invoicesApi;

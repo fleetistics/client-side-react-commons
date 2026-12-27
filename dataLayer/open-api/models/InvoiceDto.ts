@@ -5,6 +5,7 @@
 import type { InvoiceEventDto } from './InvoiceEventDto';
 import type { InvoiceLineDto } from './InvoiceLineDto';
 import type { InvoicePaymentDto } from './InvoicePaymentDto';
+import type { InvoiceRemitToDto } from './InvoiceRemitToDto';
 export type InvoiceDto = {
     SellerName: string;
     BuyerContactUserId?: number;
@@ -37,6 +38,7 @@ export type InvoiceDto = {
     ClosedAt?: number;
     ClosedByName?: string;
     Reason?: string;
+    RemitTo?: InvoiceRemitToDto;
     Lines: Array<InvoiceLineDto>;
     Payments: Array<InvoicePaymentDto>;
     Events: Array<InvoiceEventDto>;
