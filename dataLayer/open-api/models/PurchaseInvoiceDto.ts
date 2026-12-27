@@ -2,6 +2,7 @@
 /* istanbul ignore file */
 /* tslint:disable */
 /* eslint-disable */
+import type { InvoiceRemitToDto } from './InvoiceRemitToDto';
 import type { PurchaseLineDto } from './PurchaseLineDto';
 import type { PurchasePaymentDto } from './PurchasePaymentDto';
 export type PurchaseInvoiceDto = {
@@ -20,6 +21,7 @@ export type PurchaseInvoiceDto = {
     CustomerNotes?: string;
     PaidAmount: number;
     WrittenOffAmount: number;
+    RemitTo?: InvoiceRemitToDto;
     Lines: Array<PurchaseLineDto>;
     Payments: Array<PurchasePaymentDto>;
     Id: number;
