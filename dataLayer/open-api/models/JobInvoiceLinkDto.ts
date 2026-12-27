@@ -6,5 +6,6 @@ export type JobInvoiceLinkDto = {
     Id?: number;
     Number?: string;
     StatusId?: number;
+    Balance?: number;
 };
 

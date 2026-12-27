@@ -106,7 +106,7 @@ export const invoicesApi = apiSlice.injectEndpoints({
     // 200: the invoice, now closed (written off), with the reason (a repeat answers 409 InvoiceStatusChanged).
     closeInvoice: builder.mutation<InvoiceDto, { id: number; body: InvoiceReasonDto }>({
       query: ({ id, body }) => ({ url: `${base}/${id}/close`, method: 'POST', body }),
-      invalidatesTags: (_result, _error, { id }) => moneyTags(id),
+      invalidatesTags: (_result, _error, { id }) => [...moneyTags(id), 'Jobs' as const],
     }),
     // 200: the invoice, now archived (a repeat answers 409 InvoiceStatusChanged).
     archiveInvoice: builder.mutation<InvoiceDto, number>({
@@ -132,12 +132,12 @@ export const invoicesApi = apiSlice.injectEndpoints({
     // 201: the invoice after the payment. [Idempotent]: `key` is a GUID made once per dialog. 409 AmountExceedsBalance, InvoiceStatusChanged.
     recordPayment: builder.mutation<InvoiceDto, { id: number; body: PaymentCreateDto } & Keyed>({
       query: ({ id, body, key }) => ({ url: `${base}/${id}/payments`, method: 'POST', body, headers: { 'Idempotency-Key': key } }),
-      invalidatesTags: (_result, _error, { id }) => moneyTags(id),
+      invalidatesTags: (_result, _error, { id }) => [...moneyTags(id), 'Jobs' as const],
     }),
     // 200: the invoice after the void, with the reason (a repeat answers 409 PaymentStatusChanged).
     voidPayment: builder.mutation<InvoiceDto, { id: number; paymentId: number; body: InvoiceReasonDto }>({
       query: ({ id, paymentId, body }) => ({ url: `${base}/${id}/payments/${paymentId}/void`, method: 'POST', body }),
-      invalidatesTags: (_result, _error, { id }) => moneyTags(id),
+      invalidatesTags: (_result, _error, { id }) => [...moneyTags(id), 'Jobs' as const],
     }),
     // 200: one batch of the month's recurring billing (up to 200 buyers); HasMore says call again. A repeat creates nothing twice.
     runRecurring: builder.mutation<RecurringRunResultDto, RecurringRunDto>({
