@@ -4,6 +4,7 @@
 /* eslint-disable */
 export type JobQuoteLineDto = {
     ProductId?: number;
+    Sku?: string;
     Text?: string;
     Description?: string;
     Quantity?: number;
