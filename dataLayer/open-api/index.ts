@@ -716,6 +716,14 @@ export type { SetCompanyJoinCodeEnabledDto } from './models/SetCompanyJoinCodeEn
 export type { SetFavoriteUserRequestData } from './models/SetFavoriteUserRequestData';
 export type { SetRoleMenuPermissionsDto } from './models/SetRoleMenuPermissionsDto';
 export type { SignOutOthersResultDto } from './models/SignOutOthersResultDto';
+export type { SignatureDeclineDto } from './models/SignatureDeclineDto';
+export type { SignatureDetailDto } from './models/SignatureDetailDto';
+export type { SignatureListDto } from './models/SignatureListDto';
+export type { SignatureRecordDto } from './models/SignatureRecordDto';
+export type { SignatureRowDto } from './models/SignatureRowDto';
+export type { SignatureSentDto } from './models/SignatureSentDto';
+export type { SignatureSignDto } from './models/SignatureSignDto';
+export type { SignatureSignerDto } from './models/SignatureSignerDto';
 export type { StartTrainingAttemptDto } from './models/StartTrainingAttemptDto';
 export type { StatementAgingDto } from './models/StatementAgingDto';
 export type { StatementDto } from './models/StatementDto';
