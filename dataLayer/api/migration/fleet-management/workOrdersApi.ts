@@ -70,8 +70,10 @@ export const workOrdersApi = apiSlice.injectEndpoints({
       invalidatesTags: ['WorkOrders'],
     }),
     // 200: only the fields sent change; Version is required.
-    patchWorkOrder: builder.mutation<WorkOrderDto, { id: number; patch: WorkOrderPatchDto }>({
+    // `answeredAt` is taken when the answer arrives, before any reload it causes can start: a read that started earlier may not hold the change.
+    patchWorkOrder: builder.mutation<WorkOrderDto & { answeredAt: number }, { id: number; patch: WorkOrderPatchDto }>({
       query: ({ id, patch }) => ({ url: `${base}/${id}`, method: 'PATCH', body: patch }),
+      transformResponse: (order: WorkOrderDto) => ({ ...order, answeredAt: Date.now() }),
       invalidatesTags: ['WorkOrders'],
     }),
     // 200: how many rows were added and why the others were not. [Idempotent].
