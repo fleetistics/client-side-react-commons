@@ -22,8 +22,8 @@ const base = APP_CONFIG.BASE_API_URL + 'fleet/work-orders';
 
 export type { WorkOrderAssetDto, WorkOrderCreateDto, WorkOrderDto, WorkOrderImportResultDto, WorkOrderImportRowDto, WorkOrderPageDto, WorkOrderPatchDto, WorkOrderPhotoDto, WorkOrderRowDto, WorkOrderSummaryDto };
 
-export type WorkOrderSort = 'number' | 'asset' | 'title' | 'priority' | 'assignee' | 'source' | 'due' | 'status';
-export type WorkOrderFilter = { search?: string; statusId?: number; sort: WorkOrderSort; descending: boolean };
+export type WorkOrderSort = 'number' | 'asset' | 'title' | 'priority' | 'assignee' | 'source' | 'due' | 'status' | 'completed';
+export type WorkOrderFilter = { search?: string; statusId?: number; priorityId?: number; sort: WorkOrderSort; descending: boolean };
 
 /** A picture becomes an object URL, so no image bytes go into the store; an error body stays the server's readable ProblemDetails. */
 async function pictureUrlOrProblem(response: Response): Promise<unknown> {
@@ -70,8 +70,10 @@ export const workOrdersApi = apiSlice.injectEndpoints({
       invalidatesTags: ['WorkOrders'],
     }),
     // 200: only the fields sent change; Version is required.
-    patchWorkOrder: builder.mutation<WorkOrderDto, { id: number; patch: WorkOrderPatchDto }>({
+    // `answeredAt` is taken when the answer arrives, before any reload it causes can start: a read that started earlier may not hold the change.
+    patchWorkOrder: builder.mutation<WorkOrderDto & { answeredAt: number }, { id: number; patch: WorkOrderPatchDto }>({
       query: ({ id, patch }) => ({ url: `${base}/${id}`, method: 'PATCH', body: patch }),
+      transformResponse: (order: WorkOrderDto) => ({ ...order, answeredAt: Date.now() }),
       invalidatesTags: ['WorkOrders'],
     }),
     // 200: how many rows were added and why the others were not. [Idempotent].
