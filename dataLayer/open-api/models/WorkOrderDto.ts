@@ -3,6 +3,7 @@
 /* tslint:disable */
 /* eslint-disable */
 import type { WorkOrderPhotoDto } from './WorkOrderPhotoDto';
+import type { WorkOrderServiceDto } from './WorkOrderServiceDto';
 export type WorkOrderDto = {
     Id?: number;
     Number?: number;
@@ -45,6 +46,7 @@ export type WorkOrderDto = {
      */
     CompletedDate?: number;
     Photos: Array<WorkOrderPhotoDto>;
+    Services: Array<WorkOrderServiceDto>;
     Version: string;
 };
 

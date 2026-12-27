@@ -67,19 +67,19 @@ export const workOrdersApi = apiSlice.injectEndpoints({
     // 201. [Idempotent]: `key` is a GUID sent as the Idempotency-Key header; a retry resends it, a new one after a final answer.
     createWorkOrder: builder.mutation<WorkOrderDto, WorkOrderCreateDto & { key: string }>({
       query: ({ key, ...body }) => ({ url: base, method: 'POST', body, headers: { 'Idempotency-Key': key } }),
-      invalidatesTags: ['WorkOrders'],
+      invalidatesTags: ['WorkOrders', 'ServiceSchedules'],
     }),
     // 200: only the fields sent change; Version is required.
     // `answeredAt` is taken when the answer arrives, before any reload it causes can start: a read that started earlier may not hold the change.
     patchWorkOrder: builder.mutation<WorkOrderDto & { answeredAt: number }, { id: number; patch: WorkOrderPatchDto }>({
       query: ({ id, patch }) => ({ url: `${base}/${id}`, method: 'PATCH', body: patch }),
       transformResponse: (order: WorkOrderDto) => ({ ...order, answeredAt: Date.now() }),
-      invalidatesTags: ['WorkOrders'],
+      invalidatesTags: ['WorkOrders', 'ServiceSchedules'],
     }),
     // 200: how many rows were added and why the others were not. [Idempotent].
     importWorkOrders: builder.mutation<WorkOrderImportResultDto, { rows: WorkOrderImportRowDto[]; key: string }>({
       query: ({ rows, key }) => ({ url: `${base}/import`, method: 'POST', body: { Rows: rows }, headers: { 'Idempotency-Key': key } }),
-      invalidatesTags: ['WorkOrders'],
+      invalidatesTags: ['WorkOrders', 'ServiceSchedules'],
     }),
     // 201: one picture (PNG, JPG or WebP, at most 10 MB). [Idempotent]. The order's Version does not change.
     addWorkOrderPhoto: builder.mutation<WorkOrderPhotoDto, { orderId: number; file: File; key: string }>({
