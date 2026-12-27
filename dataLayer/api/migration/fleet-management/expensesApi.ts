@@ -53,11 +53,11 @@ export const expensesApi = apiSlice.injectEndpoints({
       query: (params) => ({ url: `${base}/summary`, params }),
       providesTags: ['Expenses'],
     }),
-    // 200: every matching expense.
+    // 200: every matching expense. Asked for by the Export button only: no tag, so a later change does not load it again, and nothing is kept.
     exportExpenses: builder.query<ExpenseExportDto, ExpenseListFilter>({
       query: (params) => ({ url: `${base}/export`, params, timeout: EXPORT_TIMEOUT_MS }),
       extraOptions: { retryCondition: () => false },
-      providesTags: ['Expenses'],
+      keepUnusedDataFor: 0,
     }),
     // 200: the expense with its assets, files, history and Version.
     getExpense: builder.query<ExpenseDto, number>({
