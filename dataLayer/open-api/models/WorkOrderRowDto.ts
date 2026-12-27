@@ -14,5 +14,7 @@ export type WorkOrderRowDto = {
     SourceId?: number;
     DueDate?: string;
     StatusId?: number;
+    IsOutOfService?: boolean;
+    Version: string;
 };
 
