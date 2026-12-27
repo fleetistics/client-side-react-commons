@@ -2,7 +2,9 @@
 /* istanbul ignore file */
 /* tslint:disable */
 /* eslint-disable */
+import type { InvoiceRemitToDto } from './InvoiceRemitToDto';
 import type { PurchaseChargeDto } from './PurchaseChargeDto';
+import type { PurchaseLastPaymentDto } from './PurchaseLastPaymentDto';
 import type { PurchaseNextInvoiceDto } from './PurchaseNextInvoiceDto';
 import type { PurchaseOpenInvoiceDto } from './PurchaseOpenInvoiceDto';
 export type PurchaseAccountDto = {
@@ -17,6 +19,10 @@ export type PurchaseAccountDto = {
     ContactName?: string;
     ContactEmail?: string;
     Address?: string;
+    ContactPhone?: string;
+    PurchaseOrderNumber?: string;
+    RemitTo?: InvoiceRemitToDto;
+    LastPayment?: PurchaseLastPaymentDto;
     PaymentTermName: string;
     TaxExempt: boolean;
     OpenBalance: number;

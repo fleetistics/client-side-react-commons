@@ -12,6 +12,7 @@ export type PurchaseAccountPaymentDto = {
     InvoiceNumber: string;
     IsVoid: boolean;
     IsCredit: boolean;
+    Status: string;
     HasReceipt: boolean;
 };
 

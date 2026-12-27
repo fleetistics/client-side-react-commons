@@ -9,5 +9,6 @@ export type PurchasePaymentListDto = {
     Page: number;
     PageSize: number;
     Received: number;
+    Years: Array<number>;
 };
 
