@@ -2,6 +2,7 @@
 /* istanbul ignore file */
 /* tslint:disable */
 /* eslint-disable */
+import type { CheckoutLastReminderDto } from './CheckoutLastReminderDto';
 import type { CheckoutPartDto } from './CheckoutPartDto';
 import type { CheckoutRowDto } from './CheckoutRowDto';
 export type CheckoutDto = {
@@ -21,5 +22,6 @@ export type CheckoutDto = {
     ReturnRecordedDate?: number;
     Today: string;
     Parts: Array<CheckoutPartDto>;
+    LastReminder?: CheckoutLastReminderDto;
 };
 

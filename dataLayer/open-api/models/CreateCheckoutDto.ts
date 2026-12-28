@@ -2,6 +2,7 @@
 /* istanbul ignore file */
 /* tslint:disable */
 /* eslint-disable */
+import type { CheckoutReminderDto } from './CheckoutReminderDto';
 export type CreateCheckoutDto = {
     ItemId?: number;
     AssemblyId?: number;
@@ -12,5 +13,6 @@ export type CreateCheckoutDto = {
     DueDate?: string;
     AssetJob?: string;
     Note?: string;
+    Reminder?: CheckoutReminderDto;
 };
 
