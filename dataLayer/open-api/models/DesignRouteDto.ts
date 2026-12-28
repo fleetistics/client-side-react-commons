@@ -18,5 +18,14 @@ export type DesignRouteDto = {
     ComponentRouteCount: number;
     ParentMenuState: number;
     ParentMenu?: string;
+    /**
+     * Unix timestamp (seconds since epoch, UTC)
+     */
+    DesignUpdatedAt?: number;
+    /**
+     * Unix timestamp (seconds since epoch, UTC)
+     */
+    MigratedAt?: number;
+    IsDesignUpdatedAfterMigration: boolean;
 };
 
