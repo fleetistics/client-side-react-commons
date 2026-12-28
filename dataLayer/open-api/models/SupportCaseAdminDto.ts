@@ -2,6 +2,7 @@
 /* istanbul ignore file */
 /* tslint:disable */
 /* eslint-disable */
+import type { CaseReminderDto } from './CaseReminderDto';
 import type { SupportCaseAdminMessageDto } from './SupportCaseAdminMessageDto';
 import type { SupportCaseChangeDto } from './SupportCaseChangeDto';
 import type { SupportCaseFileDto } from './SupportCaseFileDto';
@@ -45,5 +46,6 @@ export type SupportCaseAdminDto = {
     Files: Array<SupportCaseFileDto>;
     Changes: Array<SupportCaseChangeDto>;
     Notes: Array<SupportCaseNoteDto>;
+    Reminder?: CaseReminderDto;
 };
 
