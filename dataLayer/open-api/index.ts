@@ -180,6 +180,11 @@ export type { CreateStockItemResultDto } from './models/CreateStockItemResultDto
 export type { CreateUserEmergencyAlertDto } from './models/CreateUserEmergencyAlertDto';
 export type { CreateVendorOrderDto } from './models/CreateVendorOrderDto';
 export type { CreateVendorOrderResultDto } from './models/CreateVendorOrderResultDto';
+export type { CompanyModuleChangeDto } from './models/CompanyModuleChangeDto';
+export type { CompanyModuleDto } from './models/CompanyModuleDto';
+export type { CompanyModuleHistoryDto } from './models/CompanyModuleHistoryDto';
+export type { CompanyModuleSaveDto } from './models/CompanyModuleSaveDto';
+export type { CompanyModulesDto } from './models/CompanyModulesDto';
 export type { CreatedJobQuoteDto } from './models/CreatedJobQuoteDto';
 export type { CreatedJobRecordDto } from './models/CreatedJobRecordDto';
 export type { CreditAccountDto } from './models/CreditAccountDto';
