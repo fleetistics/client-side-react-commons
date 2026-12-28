@@ -10,6 +10,7 @@ export type ProductDto = {
     Description?: string;
     CategoryId: number;
     Price: number;
+    PriceNotSet: boolean;
     Unit: string;
     IsActive: boolean;
     ServiceLevelId: number;
