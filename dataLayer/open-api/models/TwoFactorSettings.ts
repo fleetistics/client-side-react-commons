@@ -5,6 +5,10 @@
 import type { TwoFactorScope } from './TwoFactorScope';
 export type TwoFactorSettings = {
     Required?: boolean;
+    /**
+     * Unix timestamp (seconds since epoch, UTC)
+     */
+    RequiredSinceUtc?: number;
     AppliesTo?: TwoFactorScope;
     AllowAuthenticatorApp?: boolean;
     AllowEmailOneTimeCode?: boolean;

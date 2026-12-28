@@ -10,6 +10,8 @@ export type MfaChallengeResponse = {
   MaskedEmail?: string | null;
   ExpiresInSeconds: number;
   ResendAvailableInSeconds: number;
+  /** Days a trusted device skips the code; 0: never. Missing from older servers. */
+  RememberDeviceDays?: number;
 };
 
 export type MfaVerifyRequest = {
