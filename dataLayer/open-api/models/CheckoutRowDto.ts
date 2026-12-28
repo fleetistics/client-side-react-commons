@@ -21,5 +21,7 @@ export type CheckoutRowDto = {
     OutDate?: string;
     DueDate?: string;
     ReturnedDate?: string;
+    ReminderOn?: boolean;
+    ReminderDays?: number;
 };
 
