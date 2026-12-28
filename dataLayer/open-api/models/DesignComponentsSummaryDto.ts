@@ -6,5 +6,7 @@ export type DesignComponentsSummaryDto = {
     TotalRoutes: number;
     MigratedRoutes: number;
     MigratedPercent: number;
+    UpdatedAfterMigrationRoutes: number;
+    UpdatedAfterMigrationPercent: number;
 };
 
