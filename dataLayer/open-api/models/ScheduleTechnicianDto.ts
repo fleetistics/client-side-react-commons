@@ -5,11 +5,11 @@
 import type { FreeTimeDto } from './FreeTimeDto';
 export type ScheduleTechnicianDto = {
     UserId?: number;
-    Name?: string | null;
-    DepotName?: string | null;
-    RatingId?: number | null;
-    Status?: string | null;
-    StatusUntil?: string | null;
-    Times?: Array<FreeTimeDto> | null;
+    Name?: string;
+    DepotName?: string;
+    RatingId?: number;
+    Status?: string;
+    StatusUntil?: string;
+    Times?: Array<FreeTimeDto>;
 };
 

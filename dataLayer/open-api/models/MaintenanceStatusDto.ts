@@ -3,9 +3,9 @@
 /* tslint:disable */
 /* eslint-disable */
 export type MaintenanceStatusDto = {
-    PeriodLabel?: string | null;
+    PeriodLabel?: string;
     OpenNow?: number;
     Closed?: number;
-    AverageDaysOpen?: number | null;
+    AverageDaysOpen?: number;
 };
 

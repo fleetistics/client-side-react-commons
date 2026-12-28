@@ -4,9 +4,9 @@
 /* eslint-disable */
 import type { ProductivityRowDto } from './ProductivityRowDto';
 export type ProductivityReportDto = {
-    PeriodLabel?: string | null;
+    PeriodLabel?: string;
     ComebackDays?: number;
-    Rows?: Array<ProductivityRowDto> | null;
+    Rows?: Array<ProductivityRowDto>;
     Total?: ProductivityRowDto;
     OrdersWithoutCost?: number;
     OrdersWithoutHours?: number;

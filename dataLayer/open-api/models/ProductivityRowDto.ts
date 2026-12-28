@@ -3,14 +3,14 @@
 /* tslint:disable */
 /* eslint-disable */
 export type ProductivityRowDto = {
-    UserId?: number | null;
-    Name?: string | null;
+    UserId?: number;
+    Name?: string;
     Completed?: number;
     Incomplete?: number;
-    AvgDays?: number | null;
-    RepairCost?: number | null;
-    LaborHours?: number | null;
+    AvgDays?: number;
+    RepairCost?: number;
+    LaborHours?: number;
     Comebacks?: number;
-    FirstTimeFix?: number | null;
+    FirstTimeFix?: number;
 };
 

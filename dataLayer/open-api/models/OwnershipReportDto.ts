@@ -4,12 +4,12 @@
 /* eslint-disable */
 import type { OwnershipRowDto } from './OwnershipRowDto';
 export type OwnershipReportDto = {
-    Rows?: Array<OwnershipRowDto> | null;
-    Purchase?: number | null;
-    Maintenance?: number | null;
-    Total?: number | null;
-    CostPerKm?: number | null;
-    CostPerHour?: number | null;
+    Rows?: Array<OwnershipRowDto>;
+    Purchase?: number;
+    Maintenance?: number;
+    Total?: number;
+    CostPerKm?: number;
+    CostPerHour?: number;
     AssetsWithoutPrice?: number;
     AssetsWithoutMaintenance?: number;
     AssetsWithoutDistance?: number;

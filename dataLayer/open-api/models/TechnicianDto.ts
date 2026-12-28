@@ -4,23 +4,26 @@
 /* eslint-disable */
 export type TechnicianDto = {
     UserId?: number;
-    Name?: string | null;
-    Email?: string | null;
-    Phone?: string | null;
-    DepotId?: number | null;
-    DepotName?: string | null;
-    Version?: string | null;
-    EmployeeNumber?: string | null;
-    JobTitle?: string | null;
-    RatingId?: number | null;
-    QualificationIds?: Array<number> | null;
-    Certifications?: string | null;
-    Manager?: string | null;
-    HourlyRate?: number | null;
-    Status?: string | null;
-    StatusSince?: string | null;
-    StatusUntil?: string | null;
-    TimeOffFrom?: string | null;
-    TimeOffTo?: string | null;
+    Name?: string;
+    Email?: string;
+    Phone?: string;
+    DepotId?: number;
+    DepotName?: string;
+    Version?: string;
+    EmployeeNumber?: string;
+    JobTitle?: string;
+    RatingId?: number;
+    QualificationIds?: Array<number>;
+    Certifications?: string;
+    Manager?: string;
+    HourlyRate?: number;
+    Status?: string;
+    /**
+     * Unix timestamp (seconds since epoch, UTC)
+     */
+    StatusSince?: number;
+    StatusUntil?: string;
+    TimeOffFrom?: string;
+    TimeOffTo?: string;
 };
 

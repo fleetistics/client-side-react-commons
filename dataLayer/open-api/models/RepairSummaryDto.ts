@@ -2,12 +2,10 @@
 /* istanbul ignore file */
 /* tslint:disable */
 /* eslint-disable */
-import type { RepairMonthDto } from './RepairMonthDto';
 import type { RepairRowDto } from './RepairRowDto';
 export type RepairSummaryDto = {
-    PeriodLabel?: string | null;
-    Rows?: Array<RepairRowDto> | null;
+    PeriodLabel?: string;
+    Rows?: Array<RepairRowDto>;
     Total?: RepairRowDto;
-    Months?: Array<RepairMonthDto> | null;
 };
 

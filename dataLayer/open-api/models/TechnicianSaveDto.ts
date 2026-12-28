@@ -3,16 +3,16 @@
 /* tslint:disable */
 /* eslint-disable */
 export type TechnicianSaveDto = {
-    Version?: string | null;
-    EmployeeNumber?: string | null;
-    JobTitle?: string | null;
-    RatingId?: number | null;
-    QualificationIds?: Array<number> | null;
-    Certifications?: string | null;
-    Manager?: string | null;
-    HourlyRate?: number | null;
-    Status?: string | null;
-    TimeOffFrom?: string | null;
-    TimeOffTo?: string | null;
+    Version?: string;
+    EmployeeNumber?: string;
+    JobTitle?: string;
+    RatingId?: number;
+    QualificationIds?: Array<number>;
+    Certifications?: string;
+    Manager?: string;
+    HourlyRate?: number;
+    Status?: string;
+    TimeOffFrom?: string;
+    TimeOffTo?: string;
 };
 

@@ -5,10 +5,10 @@
 export type OpenOrderRowDto = {
     Id?: number;
     Number?: number;
-    AssetCode?: string | null;
-    Title?: string | null;
-    AssigneeUserId?: number | null;
-    Technician?: string | null;
+    AssetCode?: string;
+    Title?: string;
+    AssigneeUserId?: number;
+    Technician?: string;
     StatusId?: number;
     PriorityId?: number;
     DaysOpen?: number;

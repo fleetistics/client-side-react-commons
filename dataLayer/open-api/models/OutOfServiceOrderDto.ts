@@ -5,7 +5,7 @@
 export type OutOfServiceOrderDto = {
     Id?: number;
     Number?: number;
-    Title?: string | null;
+    Title?: string;
     PriorityId?: number;
 };
 

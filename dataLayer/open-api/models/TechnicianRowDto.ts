@@ -4,16 +4,19 @@
 /* eslint-disable */
 export type TechnicianRowDto = {
     UserId?: number;
-    Name?: string | null;
-    EmployeeNumber?: string | null;
-    JobTitle?: string | null;
-    RatingId?: number | null;
-    QualificationIds?: Array<number> | null;
-    Status?: string | null;
-    StatusSince?: string | null;
-    StatusUntil?: string | null;
-    DepotId?: number | null;
-    DepotName?: string | null;
+    Name?: string;
+    EmployeeNumber?: string;
+    JobTitle?: string;
+    RatingId?: number;
+    QualificationIds?: Array<number>;
+    Status?: string;
+    /**
+     * Unix timestamp (seconds since epoch, UTC)
+     */
+    StatusSince?: number;
+    StatusUntil?: string;
+    DepotId?: number;
+    DepotName?: string;
     Open?: number;
     Done?: number;
 };

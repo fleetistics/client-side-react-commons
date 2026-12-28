@@ -2,13 +2,15 @@
 /* istanbul ignore file */
 /* tslint:disable */
 /* eslint-disable */
+import type { RepairMonthDto } from './RepairMonthDto';
 export type RepairRowDto = {
-    CategoryId?: number | null;
+    CategoryId?: number;
     Repairs?: number;
-    ActualCost?: number | null;
+    ActualCost?: number;
     WithoutCost?: number;
-    EstimatedHours?: number | null;
+    EstimatedHours?: number;
     WithoutEstimate?: number;
     IsMostCommon?: boolean;
+    Months?: Array<RepairMonthDto>;
 };
 

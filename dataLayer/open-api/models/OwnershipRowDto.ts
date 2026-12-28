@@ -4,15 +4,15 @@
 /* eslint-disable */
 export type OwnershipRowDto = {
     AssetId?: number;
-    AssetCode?: string | null;
-    Description?: string | null;
-    Purchase?: number | null;
-    Maintenance?: number | null;
+    AssetCode?: string;
+    Description?: string;
+    Purchase?: number;
+    Maintenance?: number;
     OrdersWithoutCost?: number;
-    Total?: number | null;
-    DistanceMeters?: number | null;
-    EngineSeconds?: number | null;
-    CostPerKm?: number | null;
-    CostPerHour?: number | null;
+    Total?: number;
+    DistanceMeters?: number;
+    EngineSeconds?: number;
+    CostPerKm?: number;
+    CostPerHour?: number;
 };
 

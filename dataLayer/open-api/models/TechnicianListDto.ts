@@ -4,6 +4,6 @@
 /* eslint-disable */
 import type { TechnicianRowDto } from './TechnicianRowDto';
 export type TechnicianListDto = {
-    Items?: Array<TechnicianRowDto> | null;
+    Items?: Array<TechnicianRowDto>;
 };
 

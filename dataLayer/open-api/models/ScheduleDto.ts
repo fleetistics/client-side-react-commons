@@ -5,6 +5,6 @@
 import type { ScheduleTechnicianDto } from './ScheduleTechnicianDto';
 export type ScheduleDto = {
     AnyTechnician?: boolean;
-    Technicians?: Array<ScheduleTechnicianDto> | null;
+    Technicians?: Array<ScheduleTechnicianDto>;
 };
 

@@ -4,6 +4,6 @@
 /* eslint-disable */
 export type TechnicianNameDto = {
     UserId?: number;
-    Name?: string | null;
+    Name?: string;
 };
 

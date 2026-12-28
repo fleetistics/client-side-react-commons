@@ -5,11 +5,14 @@
 import type { OutOfServiceOrderDto } from './OutOfServiceOrderDto';
 export type OutOfServiceRowDto = {
     AssetId?: number;
-    AssetCode?: string | null;
-    Description?: string | null;
-    Since?: string;
+    AssetCode?: string;
+    Description?: string;
+    /**
+     * Unix timestamp (seconds since epoch, UTC)
+     */
+    Since?: number;
     DaysOut?: number;
     PriorityId?: number;
-    Orders?: Array<OutOfServiceOrderDto> | null;
+    Orders?: Array<OutOfServiceOrderDto>;
 };
 

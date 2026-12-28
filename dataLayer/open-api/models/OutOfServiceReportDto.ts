@@ -4,6 +4,6 @@
 /* eslint-disable */
 import type { OutOfServiceRowDto } from './OutOfServiceRowDto';
 export type OutOfServiceReportDto = {
-    Rows?: Array<OutOfServiceRowDto> | null;
+    Rows?: Array<OutOfServiceRowDto>;
 };
 
