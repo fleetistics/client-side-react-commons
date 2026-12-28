@@ -2,6 +2,7 @@
 /* istanbul ignore file */
 /* tslint:disable */
 /* eslint-disable */
+import type { CaseReminderSaveDto } from './CaseReminderSaveDto';
 export type SupportCaseCreateDto = {
     ContactName?: string;
     Email?: string;
@@ -14,5 +15,6 @@ export type SupportCaseCreateDto = {
     Description?: string;
     CategoryId?: number;
     RequestKey?: string;
+    Reminder?: CaseReminderSaveDto;
 };
 
