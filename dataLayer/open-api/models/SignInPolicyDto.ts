@@ -18,7 +18,8 @@ export type SignInPolicyDto = {
     CallerMaskedEmail?: string;
     CallerHasOwnTwoFactor?: boolean;
     People?: number;
-    PeopleWithoutMethod?: number;
+    PeopleReady?: number;
+    PeopleToConfirm?: number;
     WithoutAddressCount?: number;
     WithoutAddressNames?: Array<string>;
     MinLength: number;
