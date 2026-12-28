@@ -9,5 +9,6 @@ export type MfaChallengeResponseData = {
     MaskedEmail?: string;
     ExpiresInSeconds?: number;
     ResendAvailableInSeconds?: number;
+    RememberDeviceDays?: number;
 };
 
