@@ -6,5 +6,6 @@ import type { WorkOrderRowDto } from './WorkOrderRowDto';
 export type WorkOrderPageDto = {
     Items: Array<WorkOrderRowDto>;
     TotalMatching?: number;
+    OpenMatching?: number;
 };
 

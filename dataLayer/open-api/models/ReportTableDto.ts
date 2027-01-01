@@ -5,7 +5,7 @@
 import type { ReportCellDto } from './ReportCellDto';
 import type { ReportColumnDto } from './ReportColumnDto';
 import type { ReportFigureDto } from './ReportFigureDto';
-import type { ReportMonthDto } from './ReportMonthDto';
+import type { ReportGroupDto } from './ReportGroupDto';
 import type { ReportNoteDto } from './ReportNoteDto';
 import type { ReportRowDto } from './ReportRowDto';
 export type ReportTableDto = {
@@ -13,7 +13,7 @@ export type ReportTableDto = {
     Rows?: Array<ReportRowDto>;
     Totals?: Array<ReportCellDto>;
     Figures?: Array<ReportFigureDto>;
-    Months?: Array<ReportMonthDto>;
+    ByAsset?: Array<ReportGroupDto>;
     Notes?: Array<ReportNoteDto>;
     Total?: number;
     TotalMatching?: number;

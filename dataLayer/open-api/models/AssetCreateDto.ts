@@ -11,6 +11,7 @@ export type AssetCreateDto = {
     OrgUnitId?: number;
     GpsDeviceId?: number;
     DriverUserId?: number;
+    FleetGroupId?: number;
     AcquisitionCost?: number;
     PurchasePrice?: number;
     AcquisitionDate?: string;

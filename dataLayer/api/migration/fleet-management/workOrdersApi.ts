@@ -40,7 +40,7 @@ async function pictureUrlOrProblem(response: Response): Promise<unknown> {
 export const workOrdersApi = apiSlice.injectEndpoints({
   endpoints: (builder) => ({
     // 200: one page and the number of matching orders.
-    getWorkOrders: builder.query<WorkOrderPageDto, WorkOrderFilter & { page: number; pageSize: number }>({
+    getWorkOrders: builder.query<WorkOrderPageDto, Omit<WorkOrderFilter, 'sort'> & { sort: WorkOrderSort | 'open'; assetId?: number; page: number; pageSize: number }>({
       query: (params) => ({ url: base, params }),
       providesTags: ['WorkOrders'],
     }),

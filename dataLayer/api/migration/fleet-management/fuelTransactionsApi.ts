@@ -4,6 +4,7 @@ import type { FuelImportGoodDto } from '@/client-side.Commons/dataLayer/open-api
 import type { FuelImportNoteDto } from '@/client-side.Commons/dataLayer/open-api/models/FuelImportNoteDto';
 import type { FuelImportResultDto } from '@/client-side.Commons/dataLayer/open-api/models/FuelImportResultDto';
 import type { FuelImportRowDto } from '@/client-side.Commons/dataLayer/open-api/models/FuelImportRowDto';
+import type { FuelSpendSummaryDto } from '@/client-side.Commons/dataLayer/open-api/models/FuelSpendSummaryDto';
 import type { FuelTransactionChangeDto } from '@/client-side.Commons/dataLayer/open-api/models/FuelTransactionChangeDto';
 import type { FuelTransactionDto } from '@/client-side.Commons/dataLayer/open-api/models/FuelTransactionDto';
 import type { FuelTransactionExportDto } from '@/client-side.Commons/dataLayer/open-api/models/FuelTransactionExportDto';
@@ -21,6 +22,7 @@ export type {
   FuelImportGoodDto, FuelImportNoteDto, FuelImportResultDto, FuelImportRowDto, FuelTransactionChangeDto, FuelTransactionDto, FuelTransactionPageDto, FuelTransactionRowDto,
 };
 
+export type { FuelSpendSummaryDto };
 export type FuelTransactionSort = 'disposition' | 'date' | 'time' | 'driver' | 'asset' | 'fuel' | 'def' | 'nonfuel' | 'start' | 'end' | 'over';
 export type FuelTransactionFilter = { from?: string; to?: string; dispositionId?: number; search?: string; sort: FuelTransactionSort; descending: boolean };
 /** A file of 5000 rows, or an export of many thousands of transactions. */
@@ -32,6 +34,11 @@ export const fuelTransactionsApi = apiSlice.injectEndpoints({
     // 200: one page, the number of matching transactions and the totals over all of them.
     getFuelTransactions: builder.query<FuelTransactionPageDto, FuelTransactionFilter & { page: number; pageSize: number }>({
       query: (params) => ({ url: base, params }),
+      providesTags: ['FuelTransactions'],
+    }),
+    // 200: the card spending of the days (at most 366). branch: absent = all, "none" = assets without one, or a unit id.
+    getFuelSpendSummary: builder.query<FuelSpendSummaryDto, { from: string; to: string; branch?: string }>({
+      query: (params) => ({ url: `${base}/summary`, params }),
       providesTags: ['FuelTransactions'],
     }),
     // 200: every matching transaction. Asked for by the Export button only: no tag, so a later change does not load it again, and nothing is kept.
@@ -69,6 +76,6 @@ export const fuelTransactionsApi = apiSlice.injectEndpoints({
 });
 
 export const {
-  useGetFuelTransactionsQuery, useLazyExportFuelTransactionsQuery, useGetFuelTransactionQuery, usePatchFuelTransactionMutation, useCheckFuelImportMutation,
+  useGetFuelTransactionsQuery, useGetFuelSpendSummaryQuery, useLazyExportFuelTransactionsQuery, useGetFuelTransactionQuery, usePatchFuelTransactionMutation, useCheckFuelImportMutation,
   useImportFuelTransactionsMutation,
 } = fuelTransactionsApi;
