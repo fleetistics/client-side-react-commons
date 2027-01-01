@@ -9,6 +9,7 @@ export type JobQuoteSummaryDto = {
     Accepted?: number;
     Declined?: number;
     ExpiredSent?: number;
+    OpenValue?: number;
     SentValue?: number;
     AcceptedValue?: number;
     AcceptRate?: number;

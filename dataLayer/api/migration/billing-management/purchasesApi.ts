@@ -52,7 +52,7 @@ export type {
 };
 
 /** Statuses the buyer list accepts (`all` is sent as no parameter). Draft is not valid for a buyer. */
-export type PurchaseInvoiceStatus = 'all' | 'open' | 'partial' | 'past-due' | 'paid' | 'void' | 'closed';
+export type PurchaseInvoiceStatus = 'all' | 'open' | 'partial' | 'past-due' | 'paid' | 'void' | 'closed' | 'unpaid' | 'paid-year';
 export type PurchaseInvoiceSource = 'order' | 'recurring' | 'manual';
 export type PurchaseInvoiceSort = 'date' | 'due' | 'amount' | 'seller';
 export type GetPurchaseInvoicesArg = {

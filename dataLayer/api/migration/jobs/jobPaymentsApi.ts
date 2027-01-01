@@ -5,7 +5,7 @@ import type { JobPaymentRowDto } from '@/client-side.Commons/dataLayer/open-api/
 import type { JobPaymentSummaryDto } from '@/client-side.Commons/dataLayer/open-api/models/JobPaymentSummaryDto';
 
 export type { JobPaymentPageDto, JobPaymentRowDto, JobPaymentSummaryDto };
-export type JobPaymentFilter = { methodId?: number; search?: string };
+export type JobPaymentFilter = { methodId?: number; thisMonth?: boolean; counted?: boolean; search?: string };
 export type JobPaymentsCsvFile = { text: string; fileName: string };
 
 // api-server's JobPaymentsController (/api/jobs/payments): the payments received for job invoices, read only. Payments are recorded and voided

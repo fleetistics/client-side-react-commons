@@ -58,7 +58,7 @@ export type {
 };
 
 /** The list filters the server accepts (`all` is sent as no parameter). */
-export type InvoiceStatusFilter = 'all' | 'draft' | 'open' | 'partial' | 'past-due' | 'paid' | 'void' | 'closed' | 'unpaid';
+export type InvoiceStatusFilter = 'all' | 'draft' | 'open' | 'partial' | 'past-due' | 'paid' | 'void' | 'closed' | 'unpaid' | 'paid-month';
 export type InvoiceKind = 'one-time' | 'monthly';
 export type InvoiceSort = 'date' | 'due' | 'amount' | 'customer';
 export type GetInvoicesArg = { search?: string; status?: InvoiceStatusFilter; buyerCompanyId?: number; archived?: boolean; jobsOnly?: boolean; kind?: InvoiceKind; month?: string; sort: InvoiceSort; descending: boolean; page: number; pageSize: number };
