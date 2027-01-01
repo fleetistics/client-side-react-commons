@@ -90,6 +90,28 @@ export const invoicesApi = apiSlice.injectEndpoints({
       },
       providesTags: [LIST_TAG],
     }),
+    // 200: every invoice of the list filters, unpaged, as a CSV file (text/csv). Read as text; no tag, the file is not cached for reuse.
+    exportInvoices: builder.query<{ text: string; fileName: string }, Omit<GetInvoicesArg, 'page' | 'pageSize' | 'jobsOnly' | 'kind' | 'month'>>({
+      query: ({ search, status, buyerCompanyId, archived, sort, descending }) => {
+        const params: Record<string, string | number | boolean> = { sort, descending };
+        const text = search?.trim();
+        if (text) params.search = text;
+        if (status && status !== 'all') params.status = status;
+        if (buyerCompanyId) params.buyerCompanyId = buyerCompanyId;
+        if (archived) params.archived = true;
+        return {
+          url: `${base}/export`,
+          params,
+          responseHandler: async (response: Response) => {
+            const body = await response.text();
+            const match = /filename="?([^";]+)"?/i.exec(response.headers.get('Content-Disposition') ?? '');
+            return { text: body, fileName: match?.[1] ?? 'invoices.csv' };
+          },
+        };
+      },
+      // A response handler may hand back an object, which RTK Query then stores as the result. The type is set here.
+      transformResponse: (value: unknown) => value as { text: string; fileName: string },
+    }),
     // 200: one invoice with lines, payments (newest first) and events (oldest first); 404 InvoiceNotFound.
     getInvoice: builder.query<InvoiceDto, number>({
       query: (id) => ({ url: `${base}/${id}` }),
@@ -195,7 +217,7 @@ export const invoicesApi = apiSlice.injectEndpoints({
 });
 
 export const {
-  useGetInvoiceSettingsQuery, useGetInvoicesQuery, useGetInvoiceQuery, useLazyGetInvoiceQuery, useCreateInvoiceMutation, useUpdateInvoiceMutation, useIssueInvoiceMutation, useVoidInvoiceMutation,
+  useGetInvoiceSettingsQuery, useGetInvoicesQuery, useGetInvoiceQuery, useLazyGetInvoiceQuery, useLazyExportInvoicesQuery, useCreateInvoiceMutation, useUpdateInvoiceMutation, useIssueInvoiceMutation, useVoidInvoiceMutation,
   useCloseInvoiceMutation, useArchiveInvoiceMutation, useUnarchiveInvoiceMutation, useDuplicateInvoiceMutation, useCreateInvoiceFromOrderMutation, useRecordPaymentMutation,
   useVoidPaymentMutation, useRunRecurringMutation, useGetRecurringPreviewQuery, useGetRemitToQuery, useSaveRemitToMutation, useGetOrderChargesQuery, useStopChargeMutation, useResumeChargeMutation, useGetStatementQuery,
 } = invoicesApi;
