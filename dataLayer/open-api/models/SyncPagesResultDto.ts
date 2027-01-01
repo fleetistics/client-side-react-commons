@@ -5,6 +5,7 @@
 export type SyncPagesResultDto = {
     Added: number;
     Restored: number;
+    Moved: number;
     NewlyMissing: number;
     Total: number;
 };

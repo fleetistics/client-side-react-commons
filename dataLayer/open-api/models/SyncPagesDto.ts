@@ -2,8 +2,9 @@
 /* istanbul ignore file */
 /* tslint:disable */
 /* eslint-disable */
+import type { SyncPageDto } from './SyncPageDto';
 export type SyncPagesDto = {
     ClientApplicationId?: number;
-    Paths?: Array<string>;
+    Pages?: Array<SyncPageDto>;
 };
 

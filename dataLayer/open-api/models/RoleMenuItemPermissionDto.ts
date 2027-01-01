@@ -7,6 +7,7 @@ export type RoleMenuItemPermissionDto = {
     Title: string;
     Icon?: string;
     Path?: string;
+    ApplicationPageId?: number;
     CanView: boolean;
     CanCreate: boolean;
     CanEdit: boolean;

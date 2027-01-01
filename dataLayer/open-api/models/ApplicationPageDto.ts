@@ -6,7 +6,9 @@ export type ApplicationPageDto = {
     Id: number;
     Path: string;
     ClientApplicationId: number;
-    CodeClassName: string;
+    CodeClassName?: string;
+    CodeComponentPath?: string;
+    AliasPageId?: number;
     SyncState: number;
     Title?: string;
     Description?: string;

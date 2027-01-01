@@ -10,7 +10,7 @@ import { APP_CONFIG } from '@/client-side.Impl/config/app-config';
 // api-server: PagesAdminController (/api/admin/pages, the page registry), MenuAdminController (/api/admin/menu, the standard menu) and
 // CompanyMenuController (/api/company/menu, the caller's company). Types are generated from the OpenAPI. Errors are ProblemDetails:
 // 400 invalid menu (detail says what), 409 the menu changed since it was loaded, 404 no standard menu.
-// A saved menu changes what GET /api/menu returns and which items the Roles screens list, so those tags are invalidated too.
+// A saved menu changes what GET /api/menu/my returns and which items the Roles screens list, so those tags are invalidated too.
 const root = APP_CONFIG.BASE_API_URL + 'admin/';
 const companyMenu = APP_CONFIG.BASE_API_URL + 'company/menu';
 
@@ -28,11 +28,11 @@ export const menuEditorApi = apiSlice.injectEndpoints({
     // The portal sends the page files of its own build; the server adds, restores and marks missing ones.
     syncAppPages: builder.mutation<SyncPagesResultDto, SyncPagesDto>({
       query: (body) => ({ url: root + 'pages/sync', method: 'POST', body }),
-      invalidatesTags: [PAGES_TAG, STANDARD_TAG, COMPANY_TAG],
+      invalidatesTags: [PAGES_TAG, STANDARD_TAG, COMPANY_TAG, { type: 'Menu' }],
     }),
     updateAppPage: builder.mutation<void, { id: number; body: UpdatePageDto }>({
       query: ({ id, body }) => ({ url: root + `pages/${id}`, method: 'PUT', body }),
-      invalidatesTags: [PAGES_TAG, STANDARD_TAG, COMPANY_TAG],
+      invalidatesTags: [PAGES_TAG, STANDARD_TAG, COMPANY_TAG, { type: 'Menu' }],
     }),
 
     getStandardMenu: builder.query<MenuEditorDto, void>({
