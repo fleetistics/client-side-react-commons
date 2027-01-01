@@ -7,5 +7,6 @@ export type PaymentIssuesSummaryDto = {
     PastDueTotal: number;
     Critical: number;
     SuspendedWithBalance: number;
+    Watch: number;
 };
 

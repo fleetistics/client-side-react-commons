@@ -31,7 +31,7 @@ export type {
 export type DashboardRange = 3 | 6 | 12;
 export type ChargeStatusFilter = 'all' | 'active' | 'stopped';
 export type ChargeSort = 'account' | 'service' | 'amount' | 'since';
-export type PaymentStageFilter = 'all' | 'past-due' | 'serious' | 'critical' | 'suspended';
+export type PaymentStageFilter = 'all' | 'past-due' | 'serious' | 'critical' | 'suspended' | 'watch';
 export type GetRecurringChargesArg = { search?: string; status?: ChargeStatusFilter; sort: ChargeSort; descending: boolean; page: number; pageSize: number };
 /** The CSV as text (the byte-order mark is added again by the page) and the file name the server chose. */
 export type CsvFile = { text: string; fileName: string };
