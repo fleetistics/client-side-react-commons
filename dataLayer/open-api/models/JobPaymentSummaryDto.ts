@@ -8,6 +8,7 @@ export type JobPaymentSummaryDto = {
     MonthTotal: number;
     MonthCount: number;
     Average: number;
+    TopMethodId?: number;
     TopMethodName?: string;
     TopMethodAmount: number;
 };

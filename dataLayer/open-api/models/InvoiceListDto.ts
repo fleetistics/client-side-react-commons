@@ -12,6 +12,7 @@ export type InvoiceListDto = {
     PageSize: number;
     Summary: InvoiceSummaryDto;
     Filtered: InvoiceFilteredSummaryDto;
+    BeforeStatus: InvoiceFilteredSummaryDto;
     Today: string;
 };
 
