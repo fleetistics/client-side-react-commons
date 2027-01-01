@@ -12,6 +12,7 @@ export type QuickOrderProductDto = {
     Unit: string;
     Price: number;
     IsRecurring: boolean;
+    RequiredProductId?: number;
     Tiers: Array<QuickOrderTierDto>;
 };
 

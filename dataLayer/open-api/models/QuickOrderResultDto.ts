@@ -5,5 +5,10 @@
 export type QuickOrderResultDto = {
     QuoteNumber: string;
     SellerName: string;
+    QuoteId: number;
+    /**
+     * Unix timestamp (seconds since epoch, UTC)
+     */
+    RequestedAt: number;
 };
 
