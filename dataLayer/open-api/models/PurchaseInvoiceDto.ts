@@ -3,7 +3,7 @@
 /* tslint:disable */
 /* eslint-disable */
 import type { InvoiceRemitToDto } from './InvoiceRemitToDto';
-import type { PurchaseLineDto } from './PurchaseLineDto';
+import type { PurchaseInvoiceLineDto } from './PurchaseInvoiceLineDto';
 import type { PurchasePaymentDto } from './PurchasePaymentDto';
 export type PurchaseInvoiceDto = {
     BuyerName: string;
@@ -22,7 +22,7 @@ export type PurchaseInvoiceDto = {
     PaidAmount: number;
     WrittenOffAmount: number;
     RemitTo?: InvoiceRemitToDto;
-    Lines: Array<PurchaseLineDto>;
+    Lines: Array<PurchaseInvoiceLineDto>;
     Payments: Array<PurchasePaymentDto>;
     Id: number;
     Number: string;
