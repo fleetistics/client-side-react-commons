@@ -17,5 +17,6 @@ export type SaveContactPersonDto = {
     IsPrivate?: boolean;
     IsPrimary?: boolean;
     NewCompany?: SaveContactCompanyDto;
+    StatusId?: number;
 };
 
