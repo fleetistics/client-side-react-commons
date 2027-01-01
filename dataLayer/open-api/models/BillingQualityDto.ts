@@ -8,5 +8,9 @@ export type BillingQualityDto = {
     AverageDaysToPay?: number;
     PaidInvoices: number;
     InvoicesIssuedMtd: number;
+    RetentionMonth: string;
+    BaseMonth: string;
+    NetRevenueRetention?: number;
+    ChurnRate?: number;
 };
 

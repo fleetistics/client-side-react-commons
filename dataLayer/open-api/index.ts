@@ -641,6 +641,7 @@ export type { PurchaseAccountPaymentDto } from './models/PurchaseAccountPaymentD
 export type { PurchaseChargeDto } from './models/PurchaseChargeDto';
 export type { PurchaseContextDto } from './models/PurchaseContextDto';
 export type { PurchaseInvoiceDto } from './models/PurchaseInvoiceDto';
+export type { PurchaseInvoiceLineDto } from './models/PurchaseInvoiceLineDto';
 export type { PurchaseInvoiceListDto } from './models/PurchaseInvoiceListDto';
 export type { PurchaseInvoiceListItemDto } from './models/PurchaseInvoiceListItemDto';
 export type { PurchaseInvoiceSummaryDto } from './models/PurchaseInvoiceSummaryDto';

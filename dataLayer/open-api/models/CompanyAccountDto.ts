@@ -11,5 +11,8 @@ export type CompanyAccountDto = {
     PastDue: number;
     Mrr: number;
     Status: string;
+    Orders?: number;
+    CustomerSince?: string;
+    PaymentTermName?: string;
 };
 

@@ -12,5 +12,10 @@ export type PaymentIssueRowDto = {
     OldestDueDate: string;
     OldestDaysPastDue: number;
     IsSuspended: boolean;
+    OpenAmount: number;
+    InvoiceId?: number;
+    InvoiceNumber?: string;
+    OrderId?: number;
+    DueDate?: string;
 };
 

@@ -18,6 +18,7 @@ export type StatementDto = {
     Charges: number;
     Credits: number;
     Closing: number;
+    NextDueDate?: string;
     Lines: Array<StatementLineDto>;
     Aging: StatementAgingDto;
 };

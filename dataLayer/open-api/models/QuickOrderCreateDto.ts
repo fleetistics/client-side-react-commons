@@ -8,6 +8,7 @@ export type QuickOrderCreateDto = {
     Quantity?: number;
     PricingUnitId?: number;
     Location?: string;
+    ContactCompany?: string;
     ContactName?: string;
     ContactEmail?: string;
     ContactPhone?: string;
