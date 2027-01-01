@@ -5,6 +5,7 @@ import type { BartCorrectionPutDto } from '@/client-side.Commons/dataLayer/open-
 import type { BartLogPageDto } from '@/client-side.Commons/dataLayer/open-api/models/BartLogPageDto';
 import type { BartLogRowDto } from '@/client-side.Commons/dataLayer/open-api/models/BartLogRowDto';
 import type { BartStatsDto } from '@/client-side.Commons/dataLayer/open-api/models/BartStatsDto';
+import type { BartUserDto } from '@/client-side.Commons/dataLayer/open-api/models/BartUserDto';
 import type { BartAskResultDto } from '@/client-side.Commons/dataLayer/open-api/models/BartAskResultDto';
 import type { BartRatingDto } from '@/client-side.Commons/dataLayer/open-api/models/BartRatingDto';
 import { APP_CONFIG } from '@/client-side.Impl/config/app-config';
@@ -21,6 +22,7 @@ const STATS_TAG = { type: 'AiBart', id: 'STATS' } as const;
 const TRAINING_TAG = { type: 'AiBart', id: 'TRAINING' } as const;
 const CONVERSATION_TAG = { type: 'AiBart', id: 'CONVERSATION' } as const;
 
+export type { BartUserDto };
 export type BartLogQuery = { search?: string; rating?: 'up' | 'down'; offset: number; limit: number };
 
 const base = APP_CONFIG.BASE_API_URL + 'bart';
@@ -50,12 +52,18 @@ export const bartApi = apiSlice.injectEndpoints({
 
     // ---- staff: AI Query Log ----
 
-    // 200: { Rows, Total }, newest first. search matches the question, answer, correction, user and company; rating narrows to thumbs up or down.
+    // 200: { Rows, Total, AllCount, UpCount, DownCount }, newest first; the three counts follow the search, not the rating. search matches the question, answer, correction, user and company; rating narrows to thumbs up or down.
     getBartLog: builder.query<BartLogPageDto, BartLogQuery>({
       query: ({ search, rating, offset, limit }) => ({
         url: `${base}/admin/log`,
         params: { ...(search ? { q: search } : {}), ...(rating ? { rating } : {}), offset, limit },
       }),
+      providesTags: [LOG_TAG],
+    }),
+
+    // 200: the figures of one user of the log, for the profile window. 404 NotFound: the user has no entry.
+    getBartUser: builder.query<BartUserDto, number>({
+      query: (userId) => `${base}/admin/users/${userId}`,
       providesTags: [LOG_TAG],
     }),
 
@@ -87,5 +95,5 @@ export const bartApi = apiSlice.injectEndpoints({
 
 export const {
   useAskBartMutation, useRateBartAnswerMutation, useLogBartActionMutation,
-  useGetBartLogQuery, useGetBartStatsQuery, useGetBartTrainingQuery, useGetBartConversationQuery, usePutBartCorrectionMutation,
+  useGetBartLogQuery, useGetBartUserQuery, useGetBartStatsQuery, useGetBartTrainingQuery, useGetBartConversationQuery, usePutBartCorrectionMutation,
 } = bartApi;

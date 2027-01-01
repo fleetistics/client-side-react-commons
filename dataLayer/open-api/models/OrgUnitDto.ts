@@ -10,6 +10,8 @@ export type OrgUnitDto = {
     Code?: string;
     Location?: string;
     IsActive?: boolean;
+    Version?: string;
+    AssetCount?: number;
     HasAssets?: boolean;
     HasTransfers?: boolean;
 };
