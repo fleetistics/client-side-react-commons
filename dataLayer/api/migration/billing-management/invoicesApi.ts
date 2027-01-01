@@ -15,6 +15,7 @@ import type { InvoiceReasonDto } from '@/client-side.Commons/dataLayer/open-api/
 import type { InvoiceSettingsDto } from '@/client-side.Commons/dataLayer/open-api/models/InvoiceSettingsDto';
 import type { InvoiceSummaryDto } from '@/client-side.Commons/dataLayer/open-api/models/InvoiceSummaryDto';
 import type { PaymentCreateDto } from '@/client-side.Commons/dataLayer/open-api/models/PaymentCreateDto';
+import type { PaymentDetailsDto } from '@/client-side.Commons/dataLayer/open-api/models/PaymentDetailsDto';
 import type { RecurringChargeDto } from '@/client-side.Commons/dataLayer/open-api/models/RecurringChargeDto';
 import type { RecurringPreviewDto } from '@/client-side.Commons/dataLayer/open-api/models/RecurringPreviewDto';
 import type { RecurringPreviewInvoiceDto } from '@/client-side.Commons/dataLayer/open-api/models/RecurringPreviewInvoiceDto';
@@ -53,7 +54,7 @@ const moneyTags = (id: number) => [LIST_TAG, idTag(id), STATEMENT_TAG, ACCOUNTS_
 
 export type {
   InvoiceSettingsDto, InvoiceListItemDto, InvoiceSummaryDto, InvoiceFilteredSummaryDto, InvoiceListDto, InvoiceLineDto, InvoicePaymentDto, InvoiceEventDto, InvoiceDto, InvoiceCreateDto, InvoiceLineInDto, InvoicePutDto,
-  InvoiceIssueDto, InvoiceReasonDto, PaymentCreateDto, RecurringPreviewDto, RecurringPreviewInvoiceDto, RecurringPreviewLineDto, RemitToDto, RemitToPutDto, RecurringRunDto, RecurringRunResultDto, RecurringChargeDto, StatementDto, StatementLineDto, StatementAgingDto,
+  InvoiceIssueDto, InvoiceReasonDto, PaymentCreateDto, PaymentDetailsDto, RecurringPreviewDto, RecurringPreviewInvoiceDto, RecurringPreviewLineDto, RemitToDto, RemitToPutDto, RecurringRunDto, RecurringRunResultDto, RecurringChargeDto, StatementDto, StatementLineDto, StatementAgingDto,
 };
 
 /** The list filters the server accepts (`all` is sent as no parameter). */
