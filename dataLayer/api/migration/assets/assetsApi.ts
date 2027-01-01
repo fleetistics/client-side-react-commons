@@ -2,6 +2,8 @@ import { apiSlice } from '@/client-side.Commons/dataLayer/core/apiSlice';
 import type { AccessoryCatalogDto } from '@/client-side.Commons/dataLayer/open-api/models/AccessoryCatalogDto';
 import type { AssetCreateDto } from '@/client-side.Commons/dataLayer/open-api/models/AssetCreateDto';
 import type { AssetDto } from '@/client-side.Commons/dataLayer/open-api/models/AssetDto';
+import type { AssetImportResultDto } from '@/client-side.Commons/dataLayer/open-api/models/AssetImportResultDto';
+import type { AssetImportRowDto } from '@/client-side.Commons/dataLayer/open-api/models/AssetImportRowDto';
 import type { AssetListDto } from '@/client-side.Commons/dataLayer/open-api/models/AssetListDto';
 import type { AssetPatchDto } from '@/client-side.Commons/dataLayer/open-api/models/AssetPatchDto';
 import type { AssetWarrantyReportDto } from '@/client-side.Commons/dataLayer/open-api/models/AssetWarrantyReportDto';
@@ -25,12 +27,17 @@ const REPORT_TAG = { type: 'Assets', id: 'REPORT' } as const;
 const CATALOG_TAG = { type: 'AssetAccessories', id: 'CATALOG' } as const;
 // The asset columns of Fleet Status / Fuel, the device picker and the unit's HasAssets flag follow every asset write.
 const FLEET_TAGS = [{ type: 'FleetDevices', id: 'LIST' }, { type: 'FleetFuel', id: 'LIST' }, { type: 'OrgUnits', id: 'LIST' }] as const;
+const GROUPS_TAG = { type: 'FleetGroups', id: 'LIST' } as const;
+
+export type { AssetImportResultDto, AssetImportRowDto };
 
 /** A row of the inventory list: what the server always sends is non-null, the optional links are null when absent. */
 export type AssetRow = {
   Id: number; AssetCode: string; AssetTypeId: number; StatusId: number; OwnershipId: number;
   Year: number | null; Make: string | null; Model: string | null; BodyType: string | null; Vin: string | null; AcquisitionCost: number | null;
   OrgUnitId: number | null; OrgUnitName: string | null;
+  /** The fleet group; an asset is in at most one. */
+  FleetGroupId: number | null; FleetGroupName: string | null;
   GpsDeviceId: number | null; GpsDeviceName: string | null; GpsDeviceSerial: string | null;
   DriverUserId: number | null; DriverName: string | null; DriverIsActive: boolean;
   /** The branch the asset is on loan to and the return date (yyyy-MM-dd) while a loan is active; null otherwise. */
@@ -44,6 +51,7 @@ export function toAssetRow(dto: AssetListDto): AssetRow {
     Id: dto.Id ?? 0, AssetCode: dto.AssetCode ?? '', AssetTypeId: dto.AssetTypeId ?? 0, StatusId: dto.StatusId ?? 0, OwnershipId: dto.OwnershipId ?? 0,
     Year: dto.Year ?? null, Make: dto.Make ?? null, Model: dto.Model ?? null, BodyType: dto.BodyType ?? null, Vin: dto.Vin ?? null, AcquisitionCost: dto.AcquisitionCost ?? null,
     OrgUnitId: dto.OrgUnitId ?? null, OrgUnitName: dto.OrgUnitName ?? null,
+    FleetGroupId: dto.FleetGroupId ?? null, FleetGroupName: dto.FleetGroupName ?? null,
     GpsDeviceId: dto.GpsDeviceId ?? null, GpsDeviceName: dto.GpsDeviceName ?? null, GpsDeviceSerial: dto.GpsDeviceSerial ?? null,
     DriverUserId: dto.DriverUserId ?? null, DriverName: dto.DriverName ?? null, DriverIsActive: dto.DriverIsActive ?? false,
     OnLoanToName: dto.OnLoanToName ?? null, OnLoanUntil: dto.OnLoanUntil ?? null,
@@ -67,13 +75,20 @@ export const assetsApi = apiSlice.injectEndpoints({
     // 201: the new asset. A repeated request (the shared retry of 5xx) answers 409 AssetCodeTaken; the list refresh then shows the asset.
     createAsset: builder.mutation<AssetDto, AssetCreateDto>({
       query: (body) => ({ url: base, method: 'POST', body }),
-      invalidatesTags: [LIST_TAG, REPORT_TAG, ...FLEET_TAGS],
+      invalidatesTags: [LIST_TAG, REPORT_TAG, GROUPS_TAG, ...FLEET_TAGS],
+    }),
+    // 200: how many were added and why the other lines were not. [Idempotent]: one key per file, resent until the server has answered for it.
+    // 409 AssetChanged: nothing was saved, try again.
+    importAssets: builder.mutation<AssetImportResultDto, { rows: AssetImportRowDto[]; key: string }>({
+      query: ({ rows, key }) => ({ url: `${base}/import`, method: 'POST', body: { Rows: rows }, headers: { 'Idempotency-Key': key }, timeout: 60 * 1000 }),
+      extraOptions: { retryCondition: () => false },
+      invalidatesTags: [LIST_TAG, REPORT_TAG, GROUPS_TAG, ...FLEET_TAGS],
     }),
     // 200: the asset with its new state. Only the fields in the patch change (null clears an optional field).
     patchAsset: builder.mutation<AssetDto, { assetId: number; patch: AssetPatchDto }>({
       query: ({ assetId, patch }) => ({ url: `${base}/${assetId}`, method: 'PATCH', body: patch }),
       // Also on an error (AssetChanged): the record and the list may be stale.
-      invalidatesTags: (_result, _error, { assetId }) => [LIST_TAG, REPORT_TAG, { type: 'Assets', id: assetId }, ...FLEET_TAGS],
+      invalidatesTags: (_result, _error, { assetId }) => [LIST_TAG, REPORT_TAG, { type: 'Assets', id: assetId }, GROUPS_TAG, ...FLEET_TAGS],
     }),
     // 200: the company's non-Sold assets, one row per warranty plus one 'No coverage' row per asset without any, with the evaluated status and the asset's current meters; Today is the company date.
     getAssetWarrantyReport: builder.query<AssetWarrantyReportDto, void>({
@@ -94,4 +109,4 @@ export const assetsApi = apiSlice.injectEndpoints({
   }),
 });
 
-export const { useGetAssetsQuery, useGetAssetQuery, useGetAssetWarrantyReportQuery, useCreateAssetMutation, usePatchAssetMutation, useGetAssetAccessoriesQuery, usePutAssetAccessoriesMutation } = assetsApi;
+export const { useGetAssetsQuery, useGetAssetQuery, useGetAssetWarrantyReportQuery, useCreateAssetMutation, useImportAssetsMutation, usePatchAssetMutation, useGetAssetAccessoriesQuery, usePutAssetAccessoriesMutation } = assetsApi;

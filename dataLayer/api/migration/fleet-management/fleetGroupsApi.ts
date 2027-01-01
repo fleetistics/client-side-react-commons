@@ -7,6 +7,7 @@ import type { FleetGroupPatchDto } from '@/client-side.Commons/dataLayer/open-ap
 // api-server's FleetGroupsController (/api/fleet/groups): the named, coloured asset groups of the caller's company (Fleet > Groups). An asset is in at most one group.
 // Any member of the company may call. Errors are ProblemDetails (code in brackets):
 //   400 ValidationFailed (errors.Name, Description, Color); 404 FleetGroupNotFound, AssetNotFound; 409 FleetGroupChanged (the list reloads).
+// An asset row and record also show their group, so the writes that change it reload the assets.
 // 401 is handled by the shared API layer. Every write reloads the list, also after an error: the request may still have been saved.
 const base = APP_CONFIG.BASE_API_URL + 'fleet/groups';
 
@@ -29,12 +30,12 @@ export const fleetGroupsApi = apiSlice.injectEndpoints({
     // 200: the group after the change; only the fields sent change.
     patchFleetGroup: builder.mutation<FleetGroupDto, { groupId: number; patch: FleetGroupPatchDto }>({
       query: ({ groupId, patch }) => ({ url: `${base}/${groupId}`, method: 'PATCH', body: patch }),
-      invalidatesTags: () => [LIST_TAG],
+      invalidatesTags: () => [LIST_TAG, 'Assets'],
     }),
     // 204: nothing; the group's assets become unassigned. A repeat answers 404 FleetGroupNotFound.
     deleteFleetGroup: builder.mutation<void, number>({
       query: (groupId) => ({ url: `${base}/${groupId}`, method: 'DELETE' }),
-      invalidatesTags: () => [LIST_TAG],
+      invalidatesTags: () => [LIST_TAG, 'Assets'],
     }),
     // 204: nothing. Puts the asset in the group (out of any other), or with groupId null takes it out of its group. A repeat answers 204 again.
     // `answeredAt` is taken before the reload of the invalidated list starts, so a list request that started at or after it carries the move.
@@ -42,7 +43,7 @@ export const fleetGroupsApi = apiSlice.injectEndpoints({
       query: ({ assetId, groupId }) =>
         groupId === null ? { url: `${base}/assets/${assetId}`, method: 'DELETE' } : { url: `${base}/${groupId}/assets/${assetId}`, method: 'PUT' },
       transformResponse: () => ({ answeredAt: Date.now() }),
-      invalidatesTags: () => [LIST_TAG],
+      invalidatesTags: () => [LIST_TAG, 'Assets'],
     }),
   }),
 });

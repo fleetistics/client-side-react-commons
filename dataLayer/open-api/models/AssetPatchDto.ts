@@ -5,6 +5,7 @@
 import type { AssetWarrantyInputDto } from './AssetWarrantyInputDto';
 export type AssetPatchDto = {
     AssetCode?: string;
+    FleetGroupId?: number | null;
     AssetTypeId?: number;
     StatusId?: number;
     OwnershipId?: number;

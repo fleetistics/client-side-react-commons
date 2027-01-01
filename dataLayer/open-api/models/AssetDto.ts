@@ -11,6 +11,8 @@ export type AssetDto = {
     OwnershipId?: number;
     OrgUnitId?: number;
     OrgUnitName?: string;
+    FleetGroupId?: number;
+    FleetGroupName?: string;
     GpsDeviceId?: number;
     GpsDeviceName?: string;
     GpsDeviceSerial?: string;

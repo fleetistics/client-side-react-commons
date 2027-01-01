@@ -2,11 +2,13 @@
 /* istanbul ignore file */
 /* tslint:disable */
 /* eslint-disable */
-export type ReportMonthDto = {
-    Month?: string;
+export type TcoCellDto = {
     Maintenance?: number;
     Fuel?: number;
     Other?: number;
-    Total?: number;
+    Purchase?: number;
+    Cost?: number;
+    DistanceMetres?: number;
+    EngineSeconds?: number;
 };
 
