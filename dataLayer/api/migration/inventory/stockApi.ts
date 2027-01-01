@@ -49,7 +49,7 @@ export type {
 };
 
 export type StockFilter = {
-  search?: string; typeId?: number; statusId?: number; stateId?: number; locationId?: number; branch?: string; attention?: boolean; archived?: boolean;
+  search?: string; typeId?: number; statusId?: number; stateId?: number; locationId?: number; branch?: string; attention?: boolean; archived?: boolean; show?: 'on-hand' | 'valued';
 };
 
 export type StockCsvFile = { text: string; fileName: string };

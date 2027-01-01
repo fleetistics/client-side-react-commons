@@ -22,7 +22,7 @@ const base = APP_CONFIG.BASE_API_URL + 'fleet/incidents';
 export type { IncidentChangeDto, IncidentCreateDto, IncidentDepartmentDto, IncidentDto, IncidentFileDto, IncidentPageDto, IncidentPatchDto, IncidentRowDto, IncidentShareDto, IncidentSummaryDto };
 
 export type IncidentSort = 'incident' | 'type' | 'asset' | 'driver' | 'severity' | 'status' | 'shared' | 'reported';
-export type IncidentFilter = { search?: string; typeId?: number; statusId?: number; sort: IncidentSort; descending: boolean };
+export type IncidentFilter = { search?: string; typeId?: number; statusId?: number; sort: IncidentSort; descending: boolean; show?: 'open' | 'critical' | 'injuries' | 'month' };
 
 /** A file of up to 100 MB does not fit the shared 10 s limit, and is not sent or read three times on a failure. */
 const FILE_TIMEOUT_MS = 30 * 60 * 1000;

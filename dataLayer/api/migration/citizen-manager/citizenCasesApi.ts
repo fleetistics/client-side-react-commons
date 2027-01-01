@@ -10,7 +10,7 @@ import type { CitizenJobDto } from '@/client-side.Commons/dataLayer/open-api/mod
 import type { CitizenListsDto } from '@/client-side.Commons/dataLayer/open-api/models/CitizenListsDto';
 
 export type { CitizenCaseCreateDto, CitizenCaseDto, CitizenCaseFileDto, CitizenCasePageDto, CitizenCaseRowDto, CitizenFiguresDto, CitizenJobDto, CitizenListsDto };
-export type CitizenCaseFilter = { search?: string; area?: string; status?: number };
+export type CitizenCaseFilter = { search?: string; area?: string; status?: number; show?: 'open' | 'urgent' | 'resolved' };
 export type CitizenChange =
   | { field: 'status'; body: { Version?: string; StatusId: number } }
   | { field: 'priority'; body: { Version?: string; PriorityId: number } }
