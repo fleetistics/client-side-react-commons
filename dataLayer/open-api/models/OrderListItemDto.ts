@@ -15,5 +15,10 @@ export type OrderListItemDto = {
     SourceQuoteNumber: string;
     Total: number;
     RecurringMonthly: number;
+    LineCount?: number;
+    Units?: number;
+    LatestInvoiceNumber?: string;
+    IsSigned?: boolean;
+    Payment?: string;
 };
 

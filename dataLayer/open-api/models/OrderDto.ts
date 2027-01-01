@@ -28,6 +28,14 @@ export type OrderDto = {
     InvoiceId?: number;
     InvoiceNumber?: string;
     Lines: Array<QuoteLineDto>;
+    PreparedByName?: string;
+    SignedByName?: string;
+    /**
+     * Unix timestamp (seconds since epoch, UTC)
+     */
+    SignedAt?: number;
+    TermsTitle?: string;
+    TermsVersion?: string;
     Id: number;
     Number: string;
     StatusId: number;
@@ -40,5 +48,10 @@ export type OrderDto = {
     SourceQuoteNumber: string;
     Total: number;
     RecurringMonthly: number;
+    LineCount?: number;
+    Units?: number;
+    LatestInvoiceNumber?: string;
+    IsSigned?: boolean;
+    Payment?: string;
 };
 

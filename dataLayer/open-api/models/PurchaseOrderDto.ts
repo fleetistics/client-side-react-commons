@@ -2,7 +2,9 @@
 /* istanbul ignore file */
 /* tslint:disable */
 /* eslint-disable */
-import type { PurchaseLineDto } from './PurchaseLineDto';
+import type { PurchaseInvoiceListItemDto } from './PurchaseInvoiceListItemDto';
+import type { PurchaseItemDto } from './PurchaseItemDto';
+import type { PurchaseOrderLineDto } from './PurchaseOrderLineDto';
 export type PurchaseOrderDto = {
     BuyerContactName?: string;
     BuyerContactEmail?: string;
@@ -20,7 +22,9 @@ export type PurchaseOrderDto = {
      * Unix timestamp (seconds since epoch, UTC)
      */
     ClosedAt?: number;
-    Lines: Array<PurchaseLineDto>;
+    Lines: Array<PurchaseOrderLineDto>;
+    Today: string;
+    Invoices: Array<PurchaseInvoiceListItemDto>;
     Id: number;
     Number: string;
     SellerCompanyId: number;
@@ -33,5 +37,8 @@ export type PurchaseOrderDto = {
     RecurringMonthly: number;
     InvoiceId?: number;
     InvoiceNumber?: string;
+    IsSalesOrder: boolean;
+    Items: Array<PurchaseItemDto>;
+    Stage?: string;
 };
 

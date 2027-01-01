@@ -3,6 +3,7 @@
 /* tslint:disable */
 /* eslint-disable */
 import type { OrderLookupItemDto } from './OrderLookupItemDto';
+import type { OrderStockDto } from './OrderStockDto';
 export type OrderSettingsDto = {
     TaxRate: number;
     TaxRateIsSet: boolean;
@@ -10,5 +11,6 @@ export type OrderSettingsDto = {
     TimeZoneId: string;
     ShippingMethods: Array<OrderLookupItemDto>;
     PaymentTerms: Array<OrderLookupItemDto>;
+    Stock: Array<OrderStockDto>;
 };
 

@@ -2,6 +2,7 @@
 /* istanbul ignore file */
 /* tslint:disable */
 /* eslint-disable */
+import type { PurchaseItemDto } from './PurchaseItemDto';
 export type PurchaseOrderListItemDto = {
     Id: number;
     Number: string;
@@ -15,5 +16,8 @@ export type PurchaseOrderListItemDto = {
     RecurringMonthly: number;
     InvoiceId?: number;
     InvoiceNumber?: string;
+    IsSalesOrder: boolean;
+    Items: Array<PurchaseItemDto>;
+    Stage?: string;
 };
 
