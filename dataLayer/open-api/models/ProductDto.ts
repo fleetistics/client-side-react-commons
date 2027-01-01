@@ -21,5 +21,6 @@ export type ProductDto = {
     VendorPhone?: string;
     Tiers: Array<ProductTierDto>;
     Version: string;
+    OnHand?: number;
 };
 
