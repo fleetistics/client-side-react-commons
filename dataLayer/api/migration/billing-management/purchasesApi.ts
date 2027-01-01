@@ -3,6 +3,8 @@ import { APP_CONFIG } from '@/client-side.Impl/config/app-config';
 import type { PurchaseSellerDto } from '@/client-side.Commons/dataLayer/open-api/models/PurchaseSellerDto';
 import type { PurchaseContextDto } from '@/client-side.Commons/dataLayer/open-api/models/PurchaseContextDto';
 import type { PurchaseLineDto } from '@/client-side.Commons/dataLayer/open-api/models/PurchaseLineDto';
+import type { PurchaseOrderLineDto } from '@/client-side.Commons/dataLayer/open-api/models/PurchaseOrderLineDto';
+import type { PurchaseItemDto } from '@/client-side.Commons/dataLayer/open-api/models/PurchaseItemDto';
 import type { PurchaseQuoteListItemDto } from '@/client-side.Commons/dataLayer/open-api/models/PurchaseQuoteListItemDto';
 import type { PurchaseQuoteSummaryDto } from '@/client-side.Commons/dataLayer/open-api/models/PurchaseQuoteSummaryDto';
 import type { PurchaseQuoteListDto } from '@/client-side.Commons/dataLayer/open-api/models/PurchaseQuoteListDto';
@@ -47,7 +49,7 @@ const STATEMENT_TAG = { type: 'Invoices', id: 'STATEMENT' } as const;
 const CHARGES_TAG = { type: 'Invoices', id: 'CHARGES' } as const;
 
 export type {
-  PurchaseSellerDto, PurchaseContextDto, PurchaseLineDto, PurchaseQuoteListItemDto, PurchaseQuoteSummaryDto, PurchaseQuoteListDto, PurchaseQuoteDto, PurchaseOrderListItemDto, PurchaseOrderSummaryDto, PurchaseOrderListDto, PurchaseOrderDto, PurchaseInvoiceListItemDto, PurchaseInvoiceSummaryDto, PurchaseInvoiceListDto, PurchasePaymentDto, PurchaseInvoiceDto, PurchaseChargeDto, PurchaseSubscriptionDto, StatementDto,
+  PurchaseSellerDto, PurchaseContextDto, PurchaseLineDto, PurchaseOrderLineDto, PurchaseItemDto, PurchaseQuoteListItemDto, PurchaseQuoteSummaryDto, PurchaseQuoteListDto, PurchaseQuoteDto, PurchaseOrderListItemDto, PurchaseOrderSummaryDto, PurchaseOrderListDto, PurchaseOrderDto, PurchaseInvoiceListItemDto, PurchaseInvoiceSummaryDto, PurchaseInvoiceListDto, PurchasePaymentDto, PurchaseInvoiceDto, PurchaseChargeDto, PurchaseSubscriptionDto, StatementDto,
   PurchaseAccountDto, PurchaseAccountPaymentDto, PurchaseNextInvoiceDto, PurchaseNextLineDto, PurchaseOpenInvoiceDto, PurchasePaymentListDto, BuyerContactDto, BuyerContactPutDto, PurchaseLastPaymentDto,
 };
 

@@ -6,6 +6,7 @@ import type { SalesSignatureDto } from './SalesSignatureDto';
 import type { SalesSnapshot } from './SalesSnapshot';
 export type SalesSigningDto = {
     Quote: SalesSnapshot;
+    HasHardware: boolean;
     State: string;
     Version: number;
     CanSign: boolean;

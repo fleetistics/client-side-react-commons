@@ -19,5 +19,8 @@ export type QuoteListItemDto = {
     IsCustomerRequest: boolean;
     OrderId?: number;
     OrderNumber?: string;
+    LineCount?: number;
+    Units?: number;
+    IsSigned?: boolean;
 };
 

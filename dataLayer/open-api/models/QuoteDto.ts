@@ -28,5 +28,8 @@ export type QuoteDto = {
     IsCustomerRequest: boolean;
     OrderId?: number;
     OrderNumber?: string;
+    LineCount?: number;
+    Units?: number;
+    IsSigned?: boolean;
 };
 

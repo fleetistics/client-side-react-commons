@@ -2,6 +2,7 @@
 /* istanbul ignore file */
 /* tslint:disable */
 /* eslint-disable */
+import type { PurchaseItemDto } from './PurchaseItemDto';
 import type { PurchaseLineDto } from './PurchaseLineDto';
 export type PurchaseQuoteDto = {
     BuyerCompanyName: string;
@@ -24,5 +25,7 @@ export type PurchaseQuoteDto = {
     RecurringMonthly: number;
     OrderId?: number;
     OrderNumber?: string;
+    Items: Array<PurchaseItemDto>;
+    SupplierContact?: string;
 };
 
