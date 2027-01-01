@@ -33,7 +33,7 @@ export const trainingAssignmentsApi = apiSlice.injectEndpoints({
     getAssignmentSummary: builder.query<AssignmentSummaryDto, void>({ query: () => ({ url: `${base}/summary` }), providesTags: [TAG] }),
     getAssignmentCourses: builder.query<AssignmentCourseRowDto[], void>({ query: () => ({ url: `${base}/courses` }), providesTags: [TAG] }),
     getAssignmentCourse: builder.query<AssignmentCourseDto, string>({ query: (courseId) => ({ url: `${base}/courses/${encodeURIComponent(courseId)}` }), providesTags: [TAG] }),
-    getAssignmentPeople: builder.query<AssignmentPeoplePageDto, { search?: string; overdue?: boolean; page: number }>({
+    getAssignmentPeople: builder.query<AssignmentPeoplePageDto, { search?: string; overdue?: boolean; open?: boolean; page: number }>({
       query: (params) => ({ url: `${base}/people`, params }),
       providesTags: [TAG],
     }),

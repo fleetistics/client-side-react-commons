@@ -12,7 +12,7 @@ import type { MyDemoDto } from '@/client-side.Commons/dataLayer/open-api/models/
 
 export type { DemoAccountCreateDto, DemoAccountDetailDto, DemoAccountListDto, DemoAccountRowDto, DemoInviteDto, DemoInviteResultDto, DemoProfileDto, DemoSettingsDto, MyDemoDto };
 
-export type DemoStatusFilter = 'active' | 'expired' | 'all';
+export type DemoStatusFilter = 'active' | 'ending' | 'expired' | 'all';
 
 // api-server's DemoAccountsController (/api/demo-accounts, the operator's staff) and MyDemoController (/mine, every user).
 // Errors: 400 ValidationFailed (errors.<field>), 403 NotSiteOwner, 404 DemoNotFound, 409 DemoChanged, DemoNotReady,

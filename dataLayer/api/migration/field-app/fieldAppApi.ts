@@ -9,7 +9,7 @@ import type { FieldAppTrackDto } from '@/client-side.Commons/dataLayer/open-api/
 import type { FieldAppTrackPointDto } from '@/client-side.Commons/dataLayer/open-api/models/FieldAppTrackPointDto';
 
 export type { FieldAppAlertDto, FieldAppDeviceDto, FieldAppFiguresDto, FieldAppRecordDto, FieldAppRecordPageDto, FieldAppTrackDto, FieldAppTrackPointDto };
-export type FieldAppRecordFilter = { type?: string; q?: string; from?: string; to?: string };
+export type FieldAppRecordFilter = { type?: string; q?: string; from?: string; to?: string; status?: 'active' };
 export type FieldAppCsvFile = { text: string; fileName: string };
 
 // api-server's FieldAppController (/api/field-app): the phones, open emergency alerts and field records of the caller's company.

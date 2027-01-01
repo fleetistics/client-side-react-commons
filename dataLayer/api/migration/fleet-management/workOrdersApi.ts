@@ -23,7 +23,7 @@ const base = APP_CONFIG.BASE_API_URL + 'fleet/work-orders';
 export type { WorkOrderAssetDto, WorkOrderCreateDto, WorkOrderDto, WorkOrderImportResultDto, WorkOrderImportRowDto, WorkOrderPageDto, WorkOrderPatchDto, WorkOrderPhotoDto, WorkOrderRowDto, WorkOrderSummaryDto };
 
 export type WorkOrderSort = 'number' | 'asset' | 'title' | 'priority' | 'assignee' | 'source' | 'due' | 'status' | 'completed';
-export type WorkOrderFilter = { search?: string; statusId?: number; priorityId?: number; sort: WorkOrderSort; descending: boolean };
+export type WorkOrderFilter = { search?: string; statusId?: number; priorityId?: number; sort: WorkOrderSort; descending: boolean; due?: 'risk' };
 
 /** A picture becomes an object URL, so no image bytes go into the store; an error body stays the server's readable ProblemDetails. */
 async function pictureUrlOrProblem(response: Response): Promise<unknown> {

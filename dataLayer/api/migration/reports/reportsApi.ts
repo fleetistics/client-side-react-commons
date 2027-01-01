@@ -16,7 +16,7 @@ type Optional<T, K extends keyof T> = Required<Omit<T, K>> & Pick<T, K>;
 export type ReportCell = ReportCellDto;
 export type ReportColumn = Required<ReportColumnDto>;
 export type ReportRow = { Id: string; Address?: ReportRowDto['Address']; Cells: ReportCell[] };
-export type ReportFigure = Optional<ReportFigureDto, 'Address'>;
+export type ReportFigure = Optional<ReportFigureDto, 'Address' | 'Key'>;
 export type ReportNote = Optional<ReportNoteDto, 'Address'>;
 export type ReportMonth = Required<ReportMonthDto>;
 export type ReportTable = Pick<ReportTableDto, 'From' | 'To'> & {
@@ -24,15 +24,15 @@ export type ReportTable = Pick<ReportTableDto, 'From' | 'To'> & {
   Total: number; TotalMatching: number; PageSize: number; AsOf: number; TimeZoneId: string;
 };
 
-export type ReportFilterArgs = { report: string; from?: string; to?: string; search?: string; sort?: string; descending?: boolean };
+export type ReportFilterArgs = { report: string; from?: string; to?: string; search?: string; sort?: string; descending?: boolean; filter?: string };
 export type ReportCsvFile = { text: string; fileName: string };
 
 const once = { retryCondition: () => false };
 /** A whole report may not fit the shared 10 s limit. */
 const LONG_TIMEOUT_MS = 2 * 60 * 1000;
 
-const params = ({ from, to, search, sort, descending }: ReportFilterArgs) => ({
-  ...(from ? { from } : {}), ...(to ? { to } : {}), ...(search ? { search } : {}), ...(sort ? { sort, descending: !!descending } : {}),
+const params = ({ from, to, search, sort, descending, filter }: ReportFilterArgs) => ({
+  ...(from ? { from } : {}), ...(to ? { to } : {}), ...(search ? { search } : {}), ...(sort ? { sort, descending: !!descending } : {}), ...(filter ? { filter } : {}),
 });
 
 export const reportsApi = apiSlice.injectEndpoints({

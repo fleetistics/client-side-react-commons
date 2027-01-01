@@ -53,7 +53,7 @@ export const scheduledReportsApi = apiSlice.injectEndpoints({
       query: () => ({ url: `${base}/summary` }),
       providesTags: [TAG],
     }),
-    getReportSchedules: builder.query<ReportSchedulePageDto, { search?: string; page: number }>({
+    getReportSchedules: builder.query<ReportSchedulePageDto, { search?: string; page: number; show?: 'active' | 'due' }>({
       query: (params) => ({ url: base, params }),
       providesTags: [TAG],
     }),

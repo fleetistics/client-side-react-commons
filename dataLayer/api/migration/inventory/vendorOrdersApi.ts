@@ -34,7 +34,7 @@ export type {
   VendorOrderSummaryDto,
 };
 
-export type VendorOrderFilter = { search?: string; status?: number; branch?: string };
+export type VendorOrderFilter = { search?: string; status?: number; branch?: string; show?: 'open' | 'active' };
 export type VendorOrderStep = 'issue' | 'close-short' | 'cancel' | 'archive';
 export type VendorOrderCsvFile = { text: string; fileName: string };
 

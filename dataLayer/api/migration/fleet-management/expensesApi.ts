@@ -22,7 +22,7 @@ export type { ExpenseChangeDto, ExpenseCreateDto, ExpenseDto, ExpenseFileDto, Ex
 export type ExpenseSort = 'date' | 'expense' | 'category' | 'asset' | 'by' | 'total' | 'status';
 /** Every filter except the status tab: what the figures follow. */
 export type ExpenseFilter = { search?: string; categoryId?: number; assetId?: number; from?: string; to?: string };
-export type ExpenseListFilter = ExpenseFilter & { statusId?: number; sort: ExpenseSort; descending: boolean };
+export type ExpenseListFilter = ExpenseFilter & { statusId?: number; show?: 'spent' | 'reimbursable'; sort: ExpenseSort; descending: boolean };
 
 /** A receipt of up to 10 MB may not fit the shared 10 s limit, and is not sent or read three times on a failure. */
 const FILE_TIMEOUT_MS = 10 * 60 * 1000;

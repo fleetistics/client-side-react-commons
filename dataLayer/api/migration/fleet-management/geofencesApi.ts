@@ -24,8 +24,9 @@ export const geofencesApi = apiSlice.injectEndpoints({
       providesTags: [LIST_TAG],
     }),
     // 200: today's counts in the company's time zone and the latest 50 events. Polled by the page.
-    getGeofenceActivity: builder.query<FleetGeofenceActivityDto, void>({
-      query: () => ({ url: `${base}/activity` }),
+    getGeofenceActivity: builder.query<FleetGeofenceActivityDto, { show?: 'today' | 'alerts' } | void>({
+      // `show` picks the latest events from today's, or from today's alerts; the counts stay.
+      query: (params) => ({ url: `${base}/activity`, params: params?.show ? { show: params.show } : undefined }),
     }),
     // 201: the zone. [Idempotent]: `key` is a GUID made once per dialog and sent as the Idempotency-Key header (a retry resends it; renewed after a final answer).
     createGeofence: builder.mutation<FleetGeofenceDto, FleetGeofenceCreateDto & { key: string }>({

@@ -7,5 +7,6 @@ export type ReportFigureDto = {
     Value?: number;
     Kind?: string;
     Address?: string;
+    Key?: string;
 };
 
