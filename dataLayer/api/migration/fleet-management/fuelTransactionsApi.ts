@@ -37,7 +37,7 @@ export const fuelTransactionsApi = apiSlice.injectEndpoints({
       providesTags: ['FuelTransactions'],
     }),
     // 200: the card spending of the days (at most 366). branch: absent = all, "none" = assets without one, or a unit id.
-    getFuelSpendSummary: builder.query<FuelSpendSummaryDto, { from: string; to: string; branch?: string }>({
+    getFuelSpendSummary: builder.query<FuelSpendSummaryDto, { from: string; to: string; branch?: number | 'none' }>({
       query: (params) => ({ url: `${base}/summary`, params }),
       providesTags: ['FuelTransactions'],
     }),
