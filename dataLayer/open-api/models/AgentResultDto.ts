@@ -10,6 +10,7 @@ export type AgentResultDto = {
     RunId?: number;
     Mode: string;
     Label: string;
+    Question?: string;
     Credits: number;
     Answer?: AgentAnswerDto;
     Skills: Array<AgentSkillRefDto>;

@@ -2,6 +2,8 @@ import { apiSlice } from '@/client-side.Commons/dataLayer/core/apiSlice';
 import { APP_CONFIG } from '@/client-side.Impl/config/app-config';
 import type { ProductCreateDto } from '@/client-side.Commons/dataLayer/open-api/models/ProductCreateDto';
 import type { ProductDto } from '@/client-side.Commons/dataLayer/open-api/models/ProductDto';
+import type { ProductImportResultDto } from '@/client-side.Commons/dataLayer/open-api/models/ProductImportResultDto';
+import type { ProductImportRowDto } from '@/client-side.Commons/dataLayer/open-api/models/ProductImportRowDto';
 import type { ProductLookupsDto } from '@/client-side.Commons/dataLayer/open-api/models/ProductLookupsDto';
 import type { ProductPutDto } from '@/client-side.Commons/dataLayer/open-api/models/ProductPutDto';
 import type { ProductTierDto } from '@/client-side.Commons/dataLayer/open-api/models/ProductTierDto';
@@ -15,7 +17,7 @@ const base = APP_CONFIG.BASE_API_URL + 'billing/products';
 
 const LIST_TAG = { type: 'Products', id: 'LIST' } as const;
 
-export type { ProductDto, ProductCreateDto, ProductPutDto, ProductTierDto, ProductLookupsDto };
+export type { ProductImportResultDto, ProductImportRowDto, ProductDto, ProductCreateDto, ProductPutDto, ProductTierDto, ProductLookupsDto };
 
 export const productsApi = apiSlice.injectEndpoints({
   endpoints: (builder) => ({
@@ -33,6 +35,13 @@ export const productsApi = apiSlice.injectEndpoints({
       query: (body) => ({ url: base, method: 'POST', body }),
       invalidatesTags: () => [LIST_TAG],
     }),
+    // 200: how many were added and why the other lines were not. [Idempotent]: one key per file, resent until the server has answered for it.
+    // 409 SkuTaken: nothing was saved, try again.
+    importProducts: builder.mutation<ProductImportResultDto, { rows: ProductImportRowDto[]; key: string }>({
+      query: ({ rows, key }) => ({ url: `${base}/import`, method: 'POST', body: { Rows: rows }, headers: { 'Idempotency-Key': key }, timeout: 60 * 1000 }),
+      extraOptions: { retryCondition: () => false },
+      invalidatesTags: () => [LIST_TAG],
+    }),
     // 200: the full product with its new LatestUpdate. Also invalidates on an error, so 404 and 409 ProductChanged reload the list.
     updateProduct: builder.mutation<ProductDto, { id: number; body: ProductPutDto }>({
       query: ({ id, body }) => ({ url: `${base}/${id}`, method: 'PUT', body }),
@@ -41,4 +50,4 @@ export const productsApi = apiSlice.injectEndpoints({
   }),
 });
 
-export const { useGetProductLookupsQuery, useGetProductsQuery, useCreateProductMutation, useUpdateProductMutation } = productsApi;
+export const { useGetProductLookupsQuery, useGetProductsQuery, useCreateProductMutation, useImportProductsMutation, useUpdateProductMutation } = productsApi;

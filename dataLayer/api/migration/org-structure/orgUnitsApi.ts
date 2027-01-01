@@ -1,5 +1,6 @@
 import { apiSlice } from '@/client-side.Commons/dataLayer/core/apiSlice';
 import type { OrgUnitCreateDto } from '@/client-side.Commons/dataLayer/open-api/models/OrgUnitCreateDto';
+import type { OrgUnitDraftDto } from '@/client-side.Commons/dataLayer/open-api/models/OrgUnitDraftDto';
 import type { OrgUnitDto } from '@/client-side.Commons/dataLayer/open-api/models/OrgUnitDto';
 import type { OrgUnitPatchDto } from '@/client-side.Commons/dataLayer/open-api/models/OrgUnitPatchDto';
 import { APP_CONFIG } from '@/client-side.Impl/config/app-config';
@@ -17,11 +18,12 @@ const LIST_TAG = { type: 'OrgUnits', id: 'LIST' } as const;
 const ME_TAG = { type: 'OrgMe', id: 'ME' } as const;
 const ASSIGNMENTS_TAG = { type: 'OrgAssignments', id: 'LIST' } as const;
 
-export type OrgUnit = { Id: number; ParentId: number | null; LevelId: number; Name: string; Code: string | null; Location: string | null; IsActive: boolean; HasAssets: boolean; HasTransfers: boolean };
+export type OrgUnit = { Id: number; ParentId: number | null; LevelId: number; Name: string; Code: string | null; Location: string | null; IsActive: boolean; HasAssets: boolean; HasTransfers: boolean; Version: string; AssetCount: number };
+export type { OrgUnitDraftDto };
 
 /** The server always sends Id, LevelId, Name, IsActive, HasAssets and HasTransfers; ParentId, Code and Location are absent when null. */
 export function toOrgUnit(dto: OrgUnitDto): OrgUnit {
-  return { Id: dto.Id ?? 0, ParentId: dto.ParentId ?? null, LevelId: dto.LevelId ?? 0, Name: dto.Name ?? '', Code: dto.Code ?? null, Location: dto.Location ?? null, IsActive: dto.IsActive ?? true, HasAssets: dto.HasAssets ?? false, HasTransfers: dto.HasTransfers ?? false };
+  return { Id: dto.Id ?? 0, ParentId: dto.ParentId ?? null, LevelId: dto.LevelId ?? 0, Name: dto.Name ?? '', Code: dto.Code ?? null, Location: dto.Location ?? null, IsActive: dto.IsActive ?? true, HasAssets: dto.HasAssets ?? false, HasTransfers: dto.HasTransfers ?? false, Version: dto.Version ?? '', AssetCount: dto.AssetCount ?? 0 };
 }
 
 export const orgUnitsApi = apiSlice.injectEndpoints({
@@ -31,6 +33,13 @@ export const orgUnitsApi = apiSlice.injectEndpoints({
       query: () => ({ url: base }),
       transformResponse: (rows: OrgUnitDto[]) => rows.map(toOrgUnit),
       providesTags: [LIST_TAG],
+    }),
+    // 200: the whole tree after the draft. All or nothing: a refusal names the level in its detail and carries its id or temporary key in errors.Level;
+    // 409 OrgUnitChanged when someone else changed a level meanwhile. Not retried: a repeat of a saved draft would be refused.
+    saveOrgDraft: builder.mutation<OrgUnitDto[], OrgUnitDraftDto>({
+      query: (body) => ({ url: `${base}/draft`, method: 'POST', body }),
+      extraOptions: { retryCondition: () => false },
+      invalidatesTags: () => [LIST_TAG, ME_TAG, ASSIGNMENTS_TAG],
     }),
     // 201: the new unit. A repeated request (the shared retry of 5xx) answers 409 NameTaken or RootExists; the list refresh then shows the unit.
     createOrgUnit: builder.mutation<OrgUnitDto, OrgUnitCreateDto>({
@@ -52,4 +61,4 @@ export const orgUnitsApi = apiSlice.injectEndpoints({
   }),
 });
 
-export const { useGetOrgUnitsQuery, useCreateOrgUnitMutation, usePatchOrgUnitMutation, useDeleteOrgUnitMutation } = orgUnitsApi;
+export const { useSaveOrgDraftMutation, useGetOrgUnitsQuery, useCreateOrgUnitMutation, usePatchOrgUnitMutation, useDeleteOrgUnitMutation } = orgUnitsApi;

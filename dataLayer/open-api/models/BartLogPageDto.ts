@@ -6,5 +6,8 @@ import type { BartLogRowDto } from './BartLogRowDto';
 export type BartLogPageDto = {
     Rows: Array<BartLogRowDto>;
     Total: number;
+    AllCount?: number;
+    UpCount?: number;
+    DownCount?: number;
 };
 
