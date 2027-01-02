@@ -13,5 +13,9 @@ export type DemoAccountCreateDto = {
     ContactName?: string;
     ContactEmail?: string;
     Description?: string;
+    Sector?: string;
+    SectorOther?: string;
+    ProspectContactId?: number;
+    Days?: number;
 };
 
