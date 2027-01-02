@@ -10,8 +10,9 @@ import type { RecurringChargeRowDto } from '@/client-side.Commons/dataLayer/open
 import type { PaymentIssuesDto } from '@/client-side.Commons/dataLayer/open-api/models/PaymentIssuesDto';
 import type { PaymentIssueRowDto } from '@/client-side.Commons/dataLayer/open-api/models/PaymentIssueRowDto';
 import type { PaymentIssuesSummaryDto } from '@/client-side.Commons/dataLayer/open-api/models/PaymentIssuesSummaryDto';
+import type { PaymentIssueMarkDto } from '@/client-side.Commons/dataLayer/open-api/models/PaymentIssueMarkDto';
 
-// api-server's BillingAnalyticsController (/api/billing/analytics): the seller's Billing Dashboard, its recurring charges table with the CSV, and Payment Issues. Read only. Any member of the seller company
+// api-server's BillingAnalyticsController (/api/billing/analytics): the seller's Billing Dashboard, its recurring charges table with the CSV, and Payment Issues with resolve and reopen. Any member of the seller company
 // may call; every route is scoped to the caller's company as the seller. A company that sells nothing gets zeros and empty lists, not an error.
 // Errors are ProblemDetails (code in brackets):
 //   400 ValidationFailed (dashboard: Range; charges and export: Search, Status, Sort, Page, PageSize; payment issues: Search, Stage).
@@ -25,13 +26,13 @@ const ORDERS_TAG = { type: 'Orders', id: 'LIST' } as const;
 const ACCOUNTS_TAG = { type: 'CompanyAccounts', id: 'LIST' } as const;
 
 export type {
-  BillingDashboardDto, BillingQualityDto, MrrPointDto, RevenueSliceDto, TopAccountDto, RecurringChargePageDto, RecurringChargeRowDto, PaymentIssuesDto, PaymentIssueRowDto, PaymentIssuesSummaryDto,
+  BillingDashboardDto, BillingQualityDto, MrrPointDto, RevenueSliceDto, TopAccountDto, RecurringChargePageDto, RecurringChargeRowDto, PaymentIssuesDto, PaymentIssueRowDto, PaymentIssuesSummaryDto, PaymentIssueMarkDto,
 };
 
 export type DashboardRange = 3 | 6 | 12;
 export type ChargeStatusFilter = 'all' | 'active' | 'stopped';
 export type ChargeSort = 'account' | 'service' | 'amount' | 'since';
-export type PaymentStageFilter = 'all' | 'past-due' | 'serious' | 'critical' | 'suspended' | 'watch';
+export type PaymentStageFilter = 'all' | 'past-due' | 'serious' | 'critical' | 'suspended' | 'watch' | 'resolved';
 export type GetRecurringChargesArg = { search?: string; status?: ChargeStatusFilter; sort: ChargeSort; descending: boolean; page: number; pageSize: number };
 /** The CSV as text (the byte-order mark is added again by the page) and the file name the server chose. */
 export type CsvFile = { text: string; fileName: string };
@@ -81,7 +82,13 @@ export const billingAnalyticsApi = apiSlice.injectEndpoints({
       },
       providesTags: [INVOICES_TAG, ACCOUNTS_TAG],
     }),
+    // 204. 409 IssueChanged when the row is no longer what was on the screen. No invoice, balance or account status changes.
+    markPaymentIssue: builder.mutation<void, { resolve: boolean; body: PaymentIssueMarkDto }>({
+      query: ({ resolve, body }) => ({ url: `${base}/payment-issues/${resolve ? 'resolve' : 'reopen'}`, method: 'POST', body }),
+      extraOptions: { retryCondition: () => false },
+      invalidatesTags: [INVOICES_TAG],
+    }),
   }),
 });
 
-export const { useGetBillingDashboardQuery, useGetRecurringChargesQuery, useLazyExportRecurringChargesQuery, useGetPaymentIssuesQuery } = billingAnalyticsApi;
+export const { useGetBillingDashboardQuery, useGetRecurringChargesQuery, useLazyExportRecurringChargesQuery, useGetPaymentIssuesQuery, useMarkPaymentIssueMutation } = billingAnalyticsApi;

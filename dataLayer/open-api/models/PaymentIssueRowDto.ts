@@ -17,5 +17,11 @@ export type PaymentIssueRowDto = {
     InvoiceNumber?: string;
     OrderId?: number;
     DueDate?: string;
+    IsResolved?: boolean;
+    /**
+     * Unix timestamp (seconds since epoch, UTC)
+     */
+    ResolvedAt?: number;
+    ResolvedByName?: string;
 };
 
