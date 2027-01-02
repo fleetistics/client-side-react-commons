@@ -67,7 +67,8 @@ export const supportCasesApi = apiSlice.injectEndpoints({
     createSupportCase: builder.mutation<SupportCaseDto, SupportCaseCreateDto>({
       query: (body) => ({ url: base, method: 'POST', body }),
       extraOptions: { retryCondition: () => false },
-      invalidatesTags: ['SupportCases'],
+      // A case for a contact writes an activity on them.
+      invalidatesTags: (_result, _error, body) => (body.ContactUserId ? ['SupportCases', { type: 'Activities', id: 'ALL' }] : ['SupportCases']),
     }),
     // 200: the message, also the one already stored with this RequestKey.
     addSupportCaseMessage: builder.mutation<SupportCaseMessageDto, { number: number; body: string; key: string }>({
