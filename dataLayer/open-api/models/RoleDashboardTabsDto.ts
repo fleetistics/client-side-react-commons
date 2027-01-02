@@ -5,5 +5,6 @@
 export type RoleDashboardTabsDto = {
     Tabs?: Array<string>;
     Locked?: Array<string>;
+    IsOverridden?: boolean;
 };
 
