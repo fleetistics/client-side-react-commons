@@ -17,6 +17,10 @@ export type SaveActivityDto = {
     StartAt?: number;
     DurationMinutes?: number;
     Log?: boolean;
+    /**
+     * Unix timestamp (seconds since epoch, UTC)
+     */
+    CompletedAt?: number;
     Recurrence?: ActivityRecurrenceDto;
     IsPrivate?: boolean;
 };
