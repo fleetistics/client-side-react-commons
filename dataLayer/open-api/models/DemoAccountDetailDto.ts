@@ -9,6 +9,7 @@ import type { DemoRoleDto } from './DemoRoleDto';
 export type DemoAccountDetailDto = {
     Description?: string;
     Place?: string;
+    SampleDataName?: string;
     FleetSize?: number;
     Customers?: Array<string>;
     Services?: Array<string>;

@@ -278,6 +278,7 @@ export type { DemoInviteDto } from './models/DemoInviteDto';
 export type { DemoInviteResultDto } from './models/DemoInviteResultDto';
 export type { DemoMemberDto } from './models/DemoMemberDto';
 export type { DemoProfileDto } from './models/DemoProfileDto';
+export type { DemoSectorDto } from './models/DemoSectorDto';
 export type { DemoRoleDto } from './models/DemoRoleDto';
 export type { DemoSettingsDto } from './models/DemoSettingsDto';
 export type { DemoVersionDto } from './models/DemoVersionDto';

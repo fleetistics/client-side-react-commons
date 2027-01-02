@@ -7,10 +7,11 @@ import type { DemoAccountRowDto } from '@/client-side.Commons/dataLayer/open-api
 import type { DemoInviteDto } from '@/client-side.Commons/dataLayer/open-api/models/DemoInviteDto';
 import type { DemoInviteResultDto } from '@/client-side.Commons/dataLayer/open-api/models/DemoInviteResultDto';
 import type { DemoProfileDto } from '@/client-side.Commons/dataLayer/open-api/models/DemoProfileDto';
+import type { DemoSectorDto } from '@/client-side.Commons/dataLayer/open-api/models/DemoSectorDto';
 import type { DemoSettingsDto } from '@/client-side.Commons/dataLayer/open-api/models/DemoSettingsDto';
 import type { MyDemoDto } from '@/client-side.Commons/dataLayer/open-api/models/MyDemoDto';
 
-export type { DemoAccountCreateDto, DemoAccountDetailDto, DemoAccountListDto, DemoAccountRowDto, DemoInviteDto, DemoInviteResultDto, DemoProfileDto, DemoSettingsDto, MyDemoDto };
+export type { DemoAccountCreateDto, DemoAccountDetailDto, DemoAccountListDto, DemoAccountRowDto, DemoInviteDto, DemoInviteResultDto, DemoProfileDto, DemoSectorDto, DemoSettingsDto, MyDemoDto };
 
 export type DemoStatusFilter = 'active' | 'ending' | 'expired' | 'all';
 
@@ -47,6 +48,7 @@ export const demoAccountsApi = apiSlice.injectEndpoints({
         providesTags: ['DemoAccounts'],
       }),
       getDemoProfiles: builder.query<DemoProfileDto[], void>({ query: () => ({ url: `${base}/profiles` }), keepUnusedDataFor: 3600 }),
+      getDemoIndustries: builder.query<DemoSectorDto[], void>({ query: () => ({ url: `${base}/industries` }), keepUnusedDataFor: 3600 }),
       getDemoSettings: builder.query<DemoSettingsDto, void>({ query: () => ({ url: `${base}/settings` }), providesTags: ['DemoAccounts'] }),
       saveDemoSettings: builder.mutation<DemoSettingsDto, DemoSettingsDto>({
         query: (body) => ({ url: `${base}/settings`, method: 'PUT', body }),
@@ -97,6 +99,6 @@ export const demoAccountsApi = apiSlice.injectEndpoints({
 });
 
 export const {
-  useGetDemosQuery, useGetDemoQuery, useGetDemoProfilesQuery, useGetDemoSettingsQuery, useSaveDemoSettingsMutation, useCreateDemoMutation,
+  useGetDemosQuery, useGetDemoQuery, useGetDemoProfilesQuery, useGetDemoIndustriesQuery, useGetDemoSettingsQuery, useSaveDemoSettingsMutation, useCreateDemoMutation,
   useEndDemoMutation, useExtendDemoMutation, useInviteToDemoMutation, useGetMyDemoQuery,
 } = demoAccountsApi;
