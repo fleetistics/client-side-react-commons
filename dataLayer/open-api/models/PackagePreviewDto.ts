@@ -6,5 +6,6 @@ export type PackagePreviewDto = {
     Added: Array<string>;
     Pausing: Array<string>;
     PaidSeparately: Array<string>;
+    HasChanges?: boolean;
 };
 
