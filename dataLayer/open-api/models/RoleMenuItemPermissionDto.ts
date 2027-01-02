@@ -12,6 +12,8 @@ export type RoleMenuItemPermissionDto = {
     CanCreate: boolean;
     CanEdit: boolean;
     CanDelete: boolean;
+    CanSend?: boolean;
+    CanApprove?: boolean;
     Children?: Array<RoleMenuItemPermissionDto>;
 };
 

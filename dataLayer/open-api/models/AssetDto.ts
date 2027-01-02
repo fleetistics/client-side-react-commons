@@ -36,6 +36,10 @@ export type AssetDto = {
     Trim?: string;
     BodyType?: string;
     Color?: string;
+    MapIconId?: number;
+    MapIconColorKey?: string;
+    MapIconName?: string;
+    MapIconFileUrl?: string;
     Vendor?: string;
     EngineMake?: string;
     EngineModel?: string;

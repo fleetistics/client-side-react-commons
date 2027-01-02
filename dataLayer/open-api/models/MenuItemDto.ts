@@ -13,6 +13,8 @@ export type MenuItemDto = {
     CanEdit: boolean;
     CanCreate: boolean;
     CanDelete: boolean;
+    CanSend?: boolean;
+    CanApprove?: boolean;
     Children?: Array<MenuItemDto>;
 };
 

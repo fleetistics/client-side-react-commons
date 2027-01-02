@@ -5,5 +5,6 @@
 export type UpdateRoleDto = {
     Name?: string;
     Description?: string;
+    Color?: string;
 };
 

@@ -12,5 +12,6 @@ export type User2CompanyDto = {
      * Unix timestamp (seconds since epoch, UTC)
      */
     JoinedDate: number;
+    IsExternal?: boolean;
 };
 

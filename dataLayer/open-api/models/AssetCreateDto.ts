@@ -28,6 +28,8 @@ export type AssetCreateDto = {
     Trim?: string;
     BodyType?: string;
     Color?: string;
+    MapIconId?: number;
+    MapIconColorKey?: string;
     Vendor?: string;
     EngineMake?: string;
     EngineModel?: string;
