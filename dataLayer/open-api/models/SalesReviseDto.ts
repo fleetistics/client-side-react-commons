@@ -10,6 +10,7 @@ export type SalesReviseDto = {
     ExpectedCredit?: number;
     QuantitiesConfirmed?: boolean;
     Message?: string;
+    RequestId?: number;
     BuyerCompanyId?: number;
     BuyerContactUserId?: number;
     Lines?: Array<SalesLineInDto>;

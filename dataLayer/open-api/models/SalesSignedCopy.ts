@@ -2,6 +2,8 @@
 /* istanbul ignore file */
 /* tslint:disable */
 /* eslint-disable */
+import type { SalesSignStep } from './SalesSignStep';
+import type { SalesSiteDto } from './SalesSiteDto';
 import type { SalesSnapshot } from './SalesSnapshot';
 export type SalesSignedCopy = {
     Quote: SalesSnapshot;
@@ -14,5 +16,12 @@ export type SalesSignedCopy = {
      */
     SignedAt: number;
     IpAddress: string;
+    ConsentText?: string;
+    SignerTitle?: string;
+    UserAgent?: string;
+    TimeZone?: string;
+    Screen?: string;
+    Steps?: Array<SalesSignStep>;
+    Site?: SalesSiteDto;
 };
 

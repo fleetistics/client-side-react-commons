@@ -5,6 +5,7 @@
 import type { SalesLineInDto } from './SalesLineInDto';
 export type SalesPreviewDto = {
     QuoteId?: number;
+    RequestId?: number;
     BuyerCompanyId?: number;
     BuyerContactUserId?: number;
     Lines?: Array<SalesLineInDto>;
