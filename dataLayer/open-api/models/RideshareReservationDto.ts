@@ -2,6 +2,7 @@
 /* istanbul ignore file */
 /* tslint:disable */
 /* eslint-disable */
+import type { RideshareBreakdownContactDto } from './RideshareBreakdownContactDto';
 import type { RideshareEmailDto } from './RideshareEmailDto';
 import type { RideshareFileDto } from './RideshareFileDto';
 import type { RideshareInspectionDto } from './RideshareInspectionDto';
@@ -13,6 +14,9 @@ export type RideshareReservationDto = {
     EndLocal?: string;
     TimeZoneId?: string;
     ParkingSpace?: string;
+    KeyBoxSerial?: string;
+    BreakdownWhatToDo?: string;
+    BreakdownContacts?: Array<RideshareBreakdownContactDto>;
     IsOutOfService?: boolean;
     CreatedBy?: string;
     /**

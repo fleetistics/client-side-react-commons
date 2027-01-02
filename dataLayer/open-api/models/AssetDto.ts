@@ -21,6 +21,10 @@ export type AssetDto = {
     DriverIsActive?: boolean;
     AcquisitionCost?: number;
     PurchasePrice?: number;
+    MonthlyPayment?: number;
+    MonthlyLeasePayment?: number;
+    StateId?: number;
+    PhotoKey?: string;
     AcquisitionDate?: string;
     InServiceDate?: string;
     RegistrationExpires?: string;

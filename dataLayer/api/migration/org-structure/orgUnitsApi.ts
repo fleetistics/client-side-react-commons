@@ -18,12 +18,12 @@ const LIST_TAG = { type: 'OrgUnits', id: 'LIST' } as const;
 const ME_TAG = { type: 'OrgMe', id: 'ME' } as const;
 const ASSIGNMENTS_TAG = { type: 'OrgAssignments', id: 'LIST' } as const;
 
-export type OrgUnit = { Id: number; ParentId: number | null; LevelId: number; Name: string; Code: string | null; Location: string | null; IsActive: boolean; HasAssets: boolean; HasTransfers: boolean; Version: string; AssetCount: number };
+export type OrgUnit = { Id: number; ParentId: number | null; LevelId: number; Name: string; Code: string | null; Location: string | null; Street: string | null; City: string | null; State: string | null; Zip: string | null; IsActive: boolean; HasAssets: boolean; HasTransfers: boolean; Version: string; AssetCount: number };
 export type { OrgUnitDraftDto };
 
 /** The server always sends Id, LevelId, Name, IsActive, HasAssets and HasTransfers; ParentId, Code and Location are absent when null. */
 export function toOrgUnit(dto: OrgUnitDto): OrgUnit {
-  return { Id: dto.Id ?? 0, ParentId: dto.ParentId ?? null, LevelId: dto.LevelId ?? 0, Name: dto.Name ?? '', Code: dto.Code ?? null, Location: dto.Location ?? null, IsActive: dto.IsActive ?? true, HasAssets: dto.HasAssets ?? false, HasTransfers: dto.HasTransfers ?? false, Version: dto.Version ?? '', AssetCount: dto.AssetCount ?? 0 };
+  return { Id: dto.Id ?? 0, ParentId: dto.ParentId ?? null, LevelId: dto.LevelId ?? 0, Name: dto.Name ?? '', Code: dto.Code ?? null, Location: dto.Location ?? null, Street: dto.Street ?? null, City: dto.City ?? null, State: dto.State ?? null, Zip: dto.Zip ?? null, IsActive: dto.IsActive ?? true, HasAssets: dto.HasAssets ?? false, HasTransfers: dto.HasTransfers ?? false, Version: dto.Version ?? '', AssetCount: dto.AssetCount ?? 0 };
 }
 
 export const orgUnitsApi = apiSlice.injectEndpoints({

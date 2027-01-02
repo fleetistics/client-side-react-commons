@@ -14,6 +14,9 @@ export type AssetCreateDto = {
     FleetGroupId?: number;
     AcquisitionCost?: number;
     PurchasePrice?: number;
+    MonthlyPayment?: number;
+    MonthlyLeasePayment?: number;
+    StateId?: number;
     AcquisitionDate?: string;
     InServiceDate?: string;
     RegistrationExpires?: string;

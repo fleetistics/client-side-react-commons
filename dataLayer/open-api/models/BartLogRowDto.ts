@@ -33,5 +33,6 @@ export type BartLogRowDto = {
     CorrectionDate?: number;
     CorrectionTrain?: boolean;
     CorrectionCompanyId?: number;
+    SupportCaseNumber?: number;
 };
 

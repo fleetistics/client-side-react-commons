@@ -9,6 +9,10 @@ export type OrgUnitDto = {
     Name?: string;
     Code?: string;
     Location?: string;
+    Street?: string;
+    City?: string;
+    State?: string;
+    Zip?: string;
     IsActive?: boolean;
     Version?: string;
     AssetCount?: number;
