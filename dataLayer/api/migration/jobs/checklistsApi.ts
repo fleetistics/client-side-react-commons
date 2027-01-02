@@ -28,6 +28,7 @@ export const checklistsApi = apiSlice.injectEndpoints({
     getJobChecklists: builder.query<JobChecklistsDto, number>({ query: (jobId) => ({ url: ofJob(jobId) }), providesTags: ['JobChecklists'] }),
     addJobChecklist: builder.mutation<JobChecklistsDto, { jobId: number; templateId: number }>({
       query: ({ jobId, templateId }) => ({ url: ofJob(jobId), method: 'POST', body: { TemplateId: templateId } }),
+      extraOptions: once,
       invalidatesTags: ['JobChecklists'],
     }),
     tickJobChecklistItem: builder.mutation<JobChecklistsDto, { jobId: number; itemId: number; ticked: boolean }>({
