@@ -29,9 +29,10 @@ export interface MessageWithFiles {
 
 export const messageFilesApi = apiSlice.injectEndpoints({
   endpoints: (builder) => ({
-    // One request for all messages on screen. A message without files, or whose files the caller may not open, is not in the answer.
-    getMessageFiles: builder.query<MessageFileDto[], number[]>({
-      query: (ids) => `${messages}/files?${ids.map((id) => `messageIds=${id}`).join('&')}`,
+    // The files of one or a few messages (at most 20), or without ids those of the newest 500 messages with files. A message without files, or whose
+    // files the caller may not open, is not in the answer.
+    getMessageFiles: builder.query<MessageFileDto[], number[] | undefined>({
+      query: (ids) => (ids ? `${messages}/files?${ids.map((id) => `messageIds=${id}`).join('&')}` : `${messages}/files`),
       providesTags: [{ type: 'Messages', id: 'ALL' }],
     }),
     // [Idempotent]: the same key is sent again while the answer is unknown.
