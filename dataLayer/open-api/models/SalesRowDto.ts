@@ -19,6 +19,10 @@ export type SalesRowDto = {
     RecurringMonthly: number;
     PaymentTerm?: string;
     CreatedByName: string;
+    /**
+     * Unix timestamp (seconds since epoch, UTC)
+     */
+    RemindedAt?: number;
     OrderId?: number;
     OrderNumber?: string;
 };
