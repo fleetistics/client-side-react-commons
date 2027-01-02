@@ -32,5 +32,10 @@ export type ActivityDto = {
     OccurrenceCount?: number;
     IsPrivate: boolean;
     Recurrence?: ActivityRecurrenceDto;
+    CompletedByName?: string;
+    SupportCaseNumber?: number;
+    SupportCaseStatusId?: number;
+    JobTaskNumber?: number;
+    JobNumber?: number;
 };
 

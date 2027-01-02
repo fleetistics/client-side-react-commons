@@ -9,7 +9,11 @@ export type ContactLocationDto = {
     City?: string;
     State?: string;
     Zip?: string;
+    Latitude?: number;
+    Longitude?: number;
     IsJobSite?: boolean;
     IsBilling?: boolean;
+    IsShipping?: boolean;
+    LevelId?: number;
 };
 

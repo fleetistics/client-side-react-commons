@@ -7,5 +7,7 @@ export type ActivityRecurrenceDto = {
     Interval?: number;
     EndAfterCount?: number;
     EndOnDate?: string;
+    DayOfMonth?: number;
+    TimeZone?: string;
 };
 

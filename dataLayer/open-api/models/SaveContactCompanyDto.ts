@@ -24,5 +24,6 @@ export type SaveContactCompanyDto = {
     Locations?: Array<ContactLocationDto>;
     IsPrivate?: boolean;
     PrimaryContact?: SaveContactPersonDto;
+    DatabaseName?: string;
 };
 
