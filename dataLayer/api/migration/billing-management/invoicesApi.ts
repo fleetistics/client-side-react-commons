@@ -14,6 +14,10 @@ import type { InvoicePutDto } from '@/client-side.Commons/dataLayer/open-api/mod
 import type { InvoiceReasonDto } from '@/client-side.Commons/dataLayer/open-api/models/InvoiceReasonDto';
 import type { InvoiceSettingsDto } from '@/client-side.Commons/dataLayer/open-api/models/InvoiceSettingsDto';
 import type { InvoiceSummaryDto } from '@/client-side.Commons/dataLayer/open-api/models/InvoiceSummaryDto';
+import type { InvoiceTaxActionDto } from '@/client-side.Commons/dataLayer/open-api/models/InvoiceTaxActionDto';
+import type { InvoiceTaxDto } from '@/client-side.Commons/dataLayer/open-api/models/InvoiceTaxDto';
+import type { InvoiceTaxPreviewDto } from '@/client-side.Commons/dataLayer/open-api/models/InvoiceTaxPreviewDto';
+import type { InvoiceTaxPreviewResultDto } from '@/client-side.Commons/dataLayer/open-api/models/InvoiceTaxPreviewResultDto';
 import type { PaymentCreateDto } from '@/client-side.Commons/dataLayer/open-api/models/PaymentCreateDto';
 import type { PaymentDetailsDto } from '@/client-side.Commons/dataLayer/open-api/models/PaymentDetailsDto';
 import type { RecurringChargeDto } from '@/client-side.Commons/dataLayer/open-api/models/RecurringChargeDto';
@@ -55,6 +59,7 @@ const moneyTags = (id: number) => [LIST_TAG, idTag(id), STATEMENT_TAG, ACCOUNTS_
 export type {
   InvoiceSettingsDto, InvoiceListItemDto, InvoiceSummaryDto, InvoiceFilteredSummaryDto, InvoiceListDto, InvoiceLineDto, InvoicePaymentDto, InvoiceEventDto, InvoiceDto, InvoiceCreateDto, InvoiceLineInDto, InvoicePutDto,
   InvoiceIssueDto, InvoiceReasonDto, PaymentCreateDto, PaymentDetailsDto, RecurringPreviewDto, RecurringPreviewInvoiceDto, RecurringPreviewLineDto, RemitToDto, RemitToPutDto, RecurringRunDto, RecurringRunResultDto, RecurringChargeDto, StatementDto, StatementLineDto, StatementAgingDto,
+  InvoiceTaxActionDto, InvoiceTaxDto, InvoiceTaxPreviewDto, InvoiceTaxPreviewResultDto,
 };
 
 /** The list filters the server accepts (`all` is sent as no parameter). */
@@ -127,9 +132,21 @@ export const invoicesApi = apiSlice.injectEndpoints({
       query: ({ id, body }) => ({ url: `${base}/${id}`, method: 'PUT', body }),
       invalidatesTags: (_result, _error, { id }) => [LIST_TAG, idTag(id), 'Jobs'],
     }),
+    // 200: the draft with its new Version after its sales tax was removed, applied, re-addressed or taken from the settings. 409 InvoiceChanged, InvoiceStatusChanged, SalesTaxCannotApply.
+    changeInvoiceSalesTax: builder.mutation<InvoiceDto, { id: number; body: InvoiceTaxActionDto }>({
+      query: ({ id, body }) => ({ url: `${base}/${id}/sales-tax`, method: 'POST', body }),
+      extraOptions: { retryCondition: () => false },
+      invalidatesTags: (_result, _error, { id }) => [LIST_TAG, idTag(id), 'Jobs'],
+    }),
+    // 200: the figures a save of the draft would give. Saves nothing.
+    previewInvoiceSalesTax: builder.query<InvoiceTaxPreviewResultDto, { id: number; body: InvoiceTaxPreviewDto }>({
+      query: ({ id, body }) => ({ url: `${base}/${id}/sales-tax/preview`, method: 'POST', body }),
+      providesTags: (_result, _error, { id }) => [idTag(id)],
+    }),
     // 200: the invoice, now issued (a repeat answers 409 InvoiceStatusChanged).
     issueInvoice: builder.mutation<InvoiceDto, { id: number; body: InvoiceIssueDto }>({
       query: ({ id, body }) => ({ url: `${base}/${id}/issue`, method: 'POST', body }),
+      extraOptions: { retryCondition: () => false },
       invalidatesTags: (_result, _error, { id }) => [...moneyTags(id), 'Jobs' as const],
     }),
     // 200: the invoice, now void, with the reason (a repeat answers 409 InvoiceStatusChanged; 409 InvoiceHasPayments when a valid payment exists).
@@ -219,5 +236,5 @@ export const invoicesApi = apiSlice.injectEndpoints({
 export const {
   useGetInvoiceSettingsQuery, useGetInvoicesQuery, useGetInvoiceQuery, useLazyGetInvoiceQuery, useLazyExportInvoicesQuery, useCreateInvoiceMutation, useUpdateInvoiceMutation, useIssueInvoiceMutation, useVoidInvoiceMutation,
   useCloseInvoiceMutation, useArchiveInvoiceMutation, useUnarchiveInvoiceMutation, useDuplicateInvoiceMutation, useCreateInvoiceFromOrderMutation, useRecordPaymentMutation,
-  useVoidPaymentMutation, useRunRecurringMutation, useGetRecurringPreviewQuery, useGetRemitToQuery, useSaveRemitToMutation, useGetOrderChargesQuery, useStopChargeMutation, useResumeChargeMutation, useGetStatementQuery,
+  useVoidPaymentMutation, useChangeInvoiceSalesTaxMutation, usePreviewInvoiceSalesTaxQuery, useRunRecurringMutation, useGetRecurringPreviewQuery, useGetRemitToQuery, useSaveRemitToMutation, useGetOrderChargesQuery, useStopChargeMutation, useResumeChargeMutation, useGetStatementQuery,
 } = invoicesApi;
