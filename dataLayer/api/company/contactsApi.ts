@@ -15,6 +15,10 @@ import type { PatchContactPersonDto } from '@/client-side.Commons/dataLayer/open
 import type { SaveContactCompanyDto } from '@/client-side.Commons/dataLayer/open-api/models/SaveContactCompanyDto';
 import type { SaveContactPersonDto } from '@/client-side.Commons/dataLayer/open-api/models/SaveContactPersonDto';
 import { APP_CONFIG } from '@/client-side.Impl/config/app-config';
+import type { CompanyExportDto } from '@/client-side.Commons/dataLayer/open-api/models/CompanyExportDto';
+import type { CompanyFilterOptionsDto } from '@/client-side.Commons/dataLayer/open-api/models/CompanyFilterOptionsDto';
+import type { CompanyPageDto } from '@/client-side.Commons/dataLayer/open-api/models/CompanyPageDto';
+import type { CompanySummaryDto } from '@/client-side.Commons/dataLayer/open-api/models/CompanySummaryDto';
 
 // api-server's ContactsController (/api/contacts): the companies and people the caller's company keeps as contacts, plus its own company
 // and colleagues. Types are generated from the OpenAPI. Not restricted by role yet.
@@ -26,6 +30,21 @@ const contacts = APP_CONFIG.BASE_API_URL + 'contacts';
 // mutation refetches every list and detail. Lookups are stable and never invalidated.
 const ALL_TAG = { type: 'Contacts', id: 'ALL' } as const;
 const LOOKUPS_TAG = { type: 'Contacts', id: 'LOOKUPS' } as const;
+
+/** The filters of the Companies page (the caller's own company is never in it). */
+export interface CompanyFilter {
+  Search?: string;
+  Type?: number;
+  /** 1 Active, 13 Suspended, 14 Archived. */
+  Status?: number;
+  Revenue?: 'lt10' | '10to25' | 'gt25';
+  City?: string;
+  State?: string;
+}
+export interface CompanySort extends CompanyFilter {
+  Sort?: 'name' | 'contact' | 'city' | 'vehicles' | 'employees' | 'revenue' | 'status';
+  Descending?: boolean;
+}
 
 export const contactsApi = apiSlice.injectEndpoints({
   endpoints: (builder) => ({
@@ -39,6 +58,27 @@ export const contactsApi = apiSlice.injectEndpoints({
     getContactCompanies: builder.query<ContactCompanyRowDto[], void>({
       query: () => `${contacts}/companies`,
       providesTags: [ALL_TAG],
+    }),
+
+    // The Companies page: one page of rows, the figures over all matching rows, the places to filter by, and the export.
+    getCompanyPage: builder.query<CompanyPageDto, CompanySort & { Page: number; PageSize: 25 | 50 | 100 }>({
+      query: (params) => ({ url: `${contacts}/companies/page`, params }),
+      providesTags: [ALL_TAG],
+    }),
+
+    getCompanySummary: builder.query<CompanySummaryDto, CompanyFilter>({
+      query: (params) => ({ url: `${contacts}/companies/summary`, params }),
+      providesTags: [ALL_TAG],
+    }),
+
+    getCompanyFilterOptions: builder.query<CompanyFilterOptionsDto, void>({
+      query: () => `${contacts}/companies/filter-options`,
+      providesTags: [ALL_TAG],
+    }),
+
+    getCompanyExport: builder.query<CompanyExportDto, CompanySort>({
+      query: (params) => ({ url: `${contacts}/companies/export`, params }),
+      keepUnusedDataFor: 0,
     }),
 
     getContactCompany: builder.query<ContactCompanyDto, number>({
@@ -134,6 +174,11 @@ export const {
   useGetContactLookupsQuery,
   useGetContactCompaniesQuery,
   useGetContactCompanyQuery,
+  useLazyGetContactCompanyQuery,
+  useGetCompanyPageQuery,
+  useGetCompanySummaryQuery,
+  useGetCompanyFilterOptionsQuery,
+  useLazyGetCompanyExportQuery,
   useCreateContactCompanyMutation,
   useUpdateContactCompanyMutation,
   useGetContactPeopleQuery,
