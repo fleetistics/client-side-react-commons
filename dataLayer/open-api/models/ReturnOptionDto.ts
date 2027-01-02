@@ -10,7 +10,7 @@ export type ReturnOptionDto = {
     Sku: string;
     DeliveredDate: string;
     Left: number;
-    UnitFee: number;
+    Fees: Array<number>;
     Kinds: Array<ReturnKindDto>;
 };
 
