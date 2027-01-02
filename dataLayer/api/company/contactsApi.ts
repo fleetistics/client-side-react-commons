@@ -149,6 +149,8 @@ export const contactsApi = apiSlice.injectEndpoints({
     // Emails the person (replies go to the caller) and logs a Message activity: the activity lists refetch too.
     sendContactMessage: builder.mutation<ContactMessageResultDto, { id: number; body: SendContactMessageDto }>({
       query: ({ id, body }) => ({ url: `${contacts}/people/${id}/message`, method: 'POST', body }),
+      // A repeated request would send the email again.
+      extraOptions: { retryCondition: () => false },
       invalidatesTags: [{ type: 'Activities', id: 'ALL' }, { type: 'Messages', id: 'ALL' }],
     }),
 
