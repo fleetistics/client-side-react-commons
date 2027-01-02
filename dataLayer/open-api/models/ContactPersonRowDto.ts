@@ -17,5 +17,8 @@ export type ContactPersonRowDto = {
     StatusId: number;
     KindId: number;
     IsPrivate: boolean;
+    SubTypeId?: number;
+    LocationId?: number;
+    LocationName?: string;
 };
 

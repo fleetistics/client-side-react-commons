@@ -8,5 +8,7 @@ export type PatchContactPersonDto = {
     IsPrimary?: boolean;
     Title?: string;
     Mobile?: string;
+    SubTypeId?: number;
+    LocationId?: number;
 };
 

@@ -12,5 +12,7 @@ export type ContactLookupsDto = {
     PaymentTerms?: Array<LookupItemDto>;
     CompanyStatuses?: Array<LookupItemDto>;
     AccountManagers?: Array<UserLookupDto>;
+    ContactSubTypes?: Array<LookupItemDto>;
+    ArchiveReasons?: Array<LookupItemDto>;
 };
 

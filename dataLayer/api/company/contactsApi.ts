@@ -1,4 +1,7 @@
 import { apiSlice } from '@/client-side.Commons/dataLayer/core/apiSlice';
+import type { ArchiveContactDto } from '@/client-side.Commons/dataLayer/open-api/models/ArchiveContactDto';
+import type { ContactStructureDto } from '@/client-side.Commons/dataLayer/open-api/models/ContactStructureDto';
+import type { SaveContactStructureDto } from '@/client-side.Commons/dataLayer/open-api/models/SaveContactStructureDto';
 import type { ContactCompanyDto } from '@/client-side.Commons/dataLayer/open-api/models/ContactCompanyDto';
 import type { ContactDuplicateDto } from '@/client-side.Commons/dataLayer/open-api/models/ContactDuplicateDto';
 import type { ContactImportResultDto } from '@/client-side.Commons/dataLayer/open-api/models/ContactImportResultDto';
@@ -98,6 +101,20 @@ export const contactsApi = apiSlice.injectEndpoints({
       invalidatesTags: [ALL_TAG],
     }),
 
+    // All places of a company, one under another, with the people the caller sees at each.
+    getContactStructure: builder.query<ContactStructureDto, number>({
+      query: (id) => `${contacts}/companies/${id}/structure`,
+      providesTags: [ALL_TAG],
+    }),
+
+    // Replaces the places. 409 when they changed since they were read.
+    saveContactStructure: builder.mutation<ContactStructureDto, { id: number; body: SaveContactStructureDto }>({
+      query: ({ id, body }) => ({ url: `${contacts}/companies/${id}/structure`, method: 'PUT', body }),
+      // A repeated save would find its own first write and answer 409.
+      extraOptions: { retryCondition: () => false },
+      invalidatesTags: [ALL_TAG],
+    }),
+
     // Colleagues (members of the caller's company) and the contact people they can see, archived ones included (StatusId 14).
     getContactPeople: builder.query<ContactPersonRowDto[], void>({
       query: () => `${contacts}/people`,
@@ -154,8 +171,9 @@ export const contactsApi = apiSlice.injectEndpoints({
       invalidatesTags: [{ type: 'Activities', id: 'ALL' }, { type: 'Messages', id: 'ALL' }],
     }),
 
-    archiveContactPerson: builder.mutation<ContactPersonDto, number>({
-      query: (id) => ({ url: `${contacts}/people/${id}/archive`, method: 'POST' }),
+    // A contact needs a reason; a colleague takes none.
+    archiveContactPerson: builder.mutation<ContactPersonDto, { id: number; body?: ArchiveContactDto }>({
+      query: ({ id, body }) => ({ url: `${contacts}/people/${id}/archive`, method: 'POST', body }),
       invalidatesTags: [ALL_TAG],
     }),
 
@@ -183,6 +201,8 @@ export const {
   useLazyGetCompanyExportQuery,
   useCreateContactCompanyMutation,
   useUpdateContactCompanyMutation,
+  useGetContactStructureQuery,
+  useSaveContactStructureMutation,
   useGetContactPeopleQuery,
   useGetContactPersonQuery,
   useCreateContactPersonMutation,

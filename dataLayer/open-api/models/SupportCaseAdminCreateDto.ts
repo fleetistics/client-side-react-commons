@@ -18,5 +18,6 @@ export type SupportCaseAdminCreateDto = {
     RequestKey?: string;
     Reminder?: CaseReminderSaveDto;
     AiBartEntryId?: number;
+    ContactUserId?: number;
 };
 

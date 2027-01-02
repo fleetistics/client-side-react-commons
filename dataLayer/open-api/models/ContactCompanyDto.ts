@@ -28,5 +28,6 @@ export type ContactCompanyDto = {
     PrimaryContactUserId?: number;
     ContactCount: number;
     Locations?: Array<ContactLocationDto>;
+    DatabaseName?: string;
 };
 

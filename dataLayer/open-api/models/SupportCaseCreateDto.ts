@@ -17,5 +17,6 @@ export type SupportCaseCreateDto = {
     RequestKey?: string;
     Reminder?: CaseReminderSaveDto;
     AiBartEntryId?: number;
+    ContactUserId?: number;
 };
 

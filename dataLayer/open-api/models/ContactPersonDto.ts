@@ -21,5 +21,15 @@ export type ContactPersonDto = {
     IsPrimary: boolean;
     CompanyId?: number;
     CompanyName?: string;
+    SubTypeId?: number;
+    LocationId?: number;
+    LocationName?: string;
+    /**
+     * Unix timestamp (seconds since epoch, UTC)
+     */
+    ArchivedDate?: number;
+    ArchivedByName?: string;
+    ArchiveReasonId?: number;
+    ArchiveNote?: string;
 };
 
