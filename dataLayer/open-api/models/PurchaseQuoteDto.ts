@@ -10,6 +10,7 @@ export type PurchaseQuoteDto = {
     BuyerContactName: string;
     BuyerContactEmail?: string;
     TaxRate: number;
+    TaxLater?: boolean;
     Subtotal: number;
     TaxAmount: number;
     CustomerNotes?: string;

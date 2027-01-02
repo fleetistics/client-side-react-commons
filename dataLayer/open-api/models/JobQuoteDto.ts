@@ -28,6 +28,7 @@ export type JobQuoteDto = {
     Today?: string;
     SellerName?: string;
     TaxRate?: number;
+    TaxLater?: boolean;
     Subtotal?: number;
     TaxAmount?: number;
     Total?: number;

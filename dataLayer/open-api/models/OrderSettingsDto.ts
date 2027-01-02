@@ -6,6 +6,7 @@ import type { OrderLookupItemDto } from './OrderLookupItemDto';
 import type { OrderStockDto } from './OrderStockDto';
 export type OrderSettingsDto = {
     TaxRate: number;
+    TaxLater?: boolean;
     TaxRateIsSet: boolean;
     Today: string;
     TimeZoneId: string;

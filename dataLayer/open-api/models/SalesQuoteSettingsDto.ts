@@ -6,6 +6,7 @@ import type { SalesOptionDto } from './SalesOptionDto';
 export type SalesQuoteSettingsDto = {
     Today?: string;
     TaxRate?: number;
+    TaxLater?: boolean;
     IsTaxRateSet?: boolean;
     IsExempt?: boolean;
     Contacts: Array<SalesOptionDto>;

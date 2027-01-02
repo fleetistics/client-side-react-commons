@@ -11,6 +11,7 @@ export type SalesListDto = {
     Today: string;
     TimeZoneId: string;
     TaxRate: number;
+    TaxLater?: boolean;
     TaxRateIsSet: boolean;
     PaymentTerms: Array<SalesPaymentTermDto>;
 };

@@ -6,6 +6,7 @@ import type { InvoiceEventDto } from './InvoiceEventDto';
 import type { InvoiceLineDto } from './InvoiceLineDto';
 import type { InvoicePaymentDto } from './InvoicePaymentDto';
 import type { InvoiceRemitToDto } from './InvoiceRemitToDto';
+import type { InvoiceTaxDto } from './InvoiceTaxDto';
 export type InvoiceDto = {
     PurchaseOrderNumber?: string;
     PreferredPaymentMethod?: string;
@@ -26,6 +27,8 @@ export type InvoiceDto = {
     ShippingCost: number;
     ShipToAddress?: string;
     TaxAmount: number;
+    SalesTax?: InvoiceTaxDto;
+    CanUseSalesTaxSettings?: boolean;
     CustomerNotes?: string;
     InternalNotes?: string;
     /**

@@ -40,6 +40,7 @@ export type SalesDetailDto = {
     Lines: Array<SalesLineDto>;
     Subtotal: number;
     TaxRate: number;
+    TaxLater?: boolean;
     TaxAmount: number;
     Total: number;
     Credit: number;
