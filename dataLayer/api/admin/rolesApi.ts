@@ -60,10 +60,12 @@ export const rolesApi = apiSlice.injectEndpoints({
       invalidatesTags: (_r, _e, { roleId }) => [LIST_TAG, roleTag(roleId)],
     }),
 
-    // Deletes a role of the company that nobody has, with its access rights. 204.
-    deleteRole: builder.mutation<void, number>({
-      query: (roleId) => ({ url: `${base}/${roleId}`, method: 'DELETE' }),
-      invalidatesTags: (_r, _e, roleId) => [LIST_TAG, roleTag(roleId), USERS_TAG],
+    // Deletes a role of the company with its access rights; a role that users have only with moveToRoleId, which they get instead. 204.
+    deleteRole: builder.mutation<void, number | { roleId: number; moveToRoleId: number }>({
+      query: (arg) => typeof arg === 'number'
+        ? { url: `${base}/${arg}`, method: 'DELETE' }
+        : { url: `${base}/${arg.roleId}`, method: 'DELETE', params: { moveToRoleId: arg.moveToRoleId } },
+      invalidatesTags: (_r, _e, arg) => [LIST_TAG, roleTag(typeof arg === 'number' ? arg : arg.roleId), USERS_TAG],
     }),
 
     // The company's users with the role each has.

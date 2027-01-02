@@ -1132,3 +1132,6 @@ export type { WorkOrderRowDto } from './models/WorkOrderRowDto';
 export type { WorkOrderServiceDto } from './models/WorkOrderServiceDto';
 export type { WorkOrderStatusCountDto } from './models/WorkOrderStatusCountDto';
 export type { WorkOrderSummaryDto } from './models/WorkOrderSummaryDto';
+export type { CustomerRoleDto } from './models/CustomerRoleDto';
+export type { CustomerRoleListDto } from './models/CustomerRoleListDto';
+export type { MenuPreviewDto } from './models/MenuPreviewDto';
