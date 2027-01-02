@@ -14,6 +14,9 @@ export type AssetPatchDto = {
     DriverUserId?: number | null;
     AcquisitionCost?: number | null;
     PurchasePrice?: number | null;
+    MonthlyPayment?: number | null;
+    MonthlyLeasePayment?: number | null;
+    StateId?: number | null;
     AcquisitionDate?: string | null;
     InServiceDate?: string | null;
     RegistrationExpires?: string | null;

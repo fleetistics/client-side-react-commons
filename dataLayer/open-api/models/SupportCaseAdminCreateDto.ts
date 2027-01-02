@@ -17,5 +17,6 @@ export type SupportCaseAdminCreateDto = {
     CategoryId?: number;
     RequestKey?: string;
     Reminder?: CaseReminderSaveDto;
+    AiBartEntryId?: number;
 };
 

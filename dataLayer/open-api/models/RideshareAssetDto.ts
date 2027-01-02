@@ -17,5 +17,6 @@ export type RideshareAssetDto = {
     NextStart?: number;
     NextDriver?: string;
     Reservations?: number;
+    KeyBoxSerial?: string;
 };
 

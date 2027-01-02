@@ -8,5 +8,9 @@ export type OrgUnitCreateDto = {
     ParentId?: number | null;
     Code?: string;
     Location?: string;
+    Street?: string;
+    City?: string;
+    State?: string;
+    Zip?: string;
 };
 

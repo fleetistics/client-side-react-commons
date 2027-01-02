@@ -14,6 +14,10 @@ export type AssetListDto = {
     BodyType?: string;
     Vin?: string;
     AcquisitionCost?: number;
+    MonthlyPayment?: number;
+    MonthlyLeasePayment?: number;
+    StateId?: number;
+    PhotoKey?: string;
     OrgUnitId?: number;
     OrgUnitName?: string;
     FleetGroupId?: number;

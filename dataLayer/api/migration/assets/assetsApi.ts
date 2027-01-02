@@ -31,6 +31,20 @@ const GROUPS_TAG = { type: 'FleetGroups', id: 'LIST' } as const;
 
 export type { AssetImportResultDto, AssetImportRowDto };
 
+/** A file becomes an object URL, so no file bytes go into the store; an error body stays the server's readable ProblemDetails. */
+async function fileUrlOrProblem(response: Response): Promise<unknown> {
+  if (response.ok) return URL.createObjectURL(await response.blob());
+  const text = await response.text();
+  if (!text) return null;
+  try {
+    return JSON.parse(text);
+  } catch {
+    return text;
+  }
+}
+
+const PHOTO_TIMEOUT_MS = 5 * 60 * 1000;
+
 /** A row of the inventory list: what the server always sends is non-null, the optional links are null when absent. */
 export type AssetRow = {
   Id: number; AssetCode: string; AssetTypeId: number; StatusId: number; OwnershipId: number;
@@ -44,6 +58,12 @@ export type AssetRow = {
   OnLoanToName: string | null; OnLoanUntil: string | null;
   /** How many warranties the asset has, and the worst-first summary of their statuses (null when none). */
   WarrantyCount: number; WarrantyStatusId: number | null;
+  /** Stored facts about what the asset costs each month. */
+  MonthlyPayment: number | null; MonthlyLeasePayment: number | null;
+  /** 1 Operational, 2 Out of Service, 3 End of Life; null when not set. */
+  StateId: number | null;
+  /** Changes with the photo; null when the asset has none. */
+  PhotoKey: string | null;
 };
 
 export function toAssetRow(dto: AssetListDto): AssetRow {
@@ -56,6 +76,7 @@ export function toAssetRow(dto: AssetListDto): AssetRow {
     DriverUserId: dto.DriverUserId ?? null, DriverName: dto.DriverName ?? null, DriverIsActive: dto.DriverIsActive ?? false,
     OnLoanToName: dto.OnLoanToName ?? null, OnLoanUntil: dto.OnLoanUntil ?? null,
     WarrantyCount: dto.WarrantyCount ?? 0, WarrantyStatusId: dto.WarrantyStatusId ?? null,
+    MonthlyPayment: dto.MonthlyPayment ?? null, MonthlyLeasePayment: dto.MonthlyLeasePayment ?? null, StateId: dto.StateId ?? null, PhotoKey: dto.PhotoKey ?? null,
   };
 }
 
@@ -90,6 +111,35 @@ export const assetsApi = apiSlice.injectEndpoints({
       // Also on an error (AssetChanged): the record and the list may be stale.
       invalidatesTags: (_result, _error, { assetId }) => [LIST_TAG, REPORT_TAG, { type: 'Assets', id: assetId }, GROUPS_TAG, ...FLEET_TAGS],
     }),
+    // The photo as an object URL that lives as long as something shows it; `key` is the asset's PhotoKey, so a new photo is read again. 404 PhotoNotFound.
+    getAssetPhoto: builder.query<string, { assetId: number; key: string }>({
+      query: ({ assetId, key }) => ({ url: `${base}/${assetId}/photo`, params: { v: key }, responseHandler: fileUrlOrProblem, timeout: PHOTO_TIMEOUT_MS }),
+      extraOptions: { retryCondition: () => false },
+      keepUnusedDataFor: 0,
+      async onCacheEntryAdded(_arg, { cacheDataLoaded, cacheEntryRemoved, getCacheEntry }) {
+        try {
+          await cacheDataLoaded;
+        } catch {
+          return;
+        }
+        const url = getCacheEntry().data;
+        await cacheEntryRemoved;
+        if (url) URL.revokeObjectURL(url);
+      },
+    }),
+    // 204. The request body is the picture itself and replaces the one there is. 400 FileRejected, 503 FileStorageUnavailable.
+    setAssetPhoto: builder.mutation<void, { assetId: number; file: File }>({
+      // The type goes with the body: the shared base query drops a Content-Type header for a body that is not JSON.
+      query: ({ assetId, file }) => ({ url: `${base}/${assetId}/photo`, method: 'PUT', body: new Blob([file], { type: 'application/octet-stream' }), timeout: PHOTO_TIMEOUT_MS }),
+      extraOptions: { retryCondition: () => false },
+      invalidatesTags: (_result, _error, { assetId }) => [LIST_TAG, { type: 'Assets', id: assetId }],
+    }),
+    // 204.
+    removeAssetPhoto: builder.mutation<void, number>({
+      query: (assetId) => ({ url: `${base}/${assetId}/photo`, method: 'DELETE' }),
+      extraOptions: { retryCondition: () => false },
+      invalidatesTags: (_result, _error, assetId) => [LIST_TAG, { type: 'Assets', id: assetId }],
+    }),
     // 200: the company's non-Sold assets, one row per warranty plus one 'No coverage' row per asset without any, with the evaluated status and the asset's current meters; Today is the company date.
     getAssetWarrantyReport: builder.query<AssetWarrantyReportDto, void>({
       query: () => ({ url: `${base}/warranty-report` }),
@@ -109,4 +159,4 @@ export const assetsApi = apiSlice.injectEndpoints({
   }),
 });
 
-export const { useGetAssetsQuery, useGetAssetQuery, useGetAssetWarrantyReportQuery, useCreateAssetMutation, useImportAssetsMutation, usePatchAssetMutation, useGetAssetAccessoriesQuery, usePutAssetAccessoriesMutation } = assetsApi;
+export const { useGetAssetsQuery, useGetAssetQuery, useGetAssetWarrantyReportQuery, useCreateAssetMutation, useImportAssetsMutation, usePatchAssetMutation, useGetAssetAccessoriesQuery, usePutAssetAccessoriesMutation, useGetAssetPhotoQuery, useSetAssetPhotoMutation, useRemoveAssetPhotoMutation } = assetsApi;
