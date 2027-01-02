@@ -9,6 +9,11 @@ import type { DashboardLayoutDto } from '@/client-side.Commons/dataLayer/open-ap
 import type { DashboardMonthDto } from '@/client-side.Commons/dataLayer/open-api/models/DashboardMonthDto';
 import type { DashboardNamedDto } from '@/client-side.Commons/dataLayer/open-api/models/DashboardNamedDto';
 import type { DashboardRevenueDto } from '@/client-side.Commons/dataLayer/open-api/models/DashboardRevenueDto';
+import type { DashboardTimeDayDto } from '@/client-side.Commons/dataLayer/open-api/models/DashboardTimeDayDto';
+import type { DashboardTimeDto } from '@/client-side.Commons/dataLayer/open-api/models/DashboardTimeDto';
+import type { DashboardTimeOutDto } from '@/client-side.Commons/dataLayer/open-api/models/DashboardTimeOutDto';
+import type { DashboardTimePersonDto } from '@/client-side.Commons/dataLayer/open-api/models/DashboardTimePersonDto';
+import type { DashboardTimeRequestDto } from '@/client-side.Commons/dataLayer/open-api/models/DashboardTimeRequestDto';
 import type { DashboardWeekDto } from '@/client-side.Commons/dataLayer/open-api/models/DashboardWeekDto';
 import type { LifecycleAgeDto } from '@/client-side.Commons/dataLayer/open-api/models/LifecycleAgeDto';
 import type { LifecycleAssetDto } from '@/client-side.Commons/dataLayer/open-api/models/LifecycleAssetDto';
@@ -23,6 +28,11 @@ export type DashboardLayout = Required<DashboardLayoutDto>;
 export type DashboardCount = Required<DashboardCountDto>;
 export type DashboardNamed = Required<DashboardNamedDto>;
 export type DashboardMonth = Required<DashboardMonthDto>;
+export type DashboardTimePerson = Required<DashboardTimePersonDto>;
+export type DashboardTimeRequest = Required<DashboardTimeRequestDto>;
+export type DashboardTimeDay = Omit<Required<DashboardTimeDayDto>, 'Out'> & { Out: Required<DashboardTimeOutDto>[] };
+export type DashboardTime = Omit<Required<DashboardTimeDto>, 'People' | 'Availability' | 'Upcoming' | 'Waiting'> &
+  { People: DashboardTimePerson[]; Availability: DashboardTimeDay[]; Upcoming: DashboardTimeRequest[]; Waiting: DashboardTimeRequest[] };
 export type DashboardAssets = { Statuses: DashboardCount[] };
 export type Lifecycle = Omit<Required<LifecycleDto>, 'AverageAgeYears' | 'Ages' | 'ShareUsed'> & Pick<LifecycleDto, 'AverageAgeYears'> & { Ages: LifecycleAgeDto[]; ShareUsed: DashboardNamed[] };
 export type LifecycleAsset = LifecycleAssetDto;
@@ -50,6 +60,7 @@ export const dashboardApi = apiSlice.injectEndpoints({
       invalidatesTags: [TAG],
     }),
     resetDashboardLayout: builder.mutation<void, string>({ query: (dashboard) => ({ url: `${base}/layouts/${dashboard}`, method: 'DELETE' }), invalidatesTags: [TAG] }),
+    getDashboardTime: builder.query<DashboardTime, { days: number }>({ query: (params) => ({ url: `${base}/time`, params }) }),
     getDashboardAssets: builder.query<DashboardAssets, void>({ query: () => ({ url: `${base}/assets` }) }),
     getDashboardLifecycle: builder.query<Lifecycle, void>({ query: () => ({ url: `${base}/lifecycle` }) }),
     getDashboardLifecycleAssets: builder.query<LifecyclePage, { filter: LifecycleFilter; page: number }>({ query: (params) => ({ url: `${base}/lifecycle/assets`, params }) }),
@@ -66,5 +77,5 @@ export const dashboardApi = apiSlice.injectEndpoints({
 export const {
   useGetDashboardLayoutsQuery, useSaveDashboardLayoutMutation, useResetDashboardLayoutMutation, useGetDashboardAssetsQuery, useGetDashboardLifecycleQuery,
   useGetDashboardLifecycleAssetsQuery, useGetDashboardJobsQuery, useGetDashboardJobListQuery, useGetDashboardJobProgressQuery, useGetDashboardStockQuery,
-  useGetDashboardAgingQuery, useGetDashboardInvoicedQuery, useGetDashboardRevenueQuery,
+  useGetDashboardTimeQuery, useGetDashboardAgingQuery, useGetDashboardInvoicedQuery, useGetDashboardRevenueQuery,
 } = dashboardApi;
