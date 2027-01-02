@@ -5,6 +5,7 @@
 import type { StatementAgingDto } from './StatementAgingDto';
 import type { StatementLineDto } from './StatementLineDto';
 export type StatementDto = {
+    SellerCompanyId: number;
     BuyerCompanyId: number;
     BuyerName: string;
     AccountNumber: string;
