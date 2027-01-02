@@ -4,6 +4,7 @@
 /* eslint-disable */
 import type { SalesLineInDto } from './SalesLineInDto';
 export type SalesQuoteWriteDto = {
+    RequestId?: number;
     BuyerCompanyId?: number;
     BuyerContactUserId?: number;
     Lines?: Array<SalesLineInDto>;

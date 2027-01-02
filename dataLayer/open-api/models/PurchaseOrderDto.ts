@@ -5,7 +5,12 @@
 import type { PurchaseInvoiceListItemDto } from './PurchaseInvoiceListItemDto';
 import type { PurchaseItemDto } from './PurchaseItemDto';
 import type { PurchaseOrderLineDto } from './PurchaseOrderLineDto';
+import type { SalesSiteDto } from './SalesSiteDto';
+import type { ShipmentDto } from './ShipmentDto';
 export type PurchaseOrderDto = {
+    Shipments?: Array<ShipmentDto>;
+    Site?: SalesSiteDto;
+    SiteMode?: string;
     BuyerContactName?: string;
     BuyerContactEmail?: string;
     TaxRate: number;

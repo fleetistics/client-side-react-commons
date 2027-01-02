@@ -3,7 +3,12 @@
 /* tslint:disable */
 /* eslint-disable */
 import type { SalesOrderLineDto } from './SalesOrderLineDto';
+import type { SalesSiteDto } from './SalesSiteDto';
+import type { ShipmentDto } from './ShipmentDto';
 export type SalesOrderDto = {
+    Site?: SalesSiteDto;
+    SiteMode?: string;
+    Shipments?: Array<ShipmentDto>;
     Id: number;
     Number: string;
     StatusId: number;
