@@ -14,6 +14,7 @@ export type OrgUnitDto = {
     State?: string;
     Zip?: string;
     IsActive?: boolean;
+    IsPathOnly?: boolean;
     Version?: string;
     AssetCount?: number;
     HasAssets?: boolean;

@@ -141,8 +141,8 @@ export const assetsApi = apiSlice.injectEndpoints({
       invalidatesTags: (_result, _error, assetId) => [LIST_TAG, { type: 'Assets', id: assetId }],
     }),
     // 200: the company's non-Sold assets, one row per warranty plus one 'No coverage' row per asset without any, with the evaluated status and the asset's current meters; Today is the company date.
-    getAssetWarrantyReport: builder.query<AssetWarrantyReportDto, void>({
-      query: () => ({ url: `${base}/warranty-report` }),
+    getAssetWarrantyReport: builder.query<AssetWarrantyReportDto, { orgUnitId?: number }>({
+      query: ({ orgUnitId }) => ({ url: `${base}/warranty-report`, params: orgUnitId ? { orgUnitId } : {} }),
       // Also the list tag: a transfer or loan (orgTransfersApi) moves an asset to another branch and invalidates only the list.
       providesTags: [REPORT_TAG, LIST_TAG],
     }),
