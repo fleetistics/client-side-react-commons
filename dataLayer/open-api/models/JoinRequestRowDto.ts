@@ -17,5 +17,7 @@ export type JoinRequestRowDto = {
     CreationDate: number;
     PermissionRoleId?: number;
     GroupId?: number;
+    IsExternal?: boolean;
+    Blocked?: boolean;
 };
 

@@ -6,6 +6,9 @@ export type RoleSummaryDto = {
     Id: number;
     Name: string;
     Description?: string;
+    Color?: string;
+    BasedOnRoleName?: string;
+    CreatedByName?: string;
     IsSystem: boolean;
     IsOverridden: boolean;
     MemberCount: number;

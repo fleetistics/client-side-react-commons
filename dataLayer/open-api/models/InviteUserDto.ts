@@ -9,6 +9,7 @@ export type InviteUserDto = {
     GroupId?: number;
     Message?: string;
     RequireAdminApproval?: boolean;
+    IsExternal?: boolean;
     ValidDays?: number;
 };
 

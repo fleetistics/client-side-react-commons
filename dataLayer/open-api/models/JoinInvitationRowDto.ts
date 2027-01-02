@@ -23,5 +23,8 @@ export type JoinInvitationRowDto = {
     ExpirationDate: number;
     CreatedByUserId: number;
     CreatedByName?: string;
+    IsExternal?: boolean;
+    SendCount?: number;
+    Blocked?: boolean;
 };
 

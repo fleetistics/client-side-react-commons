@@ -6,5 +6,6 @@ export type CreateRoleDto = {
     Name?: string;
     Description?: string;
     CopyFromRoleId?: number;
+    Color?: string;
 };
 

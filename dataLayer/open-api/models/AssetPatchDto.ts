@@ -28,6 +28,8 @@ export type AssetPatchDto = {
     Trim?: string | null;
     BodyType?: string | null;
     Color?: string | null;
+    MapIconId?: number | null;
+    MapIconColorKey?: string | null;
     Vendor?: string | null;
     EngineMake?: string | null;
     EngineModel?: string | null;

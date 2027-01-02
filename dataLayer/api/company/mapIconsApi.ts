@@ -4,6 +4,7 @@ import type { MapIconConfig } from '@/client-side.Commons/dataLayer/model/map-ic
 import type { MapIconAssignmentDto } from '@/client-side.Commons/dataLayer/open-api/models/MapIconAssignmentDto';
 import type { MapIconAssignmentSetRequest } from '@/client-side.Commons/dataLayer/open-api/models/MapIconAssignmentSetRequest';
 import type { MapIconResetResponseData } from '@/client-side.Commons/dataLayer/open-api/models/MapIconResetResponseData';
+import type { MapIconChoiceListDto } from '@/client-side.Commons/dataLayer/open-api/models/MapIconChoiceListDto';
 import type { MapIconCatalogDto } from '@/client-side.Commons/dataLayer/open-api/models/MapIconCatalogDto';
 import type { MapIconChangeLogPageDto } from '@/client-side.Commons/dataLayer/open-api/models/MapIconChangeLogPageDto';
 import type { ImportMapIconsResponseData } from '@/client-side.Commons/dataLayer/open-api/models/ImportMapIconsResponseData';
@@ -22,6 +23,7 @@ import type { MapIconPatchDto } from '@/client-side.Commons/dataLayer/open-api/m
 //   POST   /api/map-icons/assignments/reset-company   every row of the caller's company at once; 200 with how many there were
 //   GET    /api/map-icons/catalog                     colours, categories, kinds and states (stable)
 //   GET    /api/map-icons?includeHidden=              the library (any signed-in user)
+//   GET    /api/map-icons/choices                     active icons and their files, for a company's pickers (403 without the company right)
 //   GET    /api/map-icons/change-log?skip=&take=&iconId=   the portal owner sees all, a company member only their company's entries
 //
 // Library writes, all for the portal owner only (any other caller gets 403 NotAllowed):
@@ -99,6 +101,12 @@ export const mapIconsApi = apiSlice.injectEndpoints({
       providesTags: [LIBRARY_TAG],
     }),
 
+    // The icons a company may choose from (an asset's own icon, the company's Map Icons page): active ones only, with their files.
+    getMapIconChoices: builder.query<MapIconChoiceListDto, void>({
+      query: () => ({ url: `${root}/choices` }),
+      providesTags: [LIBRARY_TAG],
+    }),
+
     // The owner adds an icon. Nothing that is drawn changes (a new icon is not assigned yet), so only the library is stale.
     createMapIcon: builder.mutation<MapIconDto, FormData>({
       query: (body) => ({ url: root, method: 'POST', body }),
@@ -167,6 +175,7 @@ export const {
   useResetCompanyMapIconAssignmentsMutation,
   useGetMapIconCatalogQuery,
   useGetMapIconsQuery,
+  useGetMapIconChoicesQuery,
   useCreateMapIconMutation,
   usePatchMapIconMutation,
   useReplaceMapIconFileMutation,

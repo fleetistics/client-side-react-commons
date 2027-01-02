@@ -8,5 +8,7 @@ export type RoleMenuItemGrantDto = {
     CanCreate?: boolean;
     CanEdit?: boolean;
     CanDelete?: boolean;
+    CanSend?: boolean;
+    CanApprove?: boolean;
 };
 
