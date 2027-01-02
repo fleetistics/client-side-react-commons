@@ -12,6 +12,7 @@ export type CompanyModuleDto = {
      */
     ChangedDate?: number;
     ChangedByName?: string;
+    ChangedIsOn?: boolean;
     IsAvailable?: boolean;
     Basis?: string;
     PackageName?: string;
@@ -32,6 +33,7 @@ export type CompanyModuleDto = {
      */
     RequestedAt?: number;
     IsPaid?: boolean;
+    PaidMonthly?: number;
     /**
      * Unix timestamp (seconds since epoch, UTC)
      */
