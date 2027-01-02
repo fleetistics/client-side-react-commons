@@ -28,5 +28,6 @@ export type SalesSnapshot = {
     TermsVersion: string;
     TermsSha256: string;
     AccessFeeNote?: string;
+    TaxLater?: boolean;
 };
 

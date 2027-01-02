@@ -9,6 +9,7 @@ export type OrderDto = {
     SellerName: string;
     BuyerContactEmail?: string;
     TaxRate: number;
+    TaxLater?: boolean;
     Subtotal: number;
     DiscountPercent: number;
     DiscountAmount: number;

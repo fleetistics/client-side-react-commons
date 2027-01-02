@@ -8,6 +8,7 @@ export type InvoiceSettingsDto = {
     TimeZoneId: string;
     TaxRate: number;
     TaxRateIsSet: boolean;
+    UsesStateRules?: boolean;
     PaymentMethods: Array<OrderLookupItemDto>;
     PaymentTerms: Array<OrderLookupItemDto>;
 };

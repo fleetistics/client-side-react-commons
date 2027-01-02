@@ -16,6 +16,7 @@ export type PurchaseOrderDto = {
     BuyerContactName?: string;
     BuyerContactEmail?: string;
     TaxRate: number;
+    TaxLater?: boolean;
     Subtotal: number;
     DiscountPercent: number;
     DiscountAmount: number;

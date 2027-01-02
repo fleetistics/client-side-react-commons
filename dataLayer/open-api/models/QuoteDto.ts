@@ -6,6 +6,7 @@ import type { QuoteLineDto } from './QuoteLineDto';
 export type QuoteDto = {
     SellerName: string;
     TaxRate: number;
+    TaxLater?: boolean;
     Subtotal: number;
     TaxAmount: number;
     CustomerNotes?: string;

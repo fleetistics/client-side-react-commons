@@ -4,6 +4,7 @@
 /* eslint-disable */
 export type QuoteSettingsDto = {
     TaxRate: number;
+    TaxLater?: boolean;
     TaxRateIsSet: boolean;
     Today: string;
     TimeZoneId: string;

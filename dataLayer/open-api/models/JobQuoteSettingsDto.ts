@@ -4,6 +4,7 @@
 /* eslint-disable */
 export type JobQuoteSettingsDto = {
     TaxRate?: number;
+    TaxLater?: boolean;
     IsTaxRateSet?: boolean;
     IsExempt?: boolean;
     Today?: string;

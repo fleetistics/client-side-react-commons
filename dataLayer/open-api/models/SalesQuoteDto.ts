@@ -24,6 +24,7 @@ export type SalesQuoteDto = {
     Today?: string;
     SellerName?: string;
     TaxRate?: number;
+    TaxLater?: boolean;
     Subtotal?: number;
     TaxAmount?: number;
     Total?: number;
@@ -33,6 +34,8 @@ export type SalesQuoteDto = {
     History: Array<JobHistoryDto>;
     InvoiceId?: number;
     InvoiceNumber?: string;
+    InvoiceDraftReason?: string;
+    TaxAtAccept?: boolean;
     Version?: number;
 };
 
