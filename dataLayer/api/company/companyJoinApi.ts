@@ -1,4 +1,5 @@
 import { apiSlice } from '@/client-side.Commons/dataLayer/core/apiSlice';
+import type { ApproveJoinRequestDto } from '@/client-side.Commons/dataLayer/open-api/models/ApproveJoinRequestDto';
 import type { CompanyJoinCodeDto } from '@/client-side.Commons/dataLayer/open-api/models/CompanyJoinCodeDto';
 import type { InvitationResultDto } from '@/client-side.Commons/dataLayer/open-api/models/InvitationResultDto';
 import type { InviteUserDto } from '@/client-side.Commons/dataLayer/open-api/models/InviteUserDto';
@@ -84,8 +85,11 @@ export const companyJoinApi = apiSlice.injectEndpoints({
     }),
 
     // Lets the person in (makes them a member): refetches the user-management context, which lists the members. 204.
-    approveJoinRequest: builder.mutation<void, number>({
-      query: (requestId) => ({ url: `${company}/requests/${requestId}/approve`, method: 'POST' }),
+    // The argument is the request's id alone (role and group of the invitation), or with the ones the admin chose.
+    approveJoinRequest: builder.mutation<void, number | { requestId: number; body: ApproveJoinRequestDto }>({
+      query: (arg) => typeof arg === 'number'
+        ? { url: `${company}/requests/${arg}/approve`, method: 'POST' }
+        : { url: `${company}/requests/${arg.requestId}/approve`, method: 'POST', body: arg.body },
       invalidatesTags: [REQUESTS_TAG],
       async onQueryStarted(_id, { dispatch, queryFulfilled }) {
         try {
