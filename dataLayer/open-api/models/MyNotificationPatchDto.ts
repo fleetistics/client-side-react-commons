@@ -4,5 +4,7 @@
 /* eslint-disable */
 export type MyNotificationPatchDto = {
     IsRead?: boolean;
+    IsStarred?: boolean;
+    IsArchived?: boolean;
 };
 
