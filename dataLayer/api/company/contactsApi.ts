@@ -1,5 +1,10 @@
 import { apiSlice } from '@/client-side.Commons/dataLayer/core/apiSlice';
 import type { ContactCompanyDto } from '@/client-side.Commons/dataLayer/open-api/models/ContactCompanyDto';
+import type { ContactDuplicateDto } from '@/client-side.Commons/dataLayer/open-api/models/ContactDuplicateDto';
+import type { ContactImportResultDto } from '@/client-side.Commons/dataLayer/open-api/models/ContactImportResultDto';
+import type { ContactImportRowDto } from '@/client-side.Commons/dataLayer/open-api/models/ContactImportRowDto';
+import type { FindContactDuplicateDto } from '@/client-side.Commons/dataLayer/open-api/models/FindContactDuplicateDto';
+import type { SaveContactWithActivityDto } from '@/client-side.Commons/dataLayer/open-api/models/SaveContactWithActivityDto';
 import type { ContactCompanyRowDto } from '@/client-side.Commons/dataLayer/open-api/models/ContactCompanyRowDto';
 import type { ContactLookupsDto } from '@/client-side.Commons/dataLayer/open-api/models/ContactLookupsDto';
 import type { ContactMessageResultDto } from '@/client-side.Commons/dataLayer/open-api/models/ContactMessageResultDto';
@@ -70,6 +75,25 @@ export const contactsApi = apiSlice.injectEndpoints({
       invalidatesTags: [ALL_TAG],
     }),
 
+    // 200: how many were added and why the other lines were not. [Idempotent]: one key per file, resent until the server has answered for it.
+    importContactPeople: builder.mutation<ContactImportResultDto, { rows: ContactImportRowDto[]; key: string }>({
+      query: ({ rows, key }) => ({ url: `${contacts}/people/import`, method: 'POST', body: { Rows: rows }, headers: { 'Idempotency-Key': key }, timeout: 60 * 1000 }),
+      extraOptions: { retryCondition: () => false },
+      invalidatesTags: [ALL_TAG],
+    }),
+
+    // 200: the visible person with this email or phone, or an empty answer. A POST so that no email gets into a URL; it changes nothing.
+    findContactDuplicate: builder.mutation<ContactDuplicateDto, FindContactDuplicateDto>({
+      query: (body) => ({ url: `${contacts}/people/find-duplicate`, method: 'POST', body }),
+    }),
+
+    // 201: the person and their first activity, saved together or not at all. [Idempotent].
+    createContactPersonWithActivity: builder.mutation<ContactPersonDto, { body: SaveContactWithActivityDto; key: string }>({
+      query: ({ body, key }) => ({ url: `${contacts}/people/with-activity`, method: 'POST', body, headers: { 'Idempotency-Key': key } }),
+      extraOptions: { retryCondition: () => false },
+      invalidatesTags: [ALL_TAG, { type: 'Activities', id: 'ALL' }],
+    }),
+
     // Replaces the person's info (whole form). 404 for a colleague: they are managed in User Management.
     updateContactPerson: builder.mutation<ContactPersonDto, { id: number; body: SaveContactPersonDto }>({
       query: ({ id, body }) => ({ url: `${contacts}/people/${id}`, method: 'PUT', body }),
@@ -115,6 +139,9 @@ export const {
   useGetContactPeopleQuery,
   useGetContactPersonQuery,
   useCreateContactPersonMutation,
+  useImportContactPeopleMutation,
+  useFindContactDuplicateMutation,
+  useCreateContactPersonWithActivityMutation,
   useUpdateContactPersonMutation,
   usePatchContactPersonMutation,
   useSendContactMessageMutation,

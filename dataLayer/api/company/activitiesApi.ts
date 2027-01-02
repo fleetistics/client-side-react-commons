@@ -1,6 +1,10 @@
 import { apiSlice } from '@/client-side.Commons/dataLayer/core/apiSlice';
 import type { ActivityDto } from '@/client-side.Commons/dataLayer/open-api/models/ActivityDto';
 import type { ActivityLookupsDto } from '@/client-side.Commons/dataLayer/open-api/models/ActivityLookupsDto';
+import type { ActivityExportDto } from '@/client-side.Commons/dataLayer/open-api/models/ActivityExportDto';
+import type { ActivityFilterOptionsDto } from '@/client-side.Commons/dataLayer/open-api/models/ActivityFilterOptionsDto';
+import type { ActivityPageDto } from '@/client-side.Commons/dataLayer/open-api/models/ActivityPageDto';
+import type { ActivitySummaryDto } from '@/client-side.Commons/dataLayer/open-api/models/ActivitySummaryDto';
 import type { SaveActivityDto } from '@/client-side.Commons/dataLayer/open-api/models/SaveActivityDto';
 import { APP_CONFIG } from '@/client-side.Impl/config/app-config';
 
@@ -27,6 +31,28 @@ export type ActivityFilter = {
   limit?: number;
 };
 
+/** The Activities page's filters: several values each. From is included and To excluded (Unix seconds). */
+export type ActivityPageFilter = {
+  from?: number;
+  to?: number;
+  types?: number[];
+  creators?: number[];
+  companies?: number[];
+  priorities?: number[];
+  statuses?: number[];
+  search?: string;
+};
+export type ActivityOrder = { sort: string; descending: boolean };
+
+// A list is sent as a repeated parameter, which the params object of the query cannot express.
+const withQuery = (url: string, values: Record<string, string | number | boolean | number[] | undefined>) => {
+  const query = new URLSearchParams();
+  for (const [name, value] of Object.entries(values))
+    for (const one of Array.isArray(value) ? value : [value]) if (one !== undefined && one !== '') query.append(name, String(one));
+  const text = query.toString();
+  return text ? `${url}?${text}` : url;
+};
+
 const LOOKUPS_TAG = { type: 'Activities', id: 'LOOKUPS' } as const;
 // Every activity belongs to a series, a company and a person, and a change to one (a recurring one especially) changes others,
 // so every mutation refetches every list and detail.
@@ -44,6 +70,27 @@ export const activitiesApi = apiSlice.injectEndpoints({
     getActivities: builder.query<ActivityDto[], ActivityFilter | void>({
       query: (filter) => ({ url: activities, params: filter ?? {} }),
       providesTags: [ALL_TAG],
+    }),
+
+    getActivityPage: builder.query<ActivityPageDto, ActivityPageFilter & ActivityOrder & { page: number; pageSize: number }>({
+      query: (args) => withQuery(`${activities}/page`, args),
+      providesTags: [ALL_TAG],
+    }),
+
+    // Each figure leaves out its own filter. previousFrom/previousTo: the period the total is compared with.
+    getActivitySummary: builder.query<ActivitySummaryDto, ActivityPageFilter & { previousFrom?: number; previousTo?: number }>({
+      query: (args) => withQuery(`${activities}/summary`, args),
+      providesTags: [ALL_TAG],
+    }),
+
+    getActivityFilterOptions: builder.query<ActivityFilterOptionsDto, void>({
+      query: () => `${activities}/filter-options`,
+      providesTags: [ALL_TAG],
+    }),
+
+    // A read, sent on a click: the file always holds what the server has now.
+    exportActivities: builder.mutation<ActivityExportDto, ActivityPageFilter & ActivityOrder>({
+      query: (args) => ({ url: withQuery(`${activities}/export`, args), method: 'GET' }),
     }),
 
     getActivity: builder.query<ActivityDto, number>({
@@ -80,6 +127,10 @@ export const {
   useGetActivityLookupsQuery,
   useGetActivitiesQuery,
   useGetActivityQuery,
+  useGetActivityPageQuery,
+  useGetActivitySummaryQuery,
+  useGetActivityFilterOptionsQuery,
+  useExportActivitiesMutation,
   useCreateActivityMutation,
   useUpdateActivityMutation,
   useCompleteActivityMutation,

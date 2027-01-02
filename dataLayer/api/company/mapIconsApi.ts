@@ -3,6 +3,7 @@ import { APP_CONFIG } from '@/client-side.Impl/config/app-config';
 import type { MapIconConfig } from '@/client-side.Commons/dataLayer/model/map-icons/map-icon-config';
 import type { MapIconAssignmentDto } from '@/client-side.Commons/dataLayer/open-api/models/MapIconAssignmentDto';
 import type { MapIconAssignmentSetRequest } from '@/client-side.Commons/dataLayer/open-api/models/MapIconAssignmentSetRequest';
+import type { MapIconResetResponseData } from '@/client-side.Commons/dataLayer/open-api/models/MapIconResetResponseData';
 import type { MapIconCatalogDto } from '@/client-side.Commons/dataLayer/open-api/models/MapIconCatalogDto';
 import type { MapIconChangeLogPageDto } from '@/client-side.Commons/dataLayer/open-api/models/MapIconChangeLogPageDto';
 import type { ImportMapIconsResponseData } from '@/client-side.Commons/dataLayer/open-api/models/ImportMapIconsResponseData';
@@ -18,6 +19,7 @@ import type { MapIconPatchDto } from '@/client-side.Commons/dataLayer/open-api/m
 //   GET    /api/map-icons/assignments?scope=          `platform` (portal owner) or `company` (the caller's own company)
 //   PUT    /api/map-icons/assignments                 set the icon and colour of a slot (create or change); 200 with the row
 //   DELETE /api/map-icons/assignments/{id}            for a company: "reset to default" (204)
+//   POST   /api/map-icons/assignments/reset-company   every row of the caller's company at once; 200 with how many there were
 //   GET    /api/map-icons/catalog                     colours, categories, kinds and states (stable)
 //   GET    /api/map-icons?includeHidden=              the library (any signed-in user)
 //   GET    /api/map-icons/change-log?skip=&take=&iconId=   the portal owner sees all, a company member only their company's entries
@@ -70,6 +72,12 @@ export const mapIconsApi = apiSlice.injectEndpoints({
     // 200 for a new and for a changed row. Choosing what the slot already has changes nothing.
     setMapIconAssignment: builder.mutation<MapIconAssignmentDto, MapIconAssignmentSetRequest>({
       query: (body) => ({ url: `${root}/assignments`, method: 'PUT', body }),
+      invalidatesTags: [ASSIGNMENTS_TAG, CONFIG_TAG, CHANGE_LOG_TAG],
+    }),
+
+    // Every changed icon of the caller's company goes back to the default; returns how many there were.
+    resetCompanyMapIconAssignments: builder.mutation<MapIconResetResponseData, void>({
+      query: () => ({ url: `${root}/assignments/reset-company`, method: 'POST' }),
       invalidatesTags: [ASSIGNMENTS_TAG, CONFIG_TAG, CHANGE_LOG_TAG],
     }),
 
@@ -156,6 +164,7 @@ export const {
   useGetMapIconAssignmentsQuery,
   useSetMapIconAssignmentMutation,
   useDeleteMapIconAssignmentMutation,
+  useResetCompanyMapIconAssignmentsMutation,
   useGetMapIconCatalogQuery,
   useGetMapIconsQuery,
   useCreateMapIconMutation,
