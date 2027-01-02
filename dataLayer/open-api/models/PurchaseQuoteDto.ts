@@ -5,6 +5,7 @@
 import type { PurchaseItemDto } from './PurchaseItemDto';
 import type { PurchaseLineDto } from './PurchaseLineDto';
 export type PurchaseQuoteDto = {
+    AccessFeeNote?: string;
     BuyerCompanyName: string;
     BuyerContactName: string;
     BuyerContactEmail?: string;

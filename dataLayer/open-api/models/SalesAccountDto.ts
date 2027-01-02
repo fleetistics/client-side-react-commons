@@ -11,5 +11,6 @@ export type SalesAccountDto = {
     DiscountPercent: number;
     PaymentTermId: number;
     Contacts: Array<SalesContactDto>;
+    PurchaseOrdersAllowed?: boolean;
 };
 

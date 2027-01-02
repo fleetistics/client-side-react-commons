@@ -14,5 +14,8 @@ export type CompanyAccountDto = {
     Orders?: number;
     CustomerSince?: string;
     PaymentTermName?: string;
+    PurchaseOrdersAllowed?: boolean;
+    FeeEnabled?: boolean;
+    FeeStartMonth?: string;
 };
 

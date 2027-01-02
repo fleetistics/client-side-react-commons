@@ -5,6 +5,7 @@
 import type { SignupEventDto } from './SignupEventDto';
 import type { SignupRowDto } from './SignupRowDto';
 export type SignupDetailDto = {
+    CanAllowPurchaseOrders?: boolean;
     Entry?: SignupRowDto;
     Email?: string;
     Reason?: string;

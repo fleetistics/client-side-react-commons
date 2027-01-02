@@ -7,5 +7,6 @@ export type RecurringPreviewDto = {
     Month: string;
     Invoices: Array<RecurringPreviewInvoiceDto>;
     HasMore: boolean;
+    AccessFee?: number;
 };
 

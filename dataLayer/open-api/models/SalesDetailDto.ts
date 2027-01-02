@@ -45,6 +45,8 @@ export type SalesDetailDto = {
     Credit: number;
     Due: number;
     RecurringMonthly: number;
+    PaymentMethods?: Array<number>;
+    AccessFeeNote?: string;
     PaymentTermId: number;
     PaymentTerm: string;
     ShipToAddress?: string;

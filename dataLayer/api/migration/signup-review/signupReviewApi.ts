@@ -35,8 +35,9 @@ export const signupReviewApi = apiSlice.injectEndpoints({
       providesTags: [LIST_TAG],
     }),
     // Every answer refreshes the list and the detail, a 409 too: the entry moved on.
-    approveSignup: builder.mutation<SignupDetail, number>({
-      query: (userId) => ({ url: `${base}/${userId}/approve`, method: 'POST' }),
+    approveSignup: builder.mutation<SignupDetail, number | { userId: number; allowPurchaseOrders: boolean }>({
+      query: (arg) => typeof arg === 'number' ? { url: `${base}/${arg}/approve`, method: 'POST' }
+        : { url: `${base}/${arg.userId}/approve`, method: 'POST', params: { allowPurchaseOrders: arg.allowPurchaseOrders } },
       extraOptions: once,
       invalidatesTags: [LIST_TAG],
     }),

@@ -8,5 +8,6 @@ export type RecurringRunResultDto = {
     ChargesBilled: number;
     ChargesAlreadyBilled: number;
     HasMore: boolean;
+    AccessFee?: number;
 };
 

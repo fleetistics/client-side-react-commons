@@ -20,5 +20,6 @@ export type SalesSigningDto = {
     Changes: Array<string>;
     Message?: string;
     Signature?: SalesSignatureDto;
+    PaymentMethods?: Array<number>;
 };
 

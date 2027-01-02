@@ -11,5 +11,7 @@ export type RecurringPreviewInvoiceDto = {
     Subtotal: number;
     TaxAmount: number;
     Total: number;
+    AccessFee?: number;
+    AccessFeeNote?: string;
 };
 

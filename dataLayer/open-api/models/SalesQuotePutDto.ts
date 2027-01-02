@@ -17,5 +17,6 @@ export type SalesQuotePutDto = {
     ExpiryDate?: string;
     CustomerNotes?: string;
     InternalNotes?: string;
+    PaymentMethods?: Array<number>;
 };
 

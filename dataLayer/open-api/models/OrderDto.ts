@@ -4,6 +4,8 @@
 /* eslint-disable */
 import type { QuoteLineDto } from './QuoteLineDto';
 export type OrderDto = {
+    PurchaseOrderNumber?: string;
+    PreferredPaymentMethod?: string;
     SellerName: string;
     BuyerContactEmail?: string;
     TaxRate: number;

@@ -12,5 +12,6 @@ export type OrderCreateDto = {
     ShipToAddress?: string;
     CustomerNotes?: string;
     AsDraft?: boolean;
+    PurchaseOrderNumber?: string;
 };
 

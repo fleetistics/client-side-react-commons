@@ -8,6 +8,8 @@ import type { PurchaseOrderLineDto } from './PurchaseOrderLineDto';
 import type { SalesSiteDto } from './SalesSiteDto';
 import type { ShipmentDto } from './ShipmentDto';
 export type PurchaseOrderDto = {
+    PurchaseOrderNumber?: string;
+    PreferredPaymentMethod?: string;
     Shipments?: Array<ShipmentDto>;
     Site?: SalesSiteDto;
     SiteMode?: string;

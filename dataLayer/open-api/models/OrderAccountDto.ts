@@ -11,6 +11,7 @@ export type OrderAccountDto = {
     TaxExempt: boolean;
     DiscountPercent: number;
     PaymentTermId: number;
+    PurchaseOrdersAllowed?: boolean;
     Contacts: Array<OrderContactDto>;
 };
 
