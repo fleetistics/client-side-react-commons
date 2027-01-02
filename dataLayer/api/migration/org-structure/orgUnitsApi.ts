@@ -3,6 +3,7 @@ import type { OrgUnitCreateDto } from '@/client-side.Commons/dataLayer/open-api/
 import type { OrgUnitDraftDto } from '@/client-side.Commons/dataLayer/open-api/models/OrgUnitDraftDto';
 import type { OrgUnitDto } from '@/client-side.Commons/dataLayer/open-api/models/OrgUnitDto';
 import type { OrgUnitPatchDto } from '@/client-side.Commons/dataLayer/open-api/models/OrgUnitPatchDto';
+import { ORG_LEVEL_TAGS } from '@/client-side.Commons/dataLayer/api/migration/org-structure/orgAccessApi';
 import { APP_CONFIG } from '@/client-side.Impl/config/app-config';
 
 // api-server's OrgUnitsController (/api/org/units): the organization tree of the caller's current company, as flat rows (the page builds the tree).
@@ -15,15 +16,13 @@ import { APP_CONFIG } from '@/client-side.Impl/config/app-config';
 const base = APP_CONFIG.BASE_API_URL + 'org/units';
 
 const LIST_TAG = { type: 'OrgUnits', id: 'LIST' } as const;
-const ME_TAG = { type: 'OrgMe', id: 'ME' } as const;
-const ASSIGNMENTS_TAG = { type: 'OrgAssignments', id: 'LIST' } as const;
 
-export type OrgUnit = { Id: number; ParentId: number | null; LevelId: number; Name: string; Code: string | null; Location: string | null; Street: string | null; City: string | null; State: string | null; Zip: string | null; IsActive: boolean; HasAssets: boolean; HasTransfers: boolean; Version: string; AssetCount: number };
+export type OrgUnit = { Id: number; ParentId: number | null; LevelId: number; Name: string; Code: string | null; Location: string | null; Street: string | null; City: string | null; State: string | null; Zip: string | null; IsActive: boolean; HasAssets: boolean; HasTransfers: boolean; Version: string; AssetCount: number; IsPathOnly: boolean };
 export type { OrgUnitDraftDto };
 
 /** The server always sends Id, LevelId, Name, IsActive, HasAssets and HasTransfers; ParentId, Code and Location are absent when null. */
 export function toOrgUnit(dto: OrgUnitDto): OrgUnit {
-  return { Id: dto.Id ?? 0, ParentId: dto.ParentId ?? null, LevelId: dto.LevelId ?? 0, Name: dto.Name ?? '', Code: dto.Code ?? null, Location: dto.Location ?? null, Street: dto.Street ?? null, City: dto.City ?? null, State: dto.State ?? null, Zip: dto.Zip ?? null, IsActive: dto.IsActive ?? true, HasAssets: dto.HasAssets ?? false, HasTransfers: dto.HasTransfers ?? false, Version: dto.Version ?? '', AssetCount: dto.AssetCount ?? 0 };
+  return { Id: dto.Id ?? 0, ParentId: dto.ParentId ?? null, LevelId: dto.LevelId ?? 0, Name: dto.Name ?? '', Code: dto.Code ?? null, Location: dto.Location ?? null, Street: dto.Street ?? null, City: dto.City ?? null, State: dto.State ?? null, Zip: dto.Zip ?? null, IsActive: dto.IsActive ?? true, HasAssets: dto.HasAssets ?? false, HasTransfers: dto.HasTransfers ?? false, Version: dto.Version ?? '', AssetCount: dto.AssetCount ?? 0, IsPathOnly: dto.IsPathOnly ?? false };
 }
 
 export const orgUnitsApi = apiSlice.injectEndpoints({
@@ -39,7 +38,7 @@ export const orgUnitsApi = apiSlice.injectEndpoints({
     saveOrgDraft: builder.mutation<OrgUnitDto[], OrgUnitDraftDto>({
       query: (body) => ({ url: `${base}/draft`, method: 'POST', body }),
       extraOptions: { retryCondition: () => false },
-      invalidatesTags: () => [LIST_TAG, ME_TAG, ASSIGNMENTS_TAG],
+      invalidatesTags: () => [...ORG_LEVEL_TAGS],
     }),
     // 201: the new unit. A repeated request (the shared retry of 5xx) answers 409 NameTaken or RootExists; the list refresh then shows the unit.
     createOrgUnit: builder.mutation<OrgUnitDto, OrgUnitCreateDto>({
@@ -50,13 +49,13 @@ export const orgUnitsApi = apiSlice.injectEndpoints({
     patchOrgUnit: builder.mutation<OrgUnitDto, { unitId: number; patch: OrgUnitPatchDto }>({
       query: ({ unitId, patch }) => ({ url: `${base}/${unitId}`, method: 'PATCH', body: patch }),
       // OrgMe: renaming or moving a unit changes the header path of the people whose main unit is on it.
-      invalidatesTags: [LIST_TAG, ME_TAG],
+      invalidatesTags: [...ORG_LEVEL_TAGS],
     }),
     // 204: nothing. A repeated request answers 404 OrgUnitNotFound (the unit is already gone).
     deleteOrgUnit: builder.mutation<void, number>({
       query: (unitId) => ({ url: `${base}/${unitId}`, method: 'DELETE' }),
       // Also on an error (HasMembers): the assignments list may be stale.
-      invalidatesTags: () => [LIST_TAG, ASSIGNMENTS_TAG],
+      invalidatesTags: () => [...ORG_LEVEL_TAGS],
     }),
   }),
 });

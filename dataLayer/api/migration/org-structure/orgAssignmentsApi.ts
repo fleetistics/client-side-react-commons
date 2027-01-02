@@ -3,6 +3,7 @@ import type { OrgAssignmentCreateDto } from '@/client-side.Commons/dataLayer/ope
 import type { OrgAssignmentDto } from '@/client-side.Commons/dataLayer/open-api/models/OrgAssignmentDto';
 import type { OrgMemberDto } from '@/client-side.Commons/dataLayer/open-api/models/OrgMemberDto';
 import type { OrgPathItemDto } from '@/client-side.Commons/dataLayer/open-api/models/OrgPathItemDto';
+import { ORG_LEVEL_TAGS } from '@/client-side.Commons/dataLayer/api/migration/org-structure/orgAccessApi';
 import { APP_CONFIG } from '@/client-side.Impl/config/app-config';
 
 // api-server's OrgAssignmentsController: the role assignments (user, unit, role) of the caller's current company (/api/org/assignments), the caller's main unit path
@@ -43,12 +44,12 @@ export const orgAssignmentsApi = apiSlice.injectEndpoints({
     // 201: the new row. A repeated request (the shared retry of 5xx) answers 409 AssignmentExists; the list refresh then shows the row.
     createOrgAssignment: builder.mutation<OrgAssignmentDto, OrgAssignmentCreateDto>({
       query: (body) => ({ url: base + 'assignments', method: 'POST', body }),
-      invalidatesTags: [LIST_TAG, ME_TAG],
+      invalidatesTags: [...ORG_LEVEL_TAGS],
     }),
     // 204: nothing. A repeated request answers 404 AssignmentNotFound (the row is already gone). The list is also refreshed on an error (stale data).
     deleteOrgAssignment: builder.mutation<void, number>({
       query: (assignmentId) => ({ url: base + `assignments/${assignmentId}`, method: 'DELETE' }),
-      invalidatesTags: [LIST_TAG, ME_TAG],
+      invalidatesTags: [...ORG_LEVEL_TAGS],
     }),
     // 200: the units from the root down to the caller's main unit (root first); an empty list when the caller has no main row.
     getMyOrgPath: builder.query<OrgPathItem[], void>({

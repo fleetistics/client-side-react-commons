@@ -1,6 +1,7 @@
 import { apiSlice } from '@/client-side.Commons/dataLayer/core/apiSlice';
 import type { OrgTransferCreateDto } from '@/client-side.Commons/dataLayer/open-api/models/OrgTransferCreateDto';
 import type { OrgTransferDto } from '@/client-side.Commons/dataLayer/open-api/models/OrgTransferDto';
+import { ORG_LEVEL_TAGS } from '@/client-side.Commons/dataLayer/api/migration/org-structure/orgAccessApi';
 import { APP_CONFIG } from '@/client-side.Impl/config/app-config';
 
 // api-server's OrgTransfersController (/api/org/transfers): transfers (an asset's or a user's branch changes for good) and loans (an asset is lent to another branch until a return date)
@@ -15,7 +16,6 @@ import { APP_CONFIG } from '@/client-side.Impl/config/app-config';
 const base = APP_CONFIG.BASE_API_URL + 'org/transfers';
 
 const LIST_TAG = { type: 'OrgTransfers', id: 'LIST' } as const;
-const ASSETS_TAG = { type: 'Assets', id: 'LIST' } as const;
 // What a transfer can change besides the asset: a user's main row (assignments, the header path), the units' delete state and Users column, and the branch columns of Fleet Status / Fuel.
 const SPREAD_TAGS = [
   { type: 'OrgAssignments', id: 'LIST' }, { type: 'OrgMe', id: 'ME' }, { type: 'OrgUnits', id: 'LIST' },
@@ -60,12 +60,12 @@ export const orgTransfersApi = apiSlice.injectEndpoints({
     createOrgTransfer: builder.mutation<OrgTransferDto, OrgTransferCreateDto>({
       query: (body) => ({ url: base, method: 'POST', body }),
       // Callback form: also runs on an error (a retry may have written the row).
-      invalidatesTags: (_result, _error, arg) => [LIST_TAG, ASSETS_TAG, ...(arg.AssetId ? [{ type: 'Assets' as const, id: arg.AssetId }] : []), ...SPREAD_TAGS],
+      invalidatesTags: (_result, _error, arg) => [...ORG_LEVEL_TAGS, ...(arg.AssetId ? [{ type: 'Assets' as const, id: arg.AssetId }] : []), ...SPREAD_TAGS],
     }),
     // 200: the loan row with ReturnedDate set. Only the loan row is written (the asset never left its branch): the assets and the transfer list refresh, nothing else.
     returnOrgTransfer: builder.mutation<OrgTransferDto, number>({
       query: (transferId) => ({ url: `${base}/${transferId}/return`, method: 'POST' }),
-      invalidatesTags: (result) => [LIST_TAG, ASSETS_TAG, ...(result?.AssetId ? [{ type: 'Assets' as const, id: result.AssetId }] : [])],
+      invalidatesTags: (result) => [...ORG_LEVEL_TAGS, ...(result?.AssetId ? [{ type: 'Assets' as const, id: result.AssetId }] : [])],
     }),
   }),
 });

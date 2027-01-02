@@ -29,9 +29,9 @@ export type ReportTable = Pick<ReportTableDto, 'From' | 'To'> & {
   Total: number; TotalMatching: number; PageSize: number; AsOf: number; TimeZoneId: string;
 };
 
-export type ReportFilterArgs = { report: string; from?: string; to?: string; search?: string; sort?: string; descending?: boolean; filter?: string };
+export type ReportFilterArgs = { report: string; from?: string; to?: string; search?: string; sort?: string; descending?: boolean; filter?: string; orgUnitId?: number };
 /** Total Cost of Ownership by month. IncludePurchase is on unless false; figure keeps only the assets that have it. */
-export type TcoReportArgs = { from?: string; to?: string; search?: string; includePurchase?: boolean; figure?: 'distance' | 'engine' };
+export type TcoReportArgs = { from?: string; to?: string; search?: string; includePurchase?: boolean; figure?: 'distance' | 'engine'; orgUnitId?: number };
 export type { TcoCellDto, TcoReportDto, TcoRowDto, TcoSummaryDto };
 export type ReportCsvFile = { text: string; fileName: string };
 
@@ -39,8 +39,8 @@ const once = { retryCondition: () => false };
 /** A whole report may not fit the shared 10 s limit. */
 const LONG_TIMEOUT_MS = 2 * 60 * 1000;
 
-const params = ({ from, to, search, sort, descending, filter }: ReportFilterArgs) => ({
-  ...(from ? { from } : {}), ...(to ? { to } : {}), ...(search ? { search } : {}), ...(sort ? { sort, descending: !!descending } : {}), ...(filter ? { filter } : {}),
+const params = ({ from, to, search, sort, descending, filter, orgUnitId }: ReportFilterArgs) => ({
+  ...(from ? { from } : {}), ...(to ? { to } : {}), ...(search ? { search } : {}), ...(sort ? { sort, descending: !!descending } : {}), ...(filter ? { filter } : {}), ...(orgUnitId ? { orgUnitId } : {}),
 });
 
 export const reportsApi = apiSlice.injectEndpoints({
