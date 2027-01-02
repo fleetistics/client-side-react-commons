@@ -7,6 +7,9 @@ import type { InvoiceLineDto } from './InvoiceLineDto';
 import type { InvoicePaymentDto } from './InvoicePaymentDto';
 import type { InvoiceRemitToDto } from './InvoiceRemitToDto';
 export type InvoiceDto = {
+    PurchaseOrderNumber?: string;
+    PreferredPaymentMethod?: string;
+    PaymentMethodIds?: Array<number>;
     SellerName: string;
     BuyerContactUserId?: number;
     BuyerContactName?: string;

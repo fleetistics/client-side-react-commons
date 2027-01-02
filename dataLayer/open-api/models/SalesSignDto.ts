@@ -16,5 +16,10 @@ export type SalesSignDto = {
     Steps?: Array<SalesSignStep>;
     Site?: SalesSiteDto;
     SaveSiteAsDefault?: boolean;
+    PaymentMethodId?: number;
+    PurchaseOrderNumber?: string;
+    PurchaseOrderDate?: string;
+    PurchaseOrderLimit?: number;
+    PurchaseOrderExpiry?: string;
 };
 

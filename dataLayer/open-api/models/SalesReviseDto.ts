@@ -22,5 +22,6 @@ export type SalesReviseDto = {
     ExpiryDate?: string;
     CustomerNotes?: string;
     InternalNotes?: string;
+    PaymentMethods?: Array<number>;
 };
 

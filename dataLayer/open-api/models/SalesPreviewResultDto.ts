@@ -20,5 +20,6 @@ export type SalesPreviewResultDto = {
     Problems: Array<string>;
     Warnings: Array<string>;
     Changes: Array<string>;
+    AccessFeeNote?: string;
 };
 
