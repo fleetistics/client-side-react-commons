@@ -9,6 +9,8 @@ export const inviteManyApi = apiSlice.injectEndpoints({
     inviteMany: builder.mutation<InviteManyResultDto, { body: InviteManyDto; key: string }>({
       query: ({ body, key }) => ({ url: `${APP_CONFIG.BASE_API_URL}company/join/invitations/batch`, method: 'POST', body, headers: { 'Idempotency-Key': key }, timeout: 60 * 1000 }),
       invalidatesTags: [{ type: 'Join', id: 'INVITATIONS' }],
+      // Never repeated by itself: each address gets an email.
+      extraOptions: { retryCondition: () => false },
     }),
   }),
 });
