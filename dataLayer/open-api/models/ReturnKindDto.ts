@@ -7,5 +7,6 @@ export type ReturnKindDto = {
     Name: string;
     Until: string;
     Allowed: boolean;
+    Reason?: string;
 };
 

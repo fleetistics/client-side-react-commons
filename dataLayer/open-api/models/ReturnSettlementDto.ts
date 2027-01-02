@@ -9,6 +9,7 @@ export type ReturnSettlementDto = {
     Value: number;
     Fee: number;
     TakenOff: number;
+    CoveredByWriteOff: number;
     Rest: number;
     MaxRefund: number;
     StockItems: Array<ReturnStockItemDto>;
