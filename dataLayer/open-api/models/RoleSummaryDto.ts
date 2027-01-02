@@ -14,5 +14,6 @@ export type RoleSummaryDto = {
     CreateCount: number;
     EditCount: number;
     DeleteCount: number;
+    RightsLeftOut?: number;
 };
 
