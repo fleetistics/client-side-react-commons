@@ -7,6 +7,7 @@ export type RoadsideEventDto = {
     Id?: number;
     Number?: number;
     AssetId?: number;
+    GpsDeviceId?: number;
     AssetCode?: string;
     AssetName?: string;
     DriverUserId?: number;

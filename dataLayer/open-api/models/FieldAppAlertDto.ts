@@ -16,5 +16,6 @@ export type FieldAppAlertDto = {
      * Unix timestamp (seconds since epoch, UTC)
      */
     AcknowledgedAt?: number;
+    GpsDeviceId?: number;
 };
 
